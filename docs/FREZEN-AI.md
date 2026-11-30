@@ -29,7 +29,7 @@ FLUX menghasilkan gambar sumber, bukan file sprite transparan atau sprite sheet 
 - GET /api/v1/ai/status — status model dan konfigurasi generator.
 - POST /api/v1/ai/generate — menghasilkan satu asset per request.
 
-Request body menerima prompt (maksimal 600 karakter), category, style, pixelSize, background, steps, avoid (maksimal 150 karakter), dan optional seed. Batas input menjaga prompt gabungan tetap berada dalam batas model FLUX. Server memvalidasi semua opsi, membatasi payload, memeriksa same-origin mutation, dan memerlukan session privat dengan role OWNER.
+Request body menerima prompt (maksimal 550 karakter), category, style, pixelSize, background, steps, avoid (maksimal 100 karakter), dan optional seed. Batas input menjaga prompt gabungan tetap berada dalam batas model FLUX. Server memvalidasi semua opsi, membatasi payload, memeriksa same-origin mutation, dan memerlukan session privat dengan role OWNER.
 
 ## Penyimpanan
 
