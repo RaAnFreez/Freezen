@@ -3,8 +3,8 @@ import { sameOriginMutation } from "./security/surface-firewall.js";
 
 const IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell";
 const MAX_BODY_BYTES = 12_000;
-const MAX_PROMPT_CHARS = 900;
-const MAX_AVOID_CHARS = 300;
+const MAX_PROMPT_CHARS = 600;
+const MAX_AVOID_CHARS = 150;
 const ALLOWED_CATEGORIES = new Set([
   "character", "creature", "prop", "item", "nature", "crop", "tileset", "environment", "ui", "effect",
 ]);
