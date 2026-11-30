@@ -103,8 +103,8 @@ describe("Pixel asset input validation", () => {
   it("rejects empty prompts, malformed payloads, and oversized text", () => {
     expect(normalizeGenerationInput(null).error).toBe("INVALID_BODY");
     expect(normalizeGenerationInput({ prompt: " ", category: "item", pixelSize: 32 }).error).toBe("PROMPT_REQUIRED");
-    expect(normalizeGenerationInput({ prompt: "x".repeat(601), category: "item", pixelSize: 32 }).error).toBe("PROMPT_TOO_LONG");
-    expect(normalizeGenerationInput({ prompt: "asset", category: "item", pixelSize: 32, avoid: "x".repeat(151) }).error).toBe("AVOID_TOO_LONG");
+    expect(normalizeGenerationInput({ prompt: "x".repeat(551), category: "item", pixelSize: 32 }).error).toBe("PROMPT_TOO_LONG");
+    expect(normalizeGenerationInput({ prompt: "asset", category: "item", pixelSize: 32, avoid: "x".repeat(101) }).error).toBe("AVOID_TOO_LONG");
   });
 
   it("rejects unknown categories, styles, sizes, steps, and invalid seeds", () => {
@@ -156,6 +156,21 @@ describe("Pixel prompt construction", () => {
     expect(prompt).toContain("natural game asset");
     expect(prompt).toContain("32 by 32 pixels");
     expect(prompt).toContain("No text, labels, watermark");
+  });
+
+  it("keeps the largest assembled prompt below the FLUX text limit", () => {
+    const result = normalizeGenerationInput({
+      prompt: "x".repeat(550),
+      avoid: "y".repeat(100),
+      category: "crop",
+      cropStage: "harvest",
+      style: "fantasy",
+      pixelSize: 128,
+      background: "transparent-key",
+      steps: 8,
+    });
+    expect(result.error).toBeUndefined();
+    expect(buildPixelPrompt(result.input).length).toBeLessThanOrEqual(2048);
   });
 
   it("adds the selected crop stage to crop generation prompts", () => {
