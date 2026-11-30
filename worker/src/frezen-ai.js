@@ -14,6 +14,19 @@ const ALLOWED_STYLES = new Set([
 const ALLOWED_SIZES = new Set([16, 24, 32, 48, 64, 96, 128]);
 const ALLOWED_STEPS = new Set([4, 8]);
 
+const ALLOWED_CROP_STAGES = new Set([
+  "seed", "sprout", "young", "mature", "flowering", "fruiting", "harvest",
+]);
+const CROP_STAGE_GUIDANCE = {
+  seed: "a newly planted seed, tiny and just visible in the soil",
+  sprout: "an early sprout with a short stem and the first small leaves",
+  young: "a young growing plant with several leaves and a slender stem",
+  mature: "a fully grown leafy plant before flowering or harvest",
+  flowering: "a mature plant in bloom with clearly visible flowers",
+  fruiting: "a fruiting plant with visible ripe produce attached",
+  harvest: "a harvested crop bundle or produce-ready plant with clearly visible yield",
+};
+
 const CATEGORY_GUIDANCE = {
   character: "one complete game character sprite, full body, readable silhouette, simple readable pose",
   creature: "one complete game creature sprite, full body, clear anatomy and silhouette",
@@ -83,6 +96,16 @@ export function normalizeGenerationInput(input) {
   const category = typeof input.category === "string" ? input.category : "";
   if (!ALLOWED_CATEGORIES.has(category)) return { error: "INVALID_CATEGORY" };
 
+  let cropStage = null;
+  if (category === "crop") {
+    cropStage = input.cropStage === undefined ? "mature" : input.cropStage;
+    if (typeof cropStage !== "string" || !ALLOWED_CROP_STAGES.has(cropStage)) {
+      return { error: "INVALID_CROP_STAGE" };
+    }
+  } else if (input.cropStage !== undefined) {
+    return { error: "INVALID_CROP_STAGE" };
+  }
+
   const style = typeof input.style === "string" ? input.style : "handcrafted";
   if (!ALLOWED_STYLES.has(style)) return { error: "INVALID_STYLE" };
 
@@ -119,6 +142,7 @@ export function normalizeGenerationInput(input) {
       avoid,
       steps,
       seed,
+      cropStage,
     },
   };
 }
@@ -135,6 +159,10 @@ export function buildPixelPrompt(input) {
     "Use a natural handcrafted game-art composition with a strong readable silhouette. Do not imitate a named game, franchise, artist, or copyrighted character.",
     "Show only the requested asset. No text, labels, watermark, signature, mockup, border, UI frame, or extra objects.",
   ];
+
+  if (input.category === "crop") {
+    parts.push("Crop growth stage: " + CROP_STAGE_GUIDANCE[input.cropStage] + ". Generate only this selected growth stage, not a comparison sheet.");
+  }
 
   if (input.category === "tileset") {
     parts.push("Keep all 16 tiles inside a precise four-column by four-row square grid, with consistent tile dimensions and no gaps between cells.");
@@ -166,6 +194,7 @@ export async function getFrezenAiStatus(request, env) {
     output: "image/jpeg",
     pixel_sizes: Array.from(ALLOWED_SIZES),
     categories: Array.from(ALLOWED_CATEGORIES),
+    crop_stages: Array.from(ALLOWED_CROP_STAGES),
     message: configured
       ? "Frezen Pixel Lab siap membuat asset."
       : "Aktifkan FREZEN_AI_ENABLED dan binding Workers AI untuk menggunakan Pixel Lab.",
@@ -233,6 +262,7 @@ export async function postFrezenAiGenerate(request, env) {
       pixel_size: input.pixelSize,
       background: input.background,
       seed: input.seed,
+      crop_stage: input.cropStage,
       prompt,
     }, 200, requestId);
   } catch (error) {
