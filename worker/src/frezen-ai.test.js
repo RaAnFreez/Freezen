@@ -72,8 +72,8 @@ describe("Pixel asset input validation", () => {
   it("rejects empty prompts, malformed payloads, and oversized text", () => {
     expect(normalizeGenerationInput(null).error).toBe("INVALID_BODY");
     expect(normalizeGenerationInput({ prompt: " ", category: "item", pixelSize: 32 }).error).toBe("PROMPT_REQUIRED");
-    expect(normalizeGenerationInput({ prompt: "x".repeat(901), category: "item", pixelSize: 32 }).error).toBe("PROMPT_TOO_LONG");
-    expect(normalizeGenerationInput({ prompt: "asset", category: "item", pixelSize: 32, avoid: "x".repeat(301) }).error).toBe("AVOID_TOO_LONG");
+    expect(normalizeGenerationInput({ prompt: "x".repeat(601), category: "item", pixelSize: 32 }).error).toBe("PROMPT_TOO_LONG");
+    expect(normalizeGenerationInput({ prompt: "asset", category: "item", pixelSize: 32, avoid: "x".repeat(151) }).error).toBe("AVOID_TOO_LONG");
   });
 
   it("rejects unknown categories, styles, sizes, steps, and invalid seeds", () => {
