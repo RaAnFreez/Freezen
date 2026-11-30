@@ -121,7 +121,7 @@ describe("Pixel prompt construction", () => {
     const prompt = buildPixelPrompt(result.input);
     expect(prompt).toContain("2D video game pixel-art asset");
     expect(prompt).toContain("square pixels");
-    expect(prompt).toContain("no anti-aliasing");
+    expect(prompt).toContain("No anti-aliasing");
     expect(prompt).toContain("natural game asset");
     expect(prompt).toContain("32 by 32 pixels");
     expect(prompt).toContain("No text, labels, watermark");
