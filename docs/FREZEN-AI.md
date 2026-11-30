@@ -8,6 +8,7 @@ Kategori yang tersedia:
 - Character dan creature
 - Props dan inventory items
 - Nature, tanaman, dan crop
+- Crop growth stages: seed, sprout, young, mature, flowering, fruiting, dan harvest.
 - Tileset dan environment
 - UI icon dan visual effects
 
