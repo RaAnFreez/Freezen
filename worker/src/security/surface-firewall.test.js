@@ -6,6 +6,10 @@ describe("public surface firewall", () => {
     expect(isPublicSurface("/login")).toBe(true);
     expect(isPublicSurface("/api/v1/auth/login")).toBe(true);
     expect(isPublicSurface("/api/v1/client/license/validate")).toBe(true);
+    expect(isPublicSurface("/ai")).toBe(true);
+    expect(isPublicSurface("/api/v1/ai/status")).toBe(true);
+    expect(isPublicSurface("/api/v1/ai/generate")).toBe(true);
+    expect(isPublicSurface("/api/v1/ai/chat")).toBe(false);
     expect(isPublicSurface("/get-key/test-service")).toBe(true);
     expect(isPublicSurface("/api/v1/get-key/service/test-service")).toBe(true);
     expect(isPublicSurface("/loader/abc")).toBe(true);
