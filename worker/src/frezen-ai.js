@@ -86,23 +86,25 @@ export function normalizeGenerationInput(input) {
   const style = typeof input.style === "string" ? input.style : "handcrafted";
   if (!ALLOWED_STYLES.has(style)) return { error: "INVALID_STYLE" };
 
-  const pixelSize = Number(input.pixelSize);
-  if (!Number.isInteger(pixelSize) || !ALLOWED_SIZES.has(pixelSize)) {
+  const pixelSize = input.pixelSize;
+  if (typeof pixelSize !== "number" || !Number.isInteger(pixelSize) || !ALLOWED_SIZES.has(pixelSize)) {
     return { error: "INVALID_PIXEL_SIZE" };
   }
 
-  const background = input.background === "transparent-key" ? "transparent-key" : "solid";
+  const background = input.background === undefined ? "solid" : input.background;
+  if (!["solid", "transparent-key"].includes(background)) return { error: "INVALID_BACKGROUND" };
+  if (input.avoid !== undefined && typeof input.avoid !== "string") return { error: "INVALID_AVOID" };
   const avoid = typeof input.avoid === "string" ? input.avoid.trim() : "";
   if (avoid.length > MAX_AVOID_CHARS) return { error: "AVOID_TOO_LONG" };
 
-  const steps = Number(input.steps ?? 4);
-  if (!ALLOWED_STEPS.has(steps)) return { error: "INVALID_STEPS" };
+  const steps = input.steps ?? 4;
+  if (typeof steps !== "number" || !ALLOWED_STEPS.has(steps)) return { error: "INVALID_STEPS" };
 
   const rawSeed = input.seed;
   let seed = null;
-  if (rawSeed !== undefined && rawSeed !== null && rawSeed !== "") {
-    seed = Number(rawSeed);
-    if (!Number.isSafeInteger(seed) || seed < 0 || seed > 2_147_483_647) {
+  if (rawSeed !== undefined && rawSeed !== null) {
+    seed = rawSeed;
+    if (typeof seed !== "number" || !Number.isSafeInteger(seed) || seed < 0 || seed > 2_147_483_647) {
       return { error: "INVALID_SEED" };
     }
   }
