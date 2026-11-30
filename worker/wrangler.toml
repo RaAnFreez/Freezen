@@ -14,7 +14,7 @@ FREZEN_EMBEDDED_LOADER_ENABLED = "true"
 FREZEN_VM_ENABLED = "true"
 FREZEN_AI_ENABLED = "false"
 FREZEN_CLIENT_LICENSE_API_ENABLED = "false"
-FREZEN_AI_MODEL = "@cf/qwen/qwen2.5-coder-32b-instruct"
+FREZEN_AI_MODEL = "@cf/black-forest-labs/flux-1-schnell"
 
 [ai]
 binding = "AI"
