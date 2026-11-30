@@ -81,6 +81,10 @@ describe("Pixel asset input validation", () => {
     expect(normalizeGenerationInput({ ...base, category: "unknown" }).error).toBe("INVALID_CATEGORY");
     expect(normalizeGenerationInput({ ...base, style: "unknown" }).error).toBe("INVALID_STYLE");
     expect(normalizeGenerationInput({ ...base, pixelSize: 20 }).error).toBe("INVALID_PIXEL_SIZE");
+    expect(normalizeGenerationInput({ ...base, pixelSize: "32" }).error).toBe("INVALID_PIXEL_SIZE");
+    expect(normalizeGenerationInput({ ...base, background: "unknown" }).error).toBe("INVALID_BACKGROUND");
+    expect(normalizeGenerationInput({ ...base, steps: "8" }).error).toBe("INVALID_STEPS");
+    expect(normalizeGenerationInput({ ...base, seed: "123" }).error).toBe("INVALID_SEED");
     expect(normalizeGenerationInput({ ...base, steps: 12 }).error).toBe("INVALID_STEPS");
     expect(normalizeGenerationInput({ ...base, seed: -1 }).error).toBe("INVALID_SEED");
     expect(normalizeGenerationInput({ ...base, seed: 2147483648 }).error).toBe("INVALID_SEED");
@@ -90,7 +94,7 @@ describe("Pixel asset input validation", () => {
     const result = normalizeGenerationInput({
       prompt: "oak tree",
       category: "nature",
-      pixelSize: "64",
+      pixelSize: 64,
       background: "transparent-key",
       seed: 12345,
       steps: 8,
