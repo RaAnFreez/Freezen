@@ -11,7 +11,7 @@ const PUBLIC_EXACT = new Set([
   "/ai",
   "/ai/",
   "/api/v1/ai/status",
-  "/api/v1/ai/chat",
+  "/api/v1/ai/generate",
   "/login",
   "/login/",
   "/api/v1/auth/login",
