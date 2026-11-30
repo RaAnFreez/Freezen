@@ -22,32 +22,32 @@ const ALLOWED_CROP_STAGES = new Set([
 
 const CROP_STAGE_GUIDANCE = {
   seed: {
-    description: "one single small crop seed, a simple oval or bean-shaped seed, resting on a tiny soil patch",
-    forbid: "absolutely no sprout, no germination, no roots above soil, no stem, no leaves, no buds, no flowers, no fruit, no vegetables, no harvest",
+    description: "one small brown seed, not germinated",
+    forbid: "no roots, sprout, stem, leaves, buds, flowers, or fruit",
   },
   sprout: {
-    description: "one newly germinated crop sprout, a very short stem with exactly two tiny cotyledon leaves and a small seed at its base",
-    forbid: "no mature plant, no large leaves, no buds, no flowers, no fruit, no berries, no vegetables, no harvest",
+    description: "one newly germinated seed with a short shoot and exactly two tiny cotyledon leaves",
+    forbid: "no mature foliage, buds, flowers, berries, or fruit",
   },
   young: {
-    description: "one small young vegetative crop plant with a short stem and three to five simple leaves",
-    forbid: "no flowers, no blossoms, no buds, no fruit, no berries, no vegetables, no harvest",
+    description: "one small vegetative plant with a short stem and three to five leaves",
+    forbid: "no buds, flowers, berries, or fruit",
   },
   mature: {
-    description: "one fully grown leafy crop plant before reproduction, with a complete healthy leaf structure",
-    forbid: "no flowers, no blossoms, no buds, no fruit, no berries, no vegetables, no harvest",
+    description: "one fully grown leafy plant before flowering or fruiting",
+    forbid: "no buds, flowers, berries, or fruit",
   },
   flowering: {
-    description: "one mature crop plant with a few clearly visible flowers and no developed fruit",
-    forbid: "no fruit, no berries, no vegetables, no produce, no harvest",
+    description: "one mature plant with two or three small visible flowers",
+    forbid: "no berries, fruit, or harvested produce",
   },
   fruiting: {
-    description: "one crop plant beginning to fruit, with a small number of clearly visible developing fruits attached to the plant",
-    forbid: "no piles of harvested produce, no baskets, no extra detached fruit, no oversized fully ripe fruit",
+    description: "one plant with two or three small developing fruits attached",
+    forbid: "no detached fruits, baskets, or harvested piles",
   },
   harvest: {
-    description: "one crop plant at harvest stage, with its mature ripe produce clearly visible and attached, plus at most one small harvested sample beside it",
-    forbid: "no seed-only appearance, no early sprout, no empty plant, no baskets or decorative props",
+    description: "one mature plant with ripe produce attached and no more than one small sample beside it",
+    forbid: "no seed-only form, no sprout, no empty plant, no baskets or extra props",
   },
 };
 
@@ -57,7 +57,7 @@ const CATEGORY_GUIDANCE = {
   prop: "one standalone game-world prop, clear recognizable shape, front or three-quarter view",
   item: "one collectible inventory item icon, centered, instantly readable at small size",
   nature: "one natural game asset such as a tree, rock, flower, bush or plant, clean silhouette",
-  crop: "one single crop plant or seed sprite at exactly one selected growth stage",
+  crop: "one single crop plant or seed sprite at exactly one selected stage",
   tileset: "a compact 4 by 4 sheet of square terrain tiles, aligned grid, consistent tile scale, no labels",
   environment: "one small top-down game environment scene, carefully organized pixel clusters",
   ui: "one original game UI icon or small interface asset, centered and readable",
@@ -194,33 +194,30 @@ export function normalizeGenerationInput(input) {
 
 export function buildPixelPrompt(input) {
   const parts = [
-    "Create one original, hand-crafted 2D video-game pixel sprite. This must look like actual low-resolution game art made by a pixel artist, not AI concept art.",
+    "Create one original hand-made 2D game pixel sprite, not concept art.",
     "Asset: " + input.prompt,
     "Category: " + CATEGORY_GUIDANCE[input.category],
-    "Art direction: " + STYLE_GUIDANCE[input.style],
-    "Target design: simple readable silhouette, few deliberate color clusters, flat controlled shading, crisp square pixels, consistent light direction.",
-    "Use a restrained palette. Avoid tiny decorative details, excessive highlights, gradients, glossy surfaces, soft shadows, painterly texture, smooth vector curves, 3D rendering, and photorealism.",
-    "Composition: one isolated asset, centered with clear padding, no cropped parts, no extra props, no text, no labels, no watermark, no signature, no frame, no mockup.",
-    "Do not draw an outline around the asset. A precise one-pixel outline is added by the pixel processor when the outline option is enabled.",
-    BACKGROUND_GUIDANCE[input.background],
+    "Style: " + STYLE_GUIDANCE[input.style],
+    "Render as one isolated centered sprite on a square 512px canvas. Use a readable silhouette, chunky intentional pixel clusters, an 8-to-16 color palette, flat two-or-three-tone shading, and clean square pixels. No gradients, blur, painterly texture, 3D, photorealism, glossy finish, cast shadow, floor, lettering, watermark, frame, mockup, or extra objects.",
+    "Do not draw an outline; a one-pixel black outline is added after generation when selected.",
+    "Background: " + BACKGROUND_GUIDANCE[input.background],
   ];
 
   if (input.category === "crop") {
     const stage = CROP_STAGE_GUIDANCE[input.cropStage];
-    parts.push("STRICT CROP STAGE LOCK. Selected stage: " + input.cropStage.toUpperCase() + ". " + stage.description + ".");
-    parts.push("Forbidden at this stage: " + stage.forbid + ".");
-    parts.push("Show exactly one crop asset in this exact stage. Do not combine stages or show a growth comparison.");
+    parts.push("STRICT STAGE LOCK [" + input.cropStage.toUpperCase() + "]: " + stage.description + ".");
+    parts.push("FORBIDDEN: " + stage.forbid + ". Never show another stage or a comparison sheet.");
   }
 
   if (input.category === "tileset") {
-    parts.push("Keep all 16 tiles inside a precise four-column by four-row square grid, with consistent tile dimensions and no gaps between cells.");
+    parts.push("Keep all 16 tiles in a precise four-column by four-row grid, equal square cells, consistent tile scale.");
   }
 
   if (input.referenceImage) {
-    parts.push("Use reference image 0 to preserve the same crop species, leaf language, proportions, palette, lighting, and handmade pixel-art style. Change only what is required by the selected growth stage. The strict stage lock overrides any fruit, flower, leaf, or shape visible in the reference.");
+    parts.push("Reference image 0 defines the same crop identity, leaf shape, proportions, and palette. Alter only the selected growth stage; stage rules override reference details.");
   }
 
-  if (input.avoid) parts.push("Additional details to avoid: " + input.avoid + ".");
+  if (input.avoid) parts.push("Avoid: " + input.avoid + ".");
   return parts.join(" ");
 }
 
