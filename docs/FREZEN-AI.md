@@ -1,46 +1,48 @@
-# Frezen AI — Cloudflare Workers AI
+# Frezen Pixel Lab
 
-Frezen AI adalah ruang chat privat yang hanya boleh digunakan akun dengan role **OWNER**. Gateway berada di `/`, chat di `/ai`, dan backend berjalan di Cloudflare Worker.
+Frezen AI kini menjadi **Frezen Pixel Lab**, workspace privat untuk menghasilkan asset pixel art game melalui Cloudflare Workers AI. Halaman tetap tersedia di /ai dan hanya dapat digunakan oleh akun **OWNER**.
 
-## Model cloud
+## Asset workspace
 
-Untuk chat biasa dan coding, Frezen memakai `@cf/qwen/qwen2.5-coder-32b-instruct`. Jika pesan memuat gambar, backend menggunakan model vision `@cf/qwen/qwen3.8-27b`, yang mendukung input gambar dan konteks panjang. Keduanya dijalankan di Cloudflare Workers AI sehingga tidak perlu memasang Ollama atau menyalakan PC.
+Kategori yang tersedia:
+- Character dan creature
+- Props dan inventory items
+- Nature, tanaman, dan crop
+- Crop growth stages: seed, sprout, young, mature, flowering, fruiting, dan harvest.
+- Tileset dan environment
+- UI icon dan visual effects
 
-- Model coding: https://developers.cloudflare.com/workers-ai/models/qwen2.5-coder-32b-instruct/
-- Model multimodal/vision: https://developers.cloudflare.com/workers-ai/models/qwen3.8-27b/
-- Harga dan kuota: https://developers.cloudflare.com/workers-ai/platform/pricing/
-- Batas layanan: https://developers.cloudflare.com/workers-ai/platform/limits/
+Preset art direction mencakup handcrafted 16-bit, cozy farm RPG, classic RPG, fantasy, dark dungeon, retro sci-fi, dan cute. Pengguna dapat memilih canvas pixel 16, 24, 32, 48, 64, 96, atau 128 piksel.
 
-## Lampiran
+## Image provider
 
-Halaman chat mendukung:
-- Gambar/foto JPG, PNG, dan WebP. Gambar diubah ke JPEG dan dikompres di browser sebelum dikirim ke model vision.
-- File teks/source code seperti Lua, JavaScript/TypeScript, HTML/CSS, JSON, Python, SQL, Markdown, YAML, TOML, dan format teks sejenis. Isi file dimasukkan ke konteks percakapan sebagai code block.
+Generator menggunakan model @cf/black-forest-labs/flux-1-schnell melalui binding native Cloudflare Workers AI bernama AI. Model menghasilkan gambar sumber; browser kemudian melakukan pixel reduction, palette reduction, dan nearest-neighbor export ke ukuran canvas yang dipilih.
 
-Batas aplikasi saat ini adalah maksimum 4 lampiran dalam satu pesan, hingga 3 gambar per permintaan AI, foto asli sampai 8 MB sebelum kompresi, dan total isi file teks 55.000 karakter per pesan. File biner, PDF, dan dokumen Office belum diproses sebagai isi dokumen pada versi ini. Batas ini dibuat untuk menghindari payload terlalu besar dan error model; batas provider, konteks model, ukuran request, dan kuota tetap berlaku.
+- Model: https://developers.cloudflare.com/workers-ai/models/flux-1-schnell/
+- Workers AI limits: https://developers.cloudflare.com/workers-ai/platform/limits/
+- Workers AI pricing: https://developers.cloudflare.com/workers-ai/platform/pricing/
 
-## Riwayat percakapan
+FLUX menghasilkan gambar sumber, bukan file sprite transparan atau sprite sheet yang sudah dipisahkan per frame. Pilihan latar magenta menggunakan edge-color removal di browser; hasil transparansi bergantung pada seberapa rata latar yang dihasilkan model dan mungkin perlu dirapikan sebelum masuk ke game engine. Untuk tileset, grid hasil perlu diperiksa sebelum digunakan.
 
-Riwayat disimpan di **IndexedDB pada browser yang sedang digunakan**, termasuk percakapan, jawaban, dan data gambar terkompresi. Sesudah refresh, chat dapat dimuat kembali. Sidebar menampilkan hingga 15 percakapan terbaru.
+## Endpoint
 
-Penyimpanan ini bersifat lokal: riwayat tidak tersinkron antar perangkat atau browser, tidak ditulis ke D1, dan dapat hilang jika data situs/browser dibersihkan atau pengguna membuka sesi privat. Jika IndexedDB tidak tersedia, aplikasi mencoba fallback localStorage; pada fallback ini data gambar tidak dijamin tersimpan.
+- GET /api/v1/ai/status — status model dan konfigurasi generator.
+- POST /api/v1/ai/generate — menghasilkan satu asset per request.
 
-## Batas dan biaya
+Request body menerima prompt (maksimal 550 karakter), category, style, pixelSize, background, steps, avoid (maksimal 100 karakter), dan optional seed. Batas input menjaga prompt gabungan tetap berada dalam batas model FLUX. Server memvalidasi semua opsi, membatasi payload, memeriksa same-origin mutation, dan memerlukan session privat dengan role OWNER.
 
-Tidak ada cara realistis untuk membuat model hosted benar-benar tanpa batas. Konteks model, batas ukuran input, kuota/rate limit layanan, waktu respons, dan biaya tetap berlaku. Aplikasi meningkatkan batas teks/output dibanding versi awal, tetapi tidak menerima input atau menghasilkan output tak terbatas. Workers AI memiliki alokasi gratis harian dan pemakaian di atas batas dapat menimbulkan biaya sesuai akun/model; pantau dashboard sebelum penggunaan intensif.
+## Penyimpanan
 
-## Keamanan
+Riwayat hingga 12 asset disimpan di localStorage browser yang sedang digunakan. File PNG diunduh langsung dari browser. Asset tidak ditulis ke D1 atau R2 oleh fitur ini dan tidak tersinkron otomatis antar perangkat. Membersihkan data situs/browser dapat menghapus riwayat lokal.
 
-- Halaman chat dan endpoint status/chat memeriksa sesi privat dan role **OWNER**.
-- Endpoint chat memeriksa origin, membatasi ukuran request, memvalidasi bentuk lampiran gambar, dan membatasi ukuran gambar.
-- Isi file/foto dikirim ke penyedia model ketika pengguna mengirim pesan. Jangan lampirkan rahasia, password, API key, atau data sensitif yang tidak perlu.
-- Riwayat chat tidak disimpan ke D1 dan tidak dikirim ke GitHub.
-- Output AI perlu ditinjau dan diuji sebelum menjalankan kode atau menerapkan perubahan produksi.
+## Konfigurasi
 
-## Provider eksternal opsional
+Pastikan environment target memiliki:
+- Workers AI binding bernama AI.
+- FREZEN_AI_ENABLED = true.
 
-Frezen juga mendukung endpoint yang kompatibel dengan OpenAI Chat Completions jika binding Workers AI tidak digunakan. Atur secret `FREZEN_AI_ENDPOINT` dan `FREZEN_AI_API_KEY` pada environment target. Jika ingin menggunakan gambar melalui provider lain, endpoint dan model yang dipilih harus benar-benar mendukung konten gambar.
+Model dikunci pada FLUX.1 schnell. Konfigurasi development dan staging tetap disabled secara default; production mengikuti nilai yang sudah ada di wrangler.toml. Status dapat diperiksa setelah login Owner melalui /api/v1/ai/status.
 
-## Deploy
+## Operasional
 
-Perubahan kode dan konfigurasi perlu masuk ke branch produksi dan berhasil dideploy melalui proses rilis Frezen. Pastikan `/api/v1/ai/status` menampilkan `configured: true` setelah login Owner. Tidak ada migrasi atau perubahan schema D1 untuk fitur lampiran dan riwayat lokal ini.
+Pemakaian model tunduk pada kuota, rate limit, dan biaya akun Cloudflare. Jangan menganggap generator tanpa batas. Tidak ada perubahan D1, migrasi, secret baru, atau deployment otomatis dari perubahan ini.

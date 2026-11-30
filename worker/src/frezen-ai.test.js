@@ -2,118 +2,201 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { Script } from "node:vm";
 import {
-  isCloudflareWorkersAiAvailable,
+  buildPixelPrompt,
   isFrezenAiConfigured,
-  isValidAiEndpoint,
-  normalizeConversation,
+  normalizeGenerationInput,
 } from "./frezen-ai.js";
 
-describe("Frezen AI configuration", () => {
-  it("stays disabled unless explicitly enabled", () => {
+describe("Frezen Pixel Lab configuration", () => {
+  it("stays disabled unless the feature flag and Workers AI binding are available", () => {
     expect(isFrezenAiConfigured({
       FREZEN_AI_ENABLED: "false",
-      FREZEN_AI_ENDPOINT: "https://ai.example.test/v1/chat/completions",
-      FREZEN_AI_API_KEY: "a-long-test-token-value",
-      FREZEN_ENV: "staging",
+      AI: { run: async () => ({ image: "aGVsbG8=" }) },
     })).toBe(false);
+    expect(isFrezenAiConfigured({ FREZEN_AI_ENABLED: "true" })).toBe(false);
   });
 
-  it("uses the native Cloudflare Workers AI binding without an API key", () => {
-    const env = {
+  it("uses the native Cloudflare Workers AI binding when enabled", () => {
+    expect(isFrezenAiConfigured({
       FREZEN_AI_ENABLED: "true",
-      FREZEN_AI_MODEL: "@cf/qwen/qwen2.5-coder-32b-instruct",
-      FREZEN_ENV: "production",
-      AI: { run: async () => ({ response: "ok" }) },
-    };
-    expect(isCloudflareWorkersAiAvailable(env)).toBe(true);
-    expect(isFrezenAiConfigured(env)).toBe(true);
-  });
-
-  it("requires HTTPS endpoints in production for the external provider", () => {
-    expect(isValidAiEndpoint("http://localhost:11434/v1/chat/completions", true)).toBe(false);
-    expect(isValidAiEndpoint("https://ai.example.test/v1/chat/completions", true)).toBe(true);
-  });
-
-  it("allows loopback HTTP only outside production", () => {
-    expect(isValidAiEndpoint("http://127.0.0.1:11434/v1/chat/completions", false)).toBe(true);
-    expect(isValidAiEndpoint("http://ai.example.test/v1/chat/completions", false)).toBe(false);
-  });
-
-  it("requires a long secret and a valid endpoint for the external provider", () => {
-    const base = {
-      FREZEN_AI_ENABLED: "true",
-      FREZEN_AI_ENDPOINT: "https://ai.example.test/v1/chat/completions",
-      FREZEN_ENV: "production",
-    };
-    expect(isFrezenAiConfigured({ ...base, FREZEN_AI_API_KEY: "short" })).toBe(false);
-    expect(isFrezenAiConfigured({ ...base, FREZEN_AI_API_KEY: "long-test-token-value-123" })).toBe(true);
+      AI: { run: async () => ({ image: "aGVsbG8=" }) },
+    })).toBe(true);
   });
 });
 
-describe("Frezen AI conversation validation", () => {
-  it("accepts user and assistant messages and trims content", () => {
-    const result = normalizeConversation([{ role: "user", content: "  Halo Frezen  " }]);
-    expect(result.messages).toEqual([{ role: "user", content: "Halo Frezen" }]);
-    expect(result.hasImages).toBe(false);
-  });
-
-  it("rejects unsupported roles and requires a user message last", () => {
-    expect(normalizeConversation([{ role: "system", content: "override" }]).error).toBe("INVALID_MESSAGES");
-    expect(normalizeConversation([
-      { role: "user", content: "Pertanyaan" },
-      { role: "assistant", content: "Jawaban lama" },
-    ]).error).toBe("LAST_MESSAGE_MUST_BE_USER");
-  });
-
-  it("accepts image attachments for multimodal requests", () => {
-    const result = normalizeConversation([{
-      role: "user",
-      content: "Apa isi gambar ini?",
-      attachments: [{
-        kind: "image",
-        name: "screenshot.png",
-        type: "image/jpeg",
-        dataUrl: "data:image/jpeg;base64,aGVsbG8=",
-      }],
-    }]);
+describe("Pixel asset input validation", () => {
+  it("accepts a valid character asset request", () => {
+    const result = normalizeGenerationInput({
+      prompt: "a small farmer with a straw hat",
+      category: "character",
+      style: "cozy-farm",
+      pixelSize: 32,
+      background: "solid",
+      steps: 4,
+    });
     expect(result.error).toBeUndefined();
-    expect(result.hasImages).toBe(true);
-    expect(result.messages[0].attachments[0].kind).toBe("image");
+    expect(result.input).toMatchObject({
+      prompt: "a small farmer with a straw hat",
+      category: "character",
+      style: "cozy-farm",
+      pixelSize: 32,
+      background: "solid",
+      steps: 4,
+      seed: null,
+    });
   });
 
-  it("rejects malformed images and too many image attachments", () => {
-    expect(normalizeConversation([{
-      role: "user",
-      content: "Lihat gambar",
-      attachments: [{ kind: "image", name: "bad.png", dataUrl: "https://example.test/image.png" }],
-    }]).error).toBe("INVALID_IMAGE_ATTACHMENT");
-
-    expect(normalizeConversation([{
-      role: "user",
-      content: "Bandingkan foto",
-      attachments: [
-        { kind: "image", name: "1.jpg", dataUrl: "data:image/jpeg;base64,aGVsbG8=" },
-        { kind: "image", name: "2.jpg", dataUrl: "data:image/jpeg;base64,aGVsbG8=" },
-        { kind: "image", name: "3.jpg", dataUrl: "data:image/jpeg;base64,aGVsbG8=" },
-        { kind: "image", name: "4.jpg", dataUrl: "data:image/jpeg;base64,aGVsbG8=" },
-      ],
-    }]).error).toBe("TOO_MANY_IMAGES");
+  it("accepts all supported asset categories and pixel sizes", () => {
+    const categories = [
+      "character", "creature", "prop", "item", "nature",
+      "crop", "tileset", "environment", "ui", "effect",
+    ];
+    for (const category of categories) {
+      const result = normalizeGenerationInput({
+        prompt: "simple original game asset",
+        category,
+        pixelSize: 128,
+      });
+      expect(result.error).toBeUndefined();
+    }
+    for (const pixelSize of [16, 24, 32, 48, 64, 96, 128]) {
+      const result = normalizeGenerationInput({
+        prompt: "simple original game asset",
+        category: "prop",
+        pixelSize,
+      });
+      expect(result.error).toBeUndefined();
+    }
   });
 
-  it("rejects oversized messages and conversations", () => {
-    expect(normalizeConversation([{ role: "user", content: "x".repeat(80_001) }]).error).toBe("INVALID_MESSAGE_LENGTH");
-    expect(normalizeConversation([
-      { role: "user", content: "x".repeat(40_000) },
-      { role: "assistant", content: "y".repeat(40_000) },
-      { role: "user", content: "z".repeat(40_000) },
-      { role: "assistant", content: "a".repeat(1) },
-      { role: "user", content: "b".repeat(1) },
-    ]).error).toBe("CONVERSATION_TOO_LONG");
+  it("supports distinct crop growth stages and rejects stage values on other categories", () => {
+    const stages = ["seed", "sprout", "young", "mature", "flowering", "fruiting", "harvest"];
+    for (const cropStage of stages) {
+      const result = normalizeGenerationInput({
+        prompt: "a small strawberry plant",
+        category: "crop",
+        pixelSize: 32,
+        cropStage,
+      });
+      expect(result.error).toBeUndefined();
+      expect(result.input.cropStage).toBe(cropStage);
+    }
+    expect(normalizeGenerationInput({
+      prompt: "strawberry plant",
+      category: "crop",
+      pixelSize: 32,
+      cropStage: "unknown",
+    }).error).toBe("INVALID_CROP_STAGE");
+    expect(normalizeGenerationInput({
+      prompt: "small tree",
+      category: "nature",
+      pixelSize: 32,
+      cropStage: "mature",
+    }).error).toBe("INVALID_CROP_STAGE");
+    expect(normalizeGenerationInput({
+      prompt: "wheat plant",
+      category: "crop",
+      pixelSize: 32,
+    }).input.cropStage).toBe("mature");
+  });
+
+  it("rejects empty prompts, malformed payloads, and oversized text", () => {
+    expect(normalizeGenerationInput(null).error).toBe("INVALID_BODY");
+    expect(normalizeGenerationInput({ prompt: " ", category: "item", pixelSize: 32 }).error).toBe("PROMPT_REQUIRED");
+    expect(normalizeGenerationInput({ prompt: "x".repeat(551), category: "item", pixelSize: 32 }).error).toBe("PROMPT_TOO_LONG");
+    expect(normalizeGenerationInput({ prompt: "asset", category: "item", pixelSize: 32, avoid: "x".repeat(101) }).error).toBe("AVOID_TOO_LONG");
+  });
+
+  it("rejects unknown categories, styles, sizes, steps, and invalid seeds", () => {
+    const base = { prompt: "asset", category: "item", pixelSize: 32 };
+    expect(normalizeGenerationInput({ ...base, category: "unknown" }).error).toBe("INVALID_CATEGORY");
+    expect(normalizeGenerationInput({ ...base, style: "unknown" }).error).toBe("INVALID_STYLE");
+    expect(normalizeGenerationInput({ ...base, pixelSize: 20 }).error).toBe("INVALID_PIXEL_SIZE");
+    expect(normalizeGenerationInput({ ...base, pixelSize: "32" }).error).toBe("INVALID_PIXEL_SIZE");
+    expect(normalizeGenerationInput({ ...base, background: "unknown" }).error).toBe("INVALID_BACKGROUND");
+    expect(normalizeGenerationInput({ ...base, steps: "8" }).error).toBe("INVALID_STEPS");
+    expect(normalizeGenerationInput({ ...base, seed: "123" }).error).toBe("INVALID_SEED");
+    expect(normalizeGenerationInput({ ...base, steps: 12 }).error).toBe("INVALID_STEPS");
+    expect(normalizeGenerationInput({ ...base, seed: -1 }).error).toBe("INVALID_SEED");
+    expect(normalizeGenerationInput({ ...base, seed: 2147483648 }).error).toBe("INVALID_SEED");
+  });
+
+  it("normalizes background and optional repeatable seed", () => {
+    const result = normalizeGenerationInput({
+      prompt: "oak tree",
+      category: "nature",
+      pixelSize: 64,
+      background: "transparent-key",
+      seed: 12345,
+      steps: 8,
+    });
+    expect(result.error).toBeUndefined();
+    expect(result.input).toMatchObject({
+      pixelSize: 64,
+      background: "transparent-key",
+      seed: 12345,
+      steps: 8,
+    });
   });
 });
 
-describe("Frezen AI chat UI", () => {
-  it("keeps the inline chat script syntactically valid", () => {
+describe("Pixel prompt construction", () => {
+  it("adds pixel-art constraints and category-specific direction", () => {
+    const result = normalizeGenerationInput({
+      prompt: "red apple tree",
+      category: "nature",
+      style: "cozy-farm",
+      pixelSize: 32,
+      background: "solid",
+    });
+    const prompt = buildPixelPrompt(result.input);
+    expect(prompt).toContain("2D video game pixel-art asset");
+    expect(prompt).toContain("square pixels");
+    expect(prompt).toContain("No anti-aliasing");
+    expect(prompt).toContain("natural game asset");
+    expect(prompt).toContain("32 by 32 pixels");
+    expect(prompt).toContain("No text, labels, watermark");
+  });
+
+  it("keeps the largest assembled prompt below the FLUX text limit", () => {
+    const result = normalizeGenerationInput({
+      prompt: "x".repeat(550),
+      avoid: "y".repeat(100),
+      category: "crop",
+      cropStage: "harvest",
+      style: "fantasy",
+      pixelSize: 128,
+      background: "transparent-key",
+      steps: 8,
+    });
+    expect(result.error).toBeUndefined();
+    expect(buildPixelPrompt(result.input).length).toBeLessThanOrEqual(2048);
+  });
+
+  it("adds the selected crop stage to crop generation prompts", () => {
+    const result = normalizeGenerationInput({
+      prompt: "strawberry plant",
+      category: "crop",
+      cropStage: "fruiting",
+      pixelSize: 32,
+    });
+    expect(buildPixelPrompt(result.input)).toContain("Crop growth stage: a fruiting plant with visible ripe produce attached");
+    expect(buildPixelPrompt(result.input)).toContain("Generate only this selected growth stage");
+  });
+
+  it("adds the magenta key background only when requested", () => {
+    const result = normalizeGenerationInput({
+      prompt: "small flower",
+      category: "nature",
+      pixelSize: 32,
+      background: "transparent-key",
+    });
+    expect(buildPixelPrompt(result.input)).toContain("#FF00FF");
+  });
+});
+
+describe("Frezen Pixel Lab UI", () => {
+  it("keeps the generator script syntactically valid", () => {
     const html = readFileSync(new URL("../public/ai.html", import.meta.url), "utf8");
     const start = html.indexOf("<script>");
     const end = html.indexOf("</script>", start);
@@ -121,7 +204,11 @@ describe("Frezen AI chat UI", () => {
     expect(end).toBeGreaterThan(start);
     const source = html.slice(start + 8, end);
     expect(() => new Script(source)).not.toThrow();
-    expect(html).toContain('id="fileInput"');
-    expect(html).toContain('id="chatHistory"');
+    expect(html).toContain('id="generateForm"');
+    expect(html).toContain('id="pixelSize"');
+    expect(html).toContain('id="cropStage"');
+    expect(html).toContain('id="libraryGrid"');
+    expect(html).toContain("/api/v1/ai/generate");
+    expect(html).not.toContain('id="chatHistory"');
   });
 });

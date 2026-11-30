@@ -3,306 +3,619 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#08070d">
+  <meta name="theme-color" content="#0a0b12">
   <meta name="robots" content="noindex,nofollow">
-  <title>Frezen AI — Private Assistant</title>
+  <title>Frezen Pixel Lab</title>
   <style>
-    :root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:#08070d;color:#f7f4ff;font-synthesis:none;text-rendering:optimizeLegibility}
-    *{box-sizing:border-box}body{margin:0;min-width:320px;height:100vh;background:radial-gradient(650px 380px at 70% -15%,rgba(124,58,237,.22),transparent 70%),#08070d}button,a,textarea{font:inherit}a{color:inherit;text-decoration:none}button{cursor:pointer}
-    .app{height:100vh;min-height:560px;display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1600px;margin:auto;border-left:1px solid #1f1a29;border-right:1px solid #1f1a29}
-    .side{display:flex;flex-direction:column;background:#0b0910;border-right:1px solid #24202c;padding:20px 14px;min-width:0}
-    .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 22px;font-weight:900;letter-spacing:.17em;font-size:12px}.mark{width:34px;height:34px;display:grid;place-items:center;border:1px solid #7542b5;border-radius:11px;background:linear-gradient(145deg,#24153c,#100d19);box-shadow:0 7px 22px #8b5cf633;font-size:17px;letter-spacing:0}
-    .new-chat{width:100%;border:1px solid #3e2b54;background:#171020;color:#eaddff;border-radius:11px;padding:11px 12px;text-align:left;font-weight:700;font-size:12px}.new-chat:hover{background:#21142f;border-color:#8056aa}
-    .side-label{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:#6e657c;margin:25px 8px 8px}.side-note{font-size:12px;line-height:1.7;color:#898197;padding:11px 9px;border:1px solid #211a2a;border-radius:12px;background:#100d16}
-    .side-bottom{margin-top:auto;display:grid;gap:8px;padding-top:20px}.side-link{font-size:12px;color:#a69bb6;padding:10px;border-radius:9px}.side-link:hover{background:#17121f;color:#fff}.privacy{border-top:1px solid #211c29;margin-top:12px;padding:14px 9px 0;color:#70687b;font-size:10px;line-height:1.6}
-    .main{min-width:0;display:flex;flex-direction:column;height:100vh}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:19px 26px;border-bottom:1px solid #211c29;background:#0b0910cc;backdrop-filter:blur(14px)}
-    .crumb{color:#8e80a3;font-size:11px;margin-bottom:5px}.heading{display:flex;align-items:center;gap:10px}.heading h1{font-size:18px;letter-spacing:-.03em;margin:0}.heading .spark{color:#c49aff}.sub{color:#81788e;font-size:11px;margin-top:5px}
-    .model-state{display:flex;align-items:center;gap:8px;border:1px solid #2c2536;background:#100d16;border-radius:99px;padding:9px 12px;color:#b2a7c4;font-size:11px;white-space:nowrap}.dot{width:7px;height:7px;border-radius:50%;background:#9b8aa9}.dot.ready{background:#69d4a3;box-shadow:0 0 12px #69d4a355}.dot.offline{background:#e7b76c}
-    .notice{display:none;margin:16px auto 0;width:min(820px,calc(100% - 44px));padding:12px 15px;border:1px solid #6b4828;background:#261a10;border-radius:12px;color:#f1ca91;font-size:12px;line-height:1.6}.notice.show{display:block}
-    .thread{flex:1;min-height:0;overflow:auto;padding:32px 24px 24px;scroll-behavior:smooth}.welcome{width:min(800px,100%);margin:5vh auto 28px;text-align:center}.welcome-mark{display:grid;place-items:center;width:58px;height:58px;border:1px solid #7542b5;border-radius:19px;background:linear-gradient(145deg,#281742,#110c19);box-shadow:0 10px 40px #8b5cf626;margin:0 auto 22px;font-size:28px;color:#dfc4ff}.welcome h2{font-size:clamp(25px,4vw,35px);letter-spacing:-.045em;margin:0 0 12px}.welcome p{color:#93899f;line-height:1.7;font-size:13px;max-width:520px;margin:0 auto}
-    .examples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:26px auto 0;max-width:640px;text-align:left}.example{border:1px solid #2c2437;background:#100d16;border-radius:12px;color:#b6a9c8;padding:13px;text-align:left;font-size:12px;line-height:1.5}.example:hover{border-color:#7648a2;background:#171020;color:#f4eaff}
-    .message{width:min(800px,100%);margin:0 auto 18px;display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:start}.avatar{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;border:1px solid #342a40;background:#16111e;color:#cbb0ef;font-size:12px;font-weight:800}.message.user .avatar{background:#14252a;border-color:#28515a;color:#8fe2ef}.bubble{min-width:0;padding:13px 15px;border:1px solid #2a2432;border-radius:4px 14px 14px 14px;background:#100d16;color:#e7dfef;font-size:13px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}.message.user .bubble{background:#15121c;border-color:#342b41}.message .who{font-size:10px;font-weight:800;letter-spacing:.06em;color:#968aa7;margin-bottom:6px}.message.user .who{color:#8bd4df}.bubble .answer{white-space:pre-wrap}
-    .composer-wrap{padding:0 24px 20px;background:linear-gradient(0deg,#08070d 80%,transparent)}.composer{width:min(800px,100%);margin:auto;border:1px solid #3a3046;border-radius:17px;background:#100d16;box-shadow:0 10px 38px #0005;overflow:hidden}.composer:focus-within{border-color:#8154a9;box-shadow:0 0 0 3px #8956b11a}.composer textarea{display:block;resize:none;width:100%;min-height:58px;max-height:180px;border:0;outline:0;background:transparent;color:#f7f4ff;padding:16px 17px 8px;font-size:13px;line-height:1.6}.composer textarea::placeholder{color:#70667c}.controls{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 10px 10px 15px}.hint{font-size:10px;color:#71687d}.send{border:0;border-radius:10px;padding:9px 14px;background:linear-gradient(135deg,#8546cb,#6d42bd);color:white;font-size:12px;font-weight:800;box-shadow:0 5px 16px #7c3aed33}.send:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}.footnote{width:min(800px,100%);margin:9px auto 0;text-align:center;color:#5f586b;font-size:10px}
-    .error-text{color:#f0b8b8}.hidden{display:none!important}
-    .history-list{display:grid;gap:5px;max-height:36vh;overflow:auto}.history-item{width:100%;text-align:left;border:1px solid transparent;background:transparent;color:#a99fb6;border-radius:9px;padding:9px 10px;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.history-item:hover,.history-item.active{background:#1b1326;border-color:#4b3264;color:#e8d6ff}.history-empty{padding:7px 9px;color:#6f667c;font-size:10px;line-height:1.5}.composer-tools{display:flex;align-items:center;gap:8px}.attach-btn{border:1px solid #332840;background:#171220;color:#c2afd9;border-radius:9px;padding:8px 10px;font-size:11px;font-weight:700}.attach-btn:hover{border-color:#7951a3;color:#fff}.pending-attachments{display:flex;flex-wrap:wrap;gap:7px;padding:0 12px 8px}.attachment-chip{display:flex;align-items:center;gap:7px;max-width:100%;border:1px solid #362a43;background:#171220;color:#c6b5d6;border-radius:9px;padding:6px 8px;font-size:10px}.attachment-chip img{width:32px;height:32px;object-fit:cover;border-radius:5px}.attachment-chip span{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.attachment-chip button{border:0;background:transparent;color:#d1bfdc;padding:2px 4px}.message-attachments{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.message-attachment-image{width:108px;height:96px;object-fit:cover;border-radius:10px;border:1px solid #443650;background:#09070d}.message-attachment-file{display:inline-flex;align-items:center;gap:6px;border:1px solid #392c47;border-radius:8px;padding:6px 8px;color:#c6b5d6;font-size:10px;max-width:100%;overflow-wrap:anywhere}.controls{flex-wrap:wrap}.attach-wrap{display:flex;align-items:center;gap:8px;min-width:0}.attachment-help{font-size:9px;color:#6e657c;margin:0 15px 8px}
-    @media(max-width:720px){.app{grid-template-columns:1fr;border:0}.side{display:none}.top{padding:15px 16px}.thread{padding:22px 15px}.notice{width:calc(100% - 30px)}.composer-wrap{padding:0 12px 13px}.model-state{font-size:10px;padding:8px}.sub{max-width:240px}.examples{grid-template-columns:1fr}.welcome{margin-top:4vh}}
-    @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
+    :root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:#0a0b12;color:#f4f3fa;font-synthesis:none;text-rendering:optimizeLegibility;--bg:#0a0b12;--surface:#10121d;--surface-2:#151827;--line:#262a3a;--muted:#8a91a8;--purple:#a78bfa;--cyan:#6ee7dc;--green:#8be0b0;--danger:#f59b9b}
+    *{box-sizing:border-box}body{margin:0;min-width:320px;min-height:100vh;background:radial-gradient(700px 430px at 76% -14%,rgba(120,91,220,.18),transparent 68%),radial-gradient(560px 420px at -18% 88%,rgba(38,177,169,.08),transparent 72%),var(--bg)}button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}a{color:inherit;text-decoration:none}
+    .app{min-height:100vh;display:grid;grid-template-columns:238px minmax(0,1fr);max-width:1680px;margin:auto}
+    .sidebar{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:22px 15px 17px;background:rgba(12,14,23,.94);border-right:1px solid var(--line);min-width:0}
+    .brand{display:flex;align-items:center;gap:11px;padding:3px 8px 24px}.brand-mark{width:36px;height:36px;display:grid;place-items:center;border:1px solid #63509a;border-radius:11px;background:linear-gradient(145deg,#302451,#17172a);color:#d5c6ff;font-weight:950;font-size:17px;box-shadow:0 7px 24px #8b5cf622}.brand-name{font-size:12px;font-weight:900;letter-spacing:.16em}.brand-sub{font-size:9px;color:#858ba2;letter-spacing:.1em;margin-top:3px}
+    .side-kicker{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:#727b94;padding:5px 10px 9px}.side-link{display:flex;align-items:center;gap:10px;padding:10px 11px;border:1px solid transparent;border-radius:10px;color:#aeb4c7;font-size:12px;margin-bottom:4px}.side-link .glyph{width:19px;text-align:center;color:#969db4}.side-link.active{color:#f1eaff;background:#201b31;border-color:#45375e}.side-link.active .glyph{color:var(--purple)}.side-link:hover:not(.active){background:#171a27;color:#fff}
+    .side-divider{height:1px;background:var(--line);margin:17px 4px}.history{display:grid;gap:5px;overflow:auto;min-height:0}.history-item{display:flex;align-items:center;gap:9px;width:100%;min-width:0;padding:8px 9px;border:1px solid transparent;border-radius:9px;background:transparent;color:#9ea5ba;text-align:left;font-size:10px}.history-item:hover{background:#171b29;border-color:#30364a;color:#f4f3fa}.history-thumb{width:32px;height:32px;flex:none;object-fit:contain;background-color:#171a26;background-image:linear-gradient(45deg,#23283a 25%,transparent 25%),linear-gradient(-45deg,#23283a 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#23283a 75%),linear-gradient(-45deg,transparent 75%,#23283a 75%);background-size:8px 8px;background-position:0 0,0 4px,4px -4px,-4px 0;border-radius:6px}.history-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.history-empty{font-size:10px;line-height:1.6;color:#6f7790;padding:6px 10px}.side-footer{margin-top:auto;padding-top:16px;border-top:1px solid var(--line);display:grid;gap:4px}.side-footer a{padding:9px 10px;color:#9ba2b8;font-size:11px;border-radius:8px}.side-footer a:hover{background:#171a27;color:#fff}.owner-note{padding:9px 10px;color:#727b91;font-size:9px;line-height:1.6}
+    .main{min-width:0;padding:0 28px 35px}.topbar{height:76px;display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line)}.crumb{font-size:10px;color:#828ba3}.crumb strong{color:#c9c0e2;font-weight:650}.top-right{display:flex;align-items:center;gap:11px}.owner-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid #263a37;background:#101c1a;color:#a9e5ce;border-radius:99px;padding:8px 11px;font-size:10px}.owner-dot{width:6px;height:6px;border-radius:50%;background:#68d6a3;box-shadow:0 0 10px #68d6a366}.top-link{font-size:10px;color:#9ca4ba;padding:8px 10px;border-radius:8px}.top-link:hover{background:#171a27;color:white}
+    .hero{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding:29px 0 22px}.eyebrow{display:flex;align-items:center;gap:8px;color:#b8a5ef;font-size:9px;letter-spacing:.17em;text-transform:uppercase;font-weight:800}.eyebrow-mark{width:20px;height:20px;display:grid;place-items:center;border-radius:6px;background:#29213e;border:1px solid #493a6c}.hero h1{font-size:clamp(26px,3.2vw,39px);letter-spacing:-.055em;line-height:1.05;margin:12px 0 8px}.hero p{margin:0;color:#9098af;font-size:12px;line-height:1.7;max-width:590px}.model-tag{white-space:nowrap;color:#a7b8b7;border:1px solid #293c3a;background:#111c1b;border-radius:8px;padding:8px 10px;font-size:9px;letter-spacing:.06em}
+    .workspace{display:grid;grid-template-columns:minmax(0,1.07fr) minmax(330px,.93fr);gap:16px;align-items:start}.panel{min-width:0;border:1px solid var(--line);background:linear-gradient(165deg,rgba(20,23,36,.98),rgba(14,16,26,.98));border-radius:15px;box-shadow:0 15px 40px #0002}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 17px 13px;border-bottom:1px solid #23283a}.panel-title{font-size:12px;font-weight:800;letter-spacing:-.01em}.panel-desc{font-size:9px;color:#828ba3;margin-top:4px}.step{font-size:9px;color:#a8a0bf;border:1px solid #343049;border-radius:7px;padding:5px 7px}
+    .form-body{padding:16px 17px 17px}.field-label{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#c5c9d8;font-size:10px;font-weight:750;margin-bottom:9px}.field-hint{font-size:9px;color:#788199;font-weight:450}.categories{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-bottom:17px}.category{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:69px;border:1px solid #2a3044;border-radius:10px;background:#111522;color:#a8b0c5;padding:8px 4px;font-size:9px;transition:border-color .15s,background .15s,transform .15s}.category:hover{border-color:#596083;background:#191e31;transform:translateY(-1px)}.category.active{border-color:#876ec2;background:#27213a;color:#f3eaff;box-shadow:inset 0 0 0 1px #7457a344}.category-icon{font-size:17px;line-height:1}.category-name{overflow:hidden;max-width:100%;text-overflow:ellipsis;white-space:nowrap}
+    textarea,input,select{width:100%;border:1px solid #30364a;border-radius:9px;background:#0e1220;color:#f2f2f7;padding:11px 12px;font-size:11px;outline:0}textarea{resize:vertical;min-height:99px;line-height:1.65}textarea::placeholder,input::placeholder{color:#626c84}textarea:focus,input:focus,select:focus{border-color:#7765a7;box-shadow:0 0 0 3px #8b73c01b}.counter{font-size:9px;color:#727b92;text-align:right;margin-top:5px}.avoid{margin-top:12px}.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:15px}.crop-stage-option{margin:-3px 0 15px}.option label{display:block;font-size:9px;color:#aeb5c8;margin-bottom:7px;font-weight:700}.option select,.option input{height:37px;padding:8px 9px;font-size:10px}.full{grid-column:1/-1}.generate-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding-top:15px;border-top:1px solid #272c3e}.generate-note{font-size:9px;color:#79829a;line-height:1.55;max-width:210px}.generate{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid #9580d6;border-radius:10px;padding:11px 17px;background:linear-gradient(135deg,#8065c6,#5d69ba);color:#fff;font-size:11px;font-weight:850;box-shadow:0 8px 22px #6f56b533;min-width:165px}.generate:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px)}.generate:disabled{opacity:.42;cursor:not-allowed;box-shadow:none}.spinner{width:13px;height:13px;border:2px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+    .notice{display:none;margin:0 0 14px;border:1px solid #56452e;background:#251d12;color:#efd2a0;padding:10px 12px;border-radius:9px;font-size:10px;line-height:1.55}.notice.show{display:block}.notice.error{border-color:#58353b;background:#251519;color:#f0b3ba}.notice.success{border-color:#24483e;background:#101e1a;color:#9fe1c1}
+    .result-body{padding:15px 16px 17px}.preview-shell{position:relative;min-height:360px;display:grid;place-items:center;overflow:hidden;border:1px solid #30364a;border-radius:12px;background-color:#111522;background-image:linear-gradient(45deg,#1b2030 25%,transparent 25%),linear-gradient(-45deg,#1b2030 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#1b2030 75%),linear-gradient(-45deg,transparent 75%,#1b2030 75%);background-size:22px 22px;background-position:0 0,0 11px,11px -11px,-11px 0}.preview-shell img{display:none;max-width:min(82%,360px);max-height:335px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 10px 28px #0008)}.empty-preview{text-align:center;padding:28px 20px;color:#7f88a2}.pixel-mark{width:96px;height:96px;margin:0 auto 19px;position:relative;display:grid;place-items:center;opacity:.88;background:#1b1b2c;clip-path:polygon(25% 0,75% 0,75% 12%,88% 12%,88% 25%,100% 25%,100% 75%,88% 75%,88% 88%,75% 88%,75% 100%,25% 100%,25% 88%,12% 88%,12% 75%,0 75%,0 25%,12% 25%,12% 12%,25% 12%)}.pixel-mark:before{content:"";width:48px;height:48px;background:linear-gradient(90deg,#9c85d8 25%,transparent 25% 50%,#6dd0c3 50% 75%,transparent 75%),linear-gradient(#6dd0c3 25%,transparent 25% 50%,#9c85d8 50% 75%,transparent 75%);background-size:24px 24px;box-shadow:0 0 30px #9c85d844}.empty-preview strong{display:block;color:#cbd0e0;font-size:12px;margin-bottom:6px}.empty-preview span{display:block;font-size:9px;line-height:1.6;max-width:220px;margin:auto}.preview-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;color:#8d96ad;font-size:9px}.preview-meta strong{color:#ccd0df;font-weight:650}.preview-actions{display:flex;gap:8px;margin-top:13px}.download{flex:1;border:1px solid #3c4460;border-radius:9px;background:#171d2d;color:#e0e4f3;padding:10px;font-size:10px;font-weight:750}.download.primary{border-color:#5d5790;background:#282341;color:#e7ddff}.download:hover:not(:disabled){border-color:#9282c2;color:#fff}.download:disabled{opacity:.35;cursor:not-allowed}.result-prompt{font-size:9px;color:#8a93aa;line-height:1.6;margin-top:12px;display:none}.result-prompt strong{color:#cbd0df}
+    .suggestions{margin-top:16px}.suggestion-row{display:flex;flex-wrap:wrap;gap:7px}.suggestion{border:1px solid #2c3347;background:#111624;color:#aeb7ce;border-radius:99px;padding:7px 10px;font-size:9px}.suggestion:hover{border-color:#7867aa;color:#fff;background:#1d1b31}
+    .library{margin-top:17px}.library-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #24293b}.library-head strong{font-size:11px}.library-head span{font-size:9px;color:#7f88a1}.library-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:9px;padding:13px 15px}.library-card{display:block;min-width:0;border:1px solid #2b3144;background:#111522;border-radius:9px;padding:6px;text-align:left;color:#aab2c7}.library-card:hover{border-color:#7662a7;background:#1c1a2f}.library-card img{display:block;width:100%;aspect-ratio:1;object-fit:contain;border-radius:5px;background-color:#171a26;background-image:linear-gradient(45deg,#24293a 25%,transparent 25%),linear-gradient(-45deg,#24293a 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#24293a 75%),linear-gradient(-45deg,transparent 75%,#24293a 75%);background-size:9px 9px;background-position:0 0,0 4px,4px -4px,-4px 0;image-rendering:pixelated}.library-card span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px;margin-top:6px}.library-empty{grid-column:1/-1;color:#737c95;font-size:9px;padding:5px 2px}
+    .loading-overlay{display:none;position:absolute;inset:0;background:#0b0e17cc;backdrop-filter:blur(3px);place-items:center;text-align:center;padding:24px}.loading-overlay.show{display:grid}.loading-card{display:grid;justify-items:center;gap:11px;color:#d6d9e7;font-size:11px}.loading-spinner{width:31px;height:31px;border:3px solid #9884d544;border-top-color:#b9a5f4;border-radius:50%;animation:spin .8s linear infinite}.loading-card small{color:#858da5;font-size:9px}
+    @media(max-width:1100px){.app{grid-template-columns:210px minmax(0,1fr)}.main{padding:0 20px 30px}.workspace{grid-template-columns:minmax(0,1fr) minmax(300px,.9fr)}.categories{grid-template-columns:repeat(5,minmax(0,1fr))}.library-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+    @media(max-width:820px){.app{grid-template-columns:1fr}.sidebar{position:relative;height:auto;padding:14px 15px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:2px 4px 12px}.side-kicker,.sidebar .side-link:not(.active),.side-divider,.history,.side-footer{display:none}.sidebar .side-link.active{display:flex;width:max-content;margin:0}.main{padding:0 16px 25px}.topbar{height:62px}.workspace{grid-template-columns:1fr}.result-panel{grid-row:1}.preview-shell{min-height:300px}.preview-shell img{max-height:275px}.hero{padding:24px 0 19px}.hero p{max-width:500px}}
+    @media(max-width:520px){.main{padding:0 11px 20px}.hero{align-items:flex-start;flex-direction:column;gap:12px}.hero h1{font-size:29px}.model-tag{align-self:flex-start}.form-body,.result-body{padding:13px}.categories{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.category{min-height:61px;font-size:8px}.category-icon{font-size:15px}.options{gap:9px}.preview-shell{min-height:255px}.preview-shell img{max-width:88%;max-height:235px}.library-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.preview-actions{flex-direction:column}.generate-row{align-items:flex-start;flex-direction:column}.generate{width:100%}.top-link{display:none}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
   </style>
-<link rel="stylesheet" href="/frezen-soft-ui.css?v=soft-ui-v1"></head>
+  <link rel="stylesheet" href="/frezen-soft-ui.css?v=soft-ui-v1">
+</head>
 <body>
   <div class="app">
-    <aside class="side">
-      <a class="brand" href="/"><span class="mark">F</span><span>FREZEN AI</span></a>
-      <button class="new-chat" id="newChat" type="button">＋ &nbsp; Percakapan baru</button>
-      <div class="side-label">Riwayat chat</div><div class="history-list" id="chatHistory"><div class="history-empty">Memuat riwayat…</div></div>
-      <div class="side-label">Workspace</div>
-      <div class="side-note">Asisten coding pribadi untuk proyek Frezen, Lua, Cloudflare Workers, JavaScript, dan debugging.</div>
-      <div class="side-bottom">
-        <a class="side-link" href="/">← Gerbang Frezen</a>
-        <a class="side-link" href="/dashboard/">⌘ &nbsp; Frezen Script</a>
-        <div class="privacy">Mode privat Owner. Riwayat disimpan di browser ini, bukan di D1. Menghapus data situs dapat menghapus riwayat chat.</div>
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="Frezen Pixel Lab home">
+        <span class="brand-mark">F</span>
+        <span><span class="brand-name">FREZEN</span><span class="brand-sub">PIXEL LAB</span></span>
+      </a>
+      <div class="side-kicker">Workspace</div>
+      <a class="side-link active" href="/ai"><span class="glyph">▦</span>Asset generator</a>
+      <a class="side-link" href="#library"><span class="glyph">▧</span>Local library</a>
+      <div class="side-divider"></div>
+      <div class="side-kicker">Categories</div>
+      <a class="side-link" href="#generator" data-side-category="character"><span class="glyph">♟</span>Characters</a>
+      <a class="side-link" href="#generator" data-side-category="prop"><span class="glyph">◇</span>Props & items</a>
+      <a class="side-link" href="#generator" data-side-category="nature"><span class="glyph">❀</span>Nature & crops</a>
+      <a class="side-link" href="#generator" data-side-category="tileset"><span class="glyph">▦</span>Tilesets</a>
+      <div class="side-footer">
+        <a href="/">← Frezen gateway</a>
+        <a href="/dashboard/">⌘ Frezen Script</a>
+        <div class="owner-note">Private workspace · Owner access only</div>
       </div>
     </aside>
+
     <main class="main">
-      <header class="top">
-        <div>
-          <div class="crumb"><a href="/">Frezen</a> / AI Workspace</div>
-          <div class="heading"><span class="spark" aria-hidden="true">✦</span><h1>Frezen AI</h1></div>
-          <div class="sub">Asisten AI pribadi · Owner-only</div>
+      <header class="topbar">
+        <div class="crumb"><a href="/">Frezen</a> / <strong>Pixel Lab</strong></div>
+        <div class="top-right">
+          <span class="owner-chip"><span class="owner-dot"></span>OWNER WORKSPACE</span>
+          <a class="top-link" href="/dashboard/">Frezen Script ↗</a>
         </div>
-        <div class="model-state" aria-live="polite"><span id="statusDot" class="dot"></span><span id="statusLabel">Memeriksa model…</span></div>
       </header>
-      <div id="notice" class="notice" role="status"></div>
-      <section class="thread" id="thread" aria-label="Percakapan" aria-live="polite">
-        <div class="welcome" id="welcome">
-          <div class="welcome-mark" aria-hidden="true">✦</div>
-          <h2>Apa yang ingin kamu bangun?</h2>
-          <p>Kirim pertanyaan coding, unggah foto untuk dianalisis, atau lampirkan file teks dan source code. Percakapan tersimpan di browser ini.</p>
-          <div class="examples">
-            <button class="example" type="button" data-prompt="Bantu saya merancang endpoint Cloudflare Worker yang aman untuk fitur Frezen.">Rancang endpoint Worker yang aman</button>
-            <button class="example" type="button" data-prompt="Jelaskan cara men-debug error JavaScript ini secara bertahap.">Bantu debugging kode</button>
-            <button class="example" type="button" data-prompt="Buatkan rencana pengujian untuk fitur baru pada Frezen tanpa mengubah D1 produksi.">Buat rencana pengujian Frezen</button>
-            <button class="example" type="button" data-prompt="Jelaskan kode Lua berikut dan tandai bagian yang tidak aman:\n\n">Analisis kode Lua</button>
-          </div>
+
+      <section class="hero">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-mark">▦</span> GAME ASSET WORKSHOP</div>
+          <h1>Build your pixel world.</h1>
+          <p>Buat karakter, creature, props, item, tanaman, tileset, dan elemen game lain dalam satu gaya pixel art yang konsisten.</p>
         </div>
+        <div class="model-tag" id="modelTag">IMAGE MODEL · CHECKING</div>
       </section>
-      <div class="composer-wrap">
-        <form class="composer" id="composer">
-          <input type="file" id="fileInput" class="hidden" multiple accept="image/*,.txt,.md,.json,.js,.jsx,.ts,.tsx,.lua,.html,.css,.py,.java,.c,.cpp,.h,.hpp,.go,.rs,.php,.sql,.toml,.yaml,.yml,.xml,.csv,.log,.sh,.bat,.ps1,.ini,.cfg">
-          <textarea id="prompt" rows="1" maxlength="20000" placeholder="Kirim pesan ke Frezen AI…" aria-label="Pesan ke Frezen AI"></textarea>
-          <div class="pending-attachments" id="pendingAttachments" aria-live="polite"></div>
-          <div class="attachment-help">Foto, file teks, dan source code. Gambar dikompres sebelum dikirim.</div>
-          <div class="controls"><div class="attach-wrap"><button class="attach-btn" id="attachFiles" type="button">＋ Lampirkan</button><span class="hint">Enter untuk kirim · Shift + Enter untuk baris baru</span></div><button class="send" id="send" type="submit" disabled>Kirim ↑</button></div>
-        </form>
-        <div class="footnote">Batas teknis dan kuota model tetap berlaku. Periksa jawaban sebelum menerapkan kode.</div>
-      </div>
+
+      <div id="notice" class="notice" role="status" aria-live="polite"></div>
+
+      <section class="workspace" id="generator">
+        <section class="panel">
+          <div class="panel-head">
+            <div><div class="panel-title">Create a new asset</div><div class="panel-desc">Atur jenis asset dan art direction</div></div>
+            <span class="step">01 / CREATE</span>
+          </div>
+          <form class="form-body" id="generateForm">
+            <div class="field-label"><span>Asset category</span><span class="field-hint">Choose one</span></div>
+            <div class="categories" id="categories">
+              <button class="category active" type="button" data-category="character" aria-pressed="true"><span class="category-icon">♟</span><span class="category-name">Character</span></button>
+              <button class="category" type="button" data-category="creature" aria-pressed="false"><span class="category-icon">♞</span><span class="category-name">Creature</span></button>
+              <button class="category" type="button" data-category="prop" aria-pressed="false"><span class="category-icon">⌂</span><span class="category-name">Props</span></button>
+              <button class="category" type="button" data-category="item" aria-pressed="false"><span class="category-icon">◇</span><span class="category-name">Items</span></button>
+              <button class="category" type="button" data-category="nature" aria-pressed="false"><span class="category-icon">❀</span><span class="category-name">Nature</span></button>
+              <button class="category" type="button" data-category="crop" aria-pressed="false"><span class="category-icon">♧</span><span class="category-name">Crops</span></button>
+              <button class="category" type="button" data-category="tileset" aria-pressed="false"><span class="category-icon">▦</span><span class="category-name">Tileset</span></button>
+              <button class="category" type="button" data-category="environment" aria-pressed="false"><span class="category-icon">▨</span><span class="category-name">Scene</span></button>
+              <button class="category" type="button" data-category="ui" aria-pressed="false"><span class="category-icon">▣</span><span class="category-name">UI</span></button>
+              <button class="category" type="button" data-category="effect" aria-pressed="false"><span class="category-icon">✦</span><span class="category-name">Effects</span></button>
+            </div>
+
+            <div class="option crop-stage-option" id="cropStageOption" hidden>
+              <label for="cropStage">Crop growth stage</label>
+              <select id="cropStage">
+                <option value="seed">Seed · newly planted</option>
+                <option value="sprout">Sprout · first leaves</option>
+                <option value="young">Young · growing plant</option>
+                <option value="mature" selected>Mature · full growth</option>
+                <option value="flowering">Flowering · in bloom</option>
+                <option value="fruiting">Fruiting · produce visible</option>
+                <option value="harvest">Harvest · ready yield</option>
+              </select>
+            </div>
+
+            <div class="field-label"><label for="prompt">Describe your asset</label><span class="field-hint">Be specific</span></div>
+            <textarea id="prompt" maxlength="550" required placeholder="Contoh: seorang petani kecil memakai topi jerami, membawa cangkul, tampak depan, palet hijau dan cokelat hangat..."></textarea>
+            <div class="counter"><span id="promptCount">0</span> / 550</div>
+
+            <div class="avoid">
+              <div class="field-label"><label for="avoid">Avoid (optional)</label><span class="field-hint">Negative details</span></div>
+              <input id="avoid" maxlength="100" placeholder="Contoh: realistic texture, extra limbs, text, blurry edges">
+            </div>
+
+            <div class="options">
+              <div class="option">
+                <label for="style">Art direction</label>
+                <select id="style">
+                  <option value="handcrafted">Handcrafted 16-bit</option>
+                  <option value="cozy-farm">Cozy farm RPG</option>
+                  <option value="classic-rpg">Classic RPG</option>
+                  <option value="fantasy">Fantasy adventure</option>
+                  <option value="dark-dungeon">Dark dungeon</option>
+                  <option value="sci-fi">Retro sci-fi</option>
+                  <option value="cute">Cute & colorful</option>
+                </select>
+              </div>
+              <div class="option">
+                <label for="pixelSize">Pixel canvas</label>
+                <select id="pixelSize">
+                  <option value="16">16 × 16 px</option>
+                  <option value="24">24 × 24 px</option>
+                  <option value="32" selected>32 × 32 px</option>
+                  <option value="48">48 × 48 px</option>
+                  <option value="64">64 × 64 px</option>
+                  <option value="96">96 × 96 px</option>
+                  <option value="128">128 × 128 px</option>
+                </select>
+              </div>
+              <div class="option">
+                <label for="background">Background</label>
+                <select id="background">
+                  <option value="solid" selected>Plain solid</option>
+                  <option value="transparent-key">Remove flat magenta background</option>
+                </select>
+              </div>
+              <div class="option">
+                <label for="steps">Render detail</label>
+                <select id="steps">
+                  <option value="4" selected>Fast · 4 steps</option>
+                  <option value="8">Detailed · 8 steps</option>
+                </select>
+              </div>
+              <div class="option full">
+                <label for="seed">Seed (optional · repeatable result)</label>
+                <input id="seed" type="number" min="0" max="2147483647" step="1" placeholder="Auto seed">
+              </div>
+            </div>
+
+            <div class="generate-row">
+              <div class="generate-note">Hasil diproses menjadi PNG ukuran pixel pilihan. Riwayat disimpan di browser ini.</div>
+              <button class="generate" id="generateButton" type="submit" disabled><span id="generateIcon">✦</span><span id="generateLabel">Generate pixel art</span></button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel result-panel">
+          <div class="panel-head">
+            <div><div class="panel-title">Live preview</div><div class="panel-desc">Pixelated output · export-ready PNG</div></div>
+            <span class="step">02 / PREVIEW</span>
+          </div>
+          <div class="result-body">
+            <div class="preview-shell">
+              <div class="empty-preview" id="emptyPreview">
+                <div class="pixel-mark" aria-hidden="true"></div>
+                <strong>Your next game asset</strong>
+                <span>Asset hasil generate akan tampil di area ini.</span>
+              </div>
+              <img id="previewImage" alt="Generated pixel art asset">
+              <div class="loading-overlay" id="loadingOverlay" aria-live="polite">
+                <div class="loading-card"><span class="loading-spinner"></span><strong>Creating pixels...</strong><small>Model sedang menggambar asset</small></div>
+              </div>
+            </div>
+            <div class="preview-meta"><span id="resultMeta">No asset generated</span><strong id="resultSize">—</strong></div>
+            <div class="preview-actions">
+              <button class="download primary" id="downloadOne" type="button" disabled>↓ PNG · 1×</button>
+              <button class="download" id="downloadFour" type="button" disabled>↓ PNG · 4×</button>
+            </div>
+            <div class="result-prompt" id="resultPrompt"></div>
+            <div class="suggestions">
+              <div class="field-label"><span>Quick prompts</span><span class="field-hint">Tap to use</span></div>
+              <div class="suggestion-row" id="suggestions">
+                <button class="suggestion" type="button" data-prompt="a small farmer character wearing a straw hat, carrying a wooden hoe, front view">Farmer</button>
+                <button class="suggestion" type="button" data-prompt="a tiny oak tree with a thick trunk and leafy green crown, isolated sprite">Oak tree</button>
+                <button class="suggestion" type="button" data-prompt="a golden harvest basket filled with red apples and wheat">Harvest basket</button>
+                <button class="suggestion" type="button" data-prompt="a blue magical potion bottle with a cork stopper and bright highlight">Potion</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section class="panel library" id="library">
+        <div class="library-head"><strong>Recent assets</strong><span id="libraryCount">Saved locally · 0 / 12</span></div>
+        <div class="library-grid" id="libraryGrid"><div class="library-empty">Belum ada asset. Hasil yang kamu buat akan tersimpan di sini pada browser ini.</div></div>
+      </section>
     </main>
   </div>
+
   <script>
     (function () {
       "use strict";
-      const DB_NAME = "frezen-ai-history-v1", STORE = "history", KEY = "chats";
-      const FENCE = String.fromCharCode(96).repeat(3);
-      const MAX_ATTACHMENTS = 4, MAX_IMAGES = 3, MAX_IMAGE_BYTES = 500000, MAX_FILE_CHARS = 55000;
-      const EXTENSIONS = new Set(["txt","md","json","js","jsx","ts","tsx","lua","html","css","py","java","c","cpp","h","hpp","go","rs","php","sql","toml","yaml","yml","xml","csv","log","sh","bat","ps1","ini","cfg"]);
-      const thread = document.querySelector("#thread"), welcome = document.querySelector("#welcome"), input = document.querySelector("#prompt");
-      const send = document.querySelector("#send"), form = document.querySelector("#composer"), notice = document.querySelector("#notice");
-      const statusDot = document.querySelector("#statusDot"), statusLabel = document.querySelector("#statusLabel");
-      const fileInput = document.querySelector("#fileInput"), pendingRoot = document.querySelector("#pendingAttachments"), historyRoot = document.querySelector("#chatHistory");
-      const state = { chats: [], activeId: null, configured: false, busy: false, pending: [] };
-      let dbPromise, queue = Promise.resolve();
+      const HISTORY_KEY = "frezen-pixel-lab-v1";
+      const MAX_HISTORY = 12;
+      const state = {
+        category: "character",
+        configured: false,
+        busy: false,
+        image: "",
+        pixelSize: 32,
+        title: "",
+        history: []
+      };
+      const $ = function (selector) { return document.querySelector(selector); };
+      const promptInput = $("#prompt");
+      const generateButton = $("#generateButton");
+      const notice = $("#notice");
+      const previewImage = $("#previewImage");
+      const emptyPreview = $("#emptyPreview");
+      const downloadOne = $("#downloadOne");
+      const downloadFour = $("#downloadFour");
+      const loadingOverlay = $("#loadingOverlay");
 
-      function activeChat() { return state.chats.find(function (c) { return c.id === state.activeId; }) || null; }
-      function alertUser(text, shown) { notice.textContent = text; notice.classList.toggle("show", !!shown); }
-      function scrollBottom() { thread.scrollTop = thread.scrollHeight; }
+      function showNotice(message, kind) {
+        notice.textContent = message;
+        notice.className = "notice show" + (kind ? " " + kind : "");
+      }
 
-      function openDb() {
-        if (!("indexedDB" in window)) return Promise.reject(new Error("IndexedDB unavailable"));
-        if (!dbPromise) dbPromise = new Promise(function (resolve, reject) {
-          const r = indexedDB.open(DB_NAME, 1);
-          r.onupgradeneeded = function () { if (!r.result.objectStoreNames.contains(STORE)) r.result.createObjectStore(STORE); };
-          r.onsuccess = function () { resolve(r.result); };
-          r.onerror = function () { reject(r.error); };
+      function clearNotice() {
+        notice.textContent = "";
+        notice.className = "notice";
+      }
+
+      function updateGenerateButton() {
+        generateButton.disabled = !state.configured || state.busy || !promptInput.value.trim();
+      }
+
+      function setCategory(category) {
+        state.category = category;
+        $("#cropStageOption").hidden = category !== "crop";
+        document.querySelectorAll("[data-category]").forEach(function (button) {
+          const active = button.dataset.category === category;
+          button.classList.toggle("active", active);
+          button.setAttribute("aria-pressed", active ? "true" : "false");
         });
-        return dbPromise;
       }
-      function readDb() {
-        return openDb().then(function (db) { return new Promise(function (resolve, reject) {
-          const r = db.transaction(STORE, "readonly").objectStore(STORE).get(KEY);
-          r.onsuccess = function () { resolve(r.result || null); }; r.onerror = function () { reject(r.error); };
-        }); });
+
+      function slugTitle(text) {
+        const trimmed = String(text || "").trim();
+        if (!trimmed) return "Pixel asset";
+        const words = trimmed.split(/\s+/).slice(0, 6);
+        return words.join(" ").slice(0, 54);
       }
-      function writeDb(data) {
-        return openDb().then(function (db) { return new Promise(function (resolve, reject) {
-          const tx = db.transaction(STORE, "readwrite"); tx.objectStore(STORE).put(data, KEY);
-          tx.oncomplete = resolve; tx.onerror = function () { reject(tx.error); }; tx.onabort = function () { reject(tx.error); };
-        }); });
-      }
-      function saveHistory() {
-        const snapshot = { chats: state.chats.slice(-15), activeId: state.activeId };
-        queue = queue.catch(function () {}).then(async function () {
-          try { await writeDb(snapshot); }
-          catch (_) {
+
+      function imageToPixelPng(source, size, transparent) {
+        return new Promise(function (resolve, reject) {
+          const image = new Image();
+          image.onload = function () {
             try {
-              const fallback = JSON.parse(JSON.stringify(snapshot));
-              fallback.chats.forEach(function (c) { c.messages.forEach(function (m) { (m.attachments || []).forEach(function (a) { if (a.kind === "image") delete a.dataUrl; }); }); });
-              localStorage.setItem(DB_NAME, JSON.stringify(fallback));
-            } catch (_) { alertUser("Penyimpanan browser penuh. Beberapa lampiran mungkin tidak tersimpan.", true); }
-          }
-        });
-      }
-      function readFallback() { try { return JSON.parse(localStorage.getItem(DB_NAME) || "null"); } catch (_) { return null; } }
-      function newId() { return window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2); }
-      function newConversation() {
-        if (state.busy) return;
-        const old = activeChat();
-        if (old && old.messages.length === 0) { state.pending = []; renderPending(); input.value = ""; updateSend(); input.focus(); return; }
-        const chat = { id: newId(), title: "Percakapan baru", updatedAt: Date.now(), messages: [] };
-        state.chats.push(chat); state.chats = state.chats.slice(-15); state.activeId = chat.id; state.pending = [];
-        input.value = ""; renderHistory(); renderChat(); renderPending(); saveHistory(); updateSend(); input.focus();
-      }
-      function renderHistory() {
-        historyRoot.replaceChildren();
-        const chats = state.chats.slice().sort(function (a,b) { return b.updatedAt-a.updatedAt; });
-        if (!chats.length) { const e=document.createElement("div");e.className="history-empty";e.textContent="Belum ada percakapan.";historyRoot.append(e);return; }
-        chats.forEach(function (chat) {
-          const b=document.createElement("button");b.type="button";b.className="history-item"+(chat.id===state.activeId?" active":"");b.title=chat.title;
-          b.textContent=(chat.title||"Percakapan baru")+" · "+new Date(chat.updatedAt).toLocaleDateString("id-ID",{day:"2-digit",month:"short"});
-          b.addEventListener("click",function(){if(state.busy||chat.id===state.activeId)return;state.activeId=chat.id;state.pending=[];renderHistory();renderChat();renderPending();saveHistory();});
-          historyRoot.append(b);
-        });
-      }
-      function addMessage(role, content, attachments, pending) {
-        const article=document.createElement("article");article.className="message "+role;
-        const avatar=document.createElement("div");avatar.className="avatar";avatar.setAttribute("aria-hidden","true");avatar.textContent=role==="user"?"K":"F";
-        const bubble=document.createElement("div");bubble.className="bubble";
-        const label=document.createElement("div");label.className="who";label.textContent=role==="user"?"KAMU":"FREZEN AI";
-        const text=document.createElement("div");text.className="answer";text.textContent=content;if(pending)text.classList.add("pending");
-        bubble.append(label,text);
-        if(attachments&&attachments.length){const row=document.createElement("div");row.className="message-attachments";attachments.forEach(function(a){
-          if(a.kind==="image"&&a.dataUrl){const im=document.createElement("img");im.className="message-attachment-image";im.src=a.dataUrl;im.alt=a.name||"Gambar terlampir";im.loading="lazy";row.append(im);}
-          else{const chip=document.createElement("span");chip.className="message-attachment-file";chip.textContent="▤ "+a.name;row.append(chip);}
-        });bubble.append(row);}
-        article.append(avatar,bubble);thread.append(article);scrollBottom();return text;
-      }
-      function renderChat() {
-        thread.querySelectorAll(".message").forEach(function(n){n.remove();});
-        const chat=activeChat(), msgs=chat?chat.messages:[];
-        welcome.classList.toggle("hidden",msgs.length>0);
-        msgs.forEach(function(m){addMessage(m.role,m.content,m.attachments||[],false);});
-        scrollBottom();
-      }
-      function renderPending() {
-        pendingRoot.replaceChildren();
-        state.pending.forEach(function(a,index){
-          const chip=document.createElement("div");chip.className="attachment-chip";
-          if(a.kind==="image"&&a.dataUrl){const im=document.createElement("img");im.src=a.dataUrl;im.alt="";chip.append(im);}
-          const name=document.createElement("span");name.textContent=a.name;chip.append(name);
-          const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","Hapus "+a.name);
-          remove.addEventListener("click",function(){state.pending.splice(index,1);renderPending();updateSend();});chip.append(remove);pendingRoot.append(chip);
-        });
-      }
-      function updateSend() { send.disabled=!state.configured||state.busy||(!input.value.trim()&&!state.pending.length); }
-      function extension(name) { const bits=String(name||"").toLowerCase().split(".");return bits.length>1?bits.pop():""; }
-
-      async function compressImage(file) {
-        const bitmap=await createImageBitmap(file); let w=bitmap.width,h=bitmap.height;
-        const scale=Math.min(1,1280/Math.max(w,h));w=Math.max(1,Math.round(w*scale));h=Math.max(1,Math.round(h*scale));
-        const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d",{alpha:false});
-        if(!ctx){bitmap.close();throw new Error("Browser tidak dapat memproses gambar.");}
-        try {
-          for(let i=0;i<5;i++){
-            canvas.width=w;canvas.height=h;ctx.drawImage(bitmap,0,0,w,h);
-            const blob=await new Promise(function(resolve){canvas.toBlob(resolve,"image/jpeg",i===0?0.78:0.62);});
-            if(!blob)throw new Error("Gagal mengompres gambar.");
-            if(blob.size<=MAX_IMAGE_BYTES){
-              const url=await new Promise(function(resolve,reject){const reader=new FileReader();reader.onload=function(){resolve(String(reader.result));};reader.onerror=function(){reject(new Error("Gagal membaca gambar."));};reader.readAsDataURL(blob);});
-              return {name:file.name,type:"image/jpeg",kind:"image",dataUrl:url};
+              const canvas = document.createElement("canvas");
+              canvas.width = size;
+              canvas.height = size;
+              const context = canvas.getContext("2d", { willReadFrequently: true });
+              if (!context) throw new Error("Canvas is unavailable");
+              context.fillStyle = "#ff00ff";
+              context.fillRect(0, 0, size, size);
+              context.imageSmoothingEnabled = true;
+              const scale = Math.max(size / image.width, size / image.height);
+              const width = image.width * scale;
+              const height = image.height * scale;
+              context.drawImage(image, (size - width) / 2, (size - height) / 2, width, height);
+              const pixels = context.getImageData(0, 0, size, size);
+              if (transparent) removeEdgeBackground(pixels, size, size);
+              reducePalette(pixels);
+              context.putImageData(pixels, 0, 0);
+              resolve(canvas.toDataURL("image/png"));
+            } catch (error) {
+              reject(error);
             }
-            w=Math.max(1,Math.round(w*0.75));h=Math.max(1,Math.round(h*0.75));
-          }
-          throw new Error("Foto tetap terlalu besar setelah dikompres.");
-        } finally { bitmap.close(); }
-      }
-      async function selectFiles(files) {
-        let totalChars=state.pending.filter(function(a){return a.kind==="file";}).reduce(function(n,a){return n+(a.text||"").length;},0);
-        for(const file of Array.from(files||[])){
-          if(state.pending.length>=MAX_ATTACHMENTS){alertUser("Maksimal 4 lampiran untuk satu pesan.",true);break;}
-          if(file.type&&file.type.startsWith("image/")){
-            if(state.pending.filter(function(a){return a.kind==="image";}).length>=MAX_IMAGES){alertUser("Maksimal 3 foto untuk satu pesan.",true);continue;}
-            if(file.size>8*1024*1024){alertUser("Foto asli maksimal 8 MB sebelum dikompres.",true);continue;}
-            try{state.pending.push(await compressImage(file));alertUser("",false);}catch(e){alertUser(e.message||"Foto tidak dapat diproses.",true);}
-            continue;
-          }
-          const ext=extension(file.name);
-          if(!EXTENSIONS.has(ext)){alertUser("Format file belum didukung. Gunakan file teks/source code atau gambar JPG, PNG, WebP.",true);continue;}
-          if(file.size>55000){alertUser("File teks/source code maksimal 55 KB per pesan.",true);continue;}
-          try{
-            const text=await file.text();
-            if(totalChars+text.length>MAX_FILE_CHARS){alertUser("Total isi lampiran teks maksimal 55.000 karakter per pesan.",true);continue;}
-            totalChars+=text.length;state.pending.push({kind:"file",name:file.name,type:file.type||"text/plain",text:text});alertUser("",false);
-          }catch(_){alertUser("File "+file.name+" tidak dapat dibaca.",true);}
-        }
-        fileInput.value="";renderPending();updateSend();
-      }
-      function fileContent(prompt,attachments) {
-        let content=prompt;
-        attachments.filter(function(a){return a.kind==="file";}).forEach(function(a){
-          content+="\n\n[File terlampir: "+a.name+"]\n"+FENCE+extension(a.name)+"\n"+a.text+"\n"+FENCE;
+          };
+          image.onerror = function () { reject(new Error("Image decoding failed")); };
+          image.src = source;
         });
-        return content.trim()||"Tolong analisis gambar terlampir.";
       }
-      function requestMessages(messages) {
-        const result=messages.slice(-18).map(function(m){return{role:m.role,content:m.content,attachments:(m.attachments||[]).map(function(a){return Object.assign({},a);})};});
-        let images=0,total=0;
-        for(let i=result.length-1;i>=0;i--){
-          const kept=[];(result[i].attachments||[]).forEach(function(a){
-            if(a.kind!=="image")kept.push({kind:a.kind,name:a.name,type:a.type});
-            else if(a.dataUrl&&images<3&&total+a.dataUrl.length<=2100000){images++;total+=a.dataUrl.length;kept.push(a);}
-          });
-          result[i].attachments=kept;if(!kept.length)delete result[i].attachments;
-        }
-        return result;
-      }
-      async function loadStatus() {
-        try{
-          const r=await fetch("/api/v1/ai/status",{credentials:"same-origin",headers:{accept:"application/json"}});
-          const d=await r.json().catch(function(){return{};});
-          if(r.status===401){window.location.replace("/login?next=%2Fai");return;}
-          if(r.status===403){statusDot.classList.add("offline");statusLabel.textContent="Owner-only";alertUser("Frezen AI hanya tersedia untuk akun Owner.",true);return;}
-          state.configured=r.ok&&d.configured===true;statusDot.classList.toggle("ready",state.configured);statusDot.classList.toggle("offline",!state.configured);
-          statusLabel.textContent=state.configured?("Siap · "+String(d.model||"Cloud model")):"Model belum terhubung";
-          if(!state.configured)alertUser("Workers AI belum aktif di Worker ini. Pastikan deployment versi terbaru sudah terpasang.",true);
-          else if(notice.textContent.indexOf("Workers AI belum aktif")===0)alertUser("",false);
-        }catch(_){state.configured=false;statusDot.classList.add("offline");statusLabel.textContent="Tidak terhubung";alertUser("Status model tidak dapat diperiksa.",true);}
-        updateSend();
-      }
-      async function sendMessage(event) {
-        if(event)event.preventDefault();
-        const typed=input.value.trim();if((!typed&&!state.pending.length)||state.busy||!state.configured)return;
-        let chat=activeChat();if(!chat){newConversation();chat=activeChat();}if(!chat)return;
-        const pending=state.pending.map(function(a){return Object.assign({},a);});
-        const message={role:"user",content:fileContent(typed,pending),attachments:pending.map(function(a){return a.kind==="image"?{kind:"image",name:a.name,type:a.type,dataUrl:a.dataUrl}:{kind:"file",name:a.name,type:a.type};})};
-        if(!message.attachments.length)delete message.attachments;
-        state.pending=[];renderPending();chat.messages.push(message);
-        if(chat.title==="Percakapan baru")chat.title=(typed||pending.map(function(a){return a.name;}).join(", ")).split("\n")[0].slice(0,48)||"Percakapan baru";
-        chat.updatedAt=Date.now();input.value="";input.style.height="auto";state.busy=true;welcome.classList.add("hidden");
-        addMessage("user",message.content,message.attachments||[],false);saveHistory();renderHistory();updateSend();
-        const answer=addMessage("assistant","Frezen AI sedang berpikir…",[],true);
-        try{
-          const r=await fetch("/api/v1/ai/chat",{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json",accept:"application/json"},body:JSON.stringify({messages:requestMessages(chat.messages)})});
-          const d=await r.json().catch(function(){return{};});
-          if(!r.ok){
-            if(r.status===401){window.location.replace("/login?next=%2Fai");return;}
-            const messages={AI_NOT_CONFIGURED:"Model belum dikonfigurasi di Worker.",AI_UPSTREAM_TIMEOUT:"Model terlalu lama merespons. Coba lagi.",AI_UPSTREAM_UNAVAILABLE:"Server model tidak dapat dijangkau.",AI_UPSTREAM_ERROR:"Layanan AI mengembalikan error.",INVALID_IMAGE_ATTACHMENT:"Gambar tidak valid atau terlalu besar.",TOO_MANY_IMAGES:"Maksimal 3 gambar per permintaan.",REQUEST_TOO_LARGE:"Riwayat dan lampiran terlalu besar. Mulai percakapan baru atau kurangi lampiran."};
-            throw new Error(messages[d.error]||d.message||"Permintaan gagal ("+r.status+").");
-          }
-          answer.textContent=String(d.answer||"");answer.classList.remove("pending");
-          chat.messages.push({role:"assistant",content:String(d.answer||"")});chat.updatedAt=Date.now();saveHistory();renderHistory();
-        }catch(e){answer.textContent=e.message||"Permintaan gagal.";answer.classList.add("error-text");}
-        finally{state.busy=false;updateSend();scrollBottom();input.focus();}
-      }
-      document.querySelector("#attachFiles").addEventListener("click",function(){fileInput.click();});
-      fileInput.addEventListener("change",function(){selectFiles(fileInput.files);});
-      form.addEventListener("submit",sendMessage);
-      input.addEventListener("input",function(){input.style.height="auto";input.style.height=Math.min(input.scrollHeight,180)+"px";updateSend();});
-      input.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage(e);}});
-      document.querySelector("#newChat").addEventListener("click",newConversation);
-      document.querySelectorAll("[data-prompt]").forEach(function(b){b.addEventListener("click",function(){input.value=b.dataset.prompt||"";input.focus();input.dispatchEvent(new Event("input",{bubbles:true}));});});
 
-      async function initialize(){
-        let saved=null;try{saved=await readDb();}catch(_){saved=readFallback();}
-        if(saved&&Array.isArray(saved.chats)){
-          state.chats=saved.chats.filter(function(c){return c&&typeof c.id==="string"&&Array.isArray(c.messages);}).slice(-15);
-          state.activeId=typeof saved.activeId==="string"?saved.activeId:null;
-          if(!state.chats.some(function(c){return c.id===state.activeId;}))state.activeId=null;
+      function removeEdgeBackground(imageData, width, height) {
+        const data = imageData.data;
+        const count = width * height;
+        const visited = new Uint8Array(count);
+        const queue = new Int32Array(count);
+        let head = 0;
+        let tail = 0;
+        const target = [data[0], data[1], data[2]];
+        const threshold = 115;
+        function add(index) {
+          if (index < 0 || index >= count || visited[index]) return;
+          visited[index] = 1;
+          queue[tail++] = index;
         }
-        if(!state.activeId){const latest=state.chats.slice().sort(function(a,b){return b.updatedAt-a.updatedAt;})[0];if(latest)state.activeId=latest.id;}
-        if(!state.activeId){const c={id:newId(),title:"Percakapan baru",updatedAt:Date.now(),messages:[]};state.chats.push(c);state.activeId=c.id;}
-        renderHistory();renderChat();saveHistory();await loadStatus();updateSend();
+        for (let x = 0; x < width; x += 1) {
+          add(x);
+          add((height - 1) * width + x);
+        }
+        for (let y = 0; y < height; y += 1) {
+          add(y * width);
+          add(y * width + width - 1);
+        }
+        while (head < tail) {
+          const index = queue[head++];
+          const offset = index * 4;
+          const dr = data[offset] - target[0];
+          const dg = data[offset + 1] - target[1];
+          const db = data[offset + 2] - target[2];
+          if (Math.sqrt(dr * dr + dg * dg + db * db) > threshold) continue;
+          data[offset + 3] = 0;
+          const x = index % width;
+          const y = Math.floor(index / width);
+          if (x > 0) add(index - 1);
+          if (x + 1 < width) add(index + 1);
+          if (y > 0) add(index - width);
+          if (y + 1 < height) add(index + width);
+        }
       }
-      initialize();
-    }());
+
+      function reducePalette(imageData) {
+        const data = imageData.data;
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i + 3] < 8) continue;
+          data[i] = Math.min(255, Math.round(data[i] / 32) * 32);
+          data[i + 1] = Math.min(255, Math.round(data[i + 1] / 32) * 32);
+          data[i + 2] = Math.min(255, Math.round(data[i + 2] / 32) * 32);
+        }
+      }
+
+      function upscalePng(source, multiplier) {
+        return new Promise(function (resolve, reject) {
+          const image = new Image();
+          image.onload = function () {
+            const canvas = document.createElement("canvas");
+            canvas.width = image.width * multiplier;
+            canvas.height = image.height * multiplier;
+            const context = canvas.getContext("2d");
+            if (!context) { reject(new Error("Canvas is unavailable")); return; }
+            context.imageSmoothingEnabled = false;
+            context.drawImage(image, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/png"));
+          };
+          image.onerror = function () { reject(new Error("Image decoding failed")); };
+          image.src = source;
+        });
+      }
+
+      function downloadDataUrl(dataUrl, filename) {
+        const link = document.createElement("a");
+        link.href = dataUrl;
+        link.download = filename;
+        document.body.append(link);
+        link.click();
+        link.remove();
+      }
+
+      function renderResult(asset) {
+        setCategory(asset.category);
+        state.image = asset.image;
+        state.pixelSize = asset.pixelSize;
+        state.title = asset.title;
+        previewImage.src = asset.image;
+        previewImage.style.display = "block";
+        emptyPreview.style.display = "none";
+        if (asset.cropStage) $("#cropStage").value = asset.cropStage;
+        $("#cropStageOption").hidden = asset.category !== "crop";
+        $("#resultMeta").textContent = asset.categoryLabel + " · " + asset.styleLabel + (asset.cropStage ? " · " + cropStageLabel(asset.cropStage) : "");
+        $("#resultSize").textContent = asset.pixelSize + " × " + asset.pixelSize + " px";
+        $("#resultPrompt").replaceChildren();
+        const label = document.createElement("strong");
+        label.textContent = "Prompt: ";
+        const text = document.createTextNode(asset.prompt);
+        $("#resultPrompt").append(label, text);
+        $("#resultPrompt").style.display = "block";
+        downloadOne.disabled = false;
+        downloadFour.disabled = false;
+      }
+
+      function categoryLabel(category) {
+        const labels = {
+          character: "Character", creature: "Creature", prop: "Prop", item: "Item",
+          nature: "Nature", crop: "Crop", tileset: "Tileset", environment: "Scene",
+          ui: "UI", effect: "Effect"
+        };
+        return labels[category] || "Asset";
+      }
+
+      function cropStageLabel(stage) {
+        const labels = {
+          seed: "Seed", sprout: "Sprout", young: "Young", mature: "Mature",
+          flowering: "Flowering", fruiting: "Fruiting", harvest: "Harvest"
+        };
+        return labels[stage] || "Crop";
+      }
+
+      function styleLabel(style) {
+        const labels = {
+          handcrafted: "Handcrafted 16-bit", "cozy-farm": "Cozy farm RPG",
+          "classic-rpg": "Classic RPG", fantasy: "Fantasy", "dark-dungeon": "Dark dungeon",
+          "sci-fi": "Retro sci-fi", cute: "Cute & colorful"
+        };
+        return labels[style] || "Pixel art";
+      }
+
+      function saveHistory(asset) {
+        state.history.unshift(asset);
+        state.history = state.history.slice(0, MAX_HISTORY);
+        try {
+          localStorage.setItem(HISTORY_KEY, JSON.stringify(state.history));
+        } catch (_) {
+          state.history = state.history.slice(0, 6);
+          try { localStorage.setItem(HISTORY_KEY, JSON.stringify(state.history)); } catch (_) {}
+        }
+        renderHistory();
+      }
+
+      function loadHistory() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+          if (Array.isArray(parsed)) state.history = parsed.filter(function (item) {
+            return item && typeof item.image === "string" && typeof item.prompt === "string";
+          }).slice(0, MAX_HISTORY);
+        } catch (_) {
+          state.history = [];
+        }
+        renderHistory();
+      }
+
+      function renderHistory() {
+        const root = $("#libraryGrid");
+        root.replaceChildren();
+        $("#libraryCount").textContent = "Saved locally · " + state.history.length + " / " + MAX_HISTORY;
+        if (!state.history.length) {
+          const empty = document.createElement("div");
+          empty.className = "library-empty";
+          empty.textContent = "Belum ada asset. Hasil yang kamu buat akan tersimpan di sini pada browser ini.";
+          root.append(empty);
+          return;
+        }
+        state.history.forEach(function (asset) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "library-card";
+          button.title = asset.title;
+          const image = document.createElement("img");
+          image.src = asset.image;
+          image.alt = asset.title;
+          const label = document.createElement("span");
+          label.textContent = asset.title;
+          button.append(image, label);
+          button.addEventListener("click", function () {
+            renderResult(asset);
+            $("#generator").scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+          root.append(button);
+        });
+      }
+
+      async function checkStatus() {
+        const tag = $("#modelTag");
+        try {
+          const response = await fetch("/api/v1/ai/status", {
+            method: "GET",
+            credentials: "same-origin",
+            headers: { accept: "application/json" }
+          });
+          const payload = await response.json();
+          if (!response.ok) throw new Error(payload.message || "Status tidak tersedia.");
+          state.configured = payload.configured === true;
+          tag.textContent = state.configured ? "FLUX.1 SCHNELL · READY" : "IMAGE MODEL · DISABLED";
+          if (!state.configured) {
+            showNotice(payload.message || "Pixel Lab belum aktif pada environment ini.", "error");
+          }
+        } catch (error) {
+          state.configured = false;
+          tag.textContent = "IMAGE MODEL · OFFLINE";
+          showNotice(error.message || "Tidak dapat memeriksa status model.", "error");
+        }
+        updateGenerateButton();
+      }
+
+      async function generate(event) {
+        event.preventDefault();
+        if (state.busy || !state.configured) return;
+        const prompt = promptInput.value.trim();
+        if (!prompt) return;
+        const pixelSize = Number($("#pixelSize").value);
+        const background = $("#background").value;
+        const seedText = $("#seed").value.trim();
+        const body = {
+          prompt: prompt,
+          category: state.category,
+          style: $("#style").value,
+          pixelSize: pixelSize,
+          background: background,
+          avoid: $("#avoid").value.trim(),
+          steps: Number($("#steps").value)
+        };
+        if (state.category === "crop") body.cropStage = $("#cropStage").value;
+        if (seedText) body.seed = Number(seedText);
+        if (seedText && (!Number.isSafeInteger(body.seed) || body.seed < 0 || body.seed > 2147483647)) {
+          showNotice("Seed harus berupa bilangan bulat 0–2147483647.", "error");
+          return;
+        }
+
+        state.busy = true;
+        updateGenerateButton();
+        clearNotice();
+        loadingOverlay.classList.add("show");
+        $("#generateIcon").innerHTML = '<span class="spinner"></span>';
+        $("#generateLabel").textContent = "Generating...";
+        try {
+          const response = await fetch("/api/v1/ai/generate", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "content-type": "application/json", accept: "application/json" },
+            body: JSON.stringify(body)
+          });
+          const payload = await response.json();
+          if (!response.ok) {
+            const messages = {
+              AI_NOT_CONFIGURED: "Pixel Lab belum aktif pada environment ini.",
+              PROMPT_REQUIRED: "Deskripsi asset belum diisi.",
+              PROMPT_TOO_LONG: "Deskripsi terlalu panjang.",
+              AI_GENERATION_FAILED: "Model gagal membuat gambar. Coba prompt yang lebih sederhana."
+            };
+            throw new Error(messages[payload.error] || payload.message || "Generate gagal.");
+          }
+          const pixelPng = await imageToPixelPng(payload.image, pixelSize, background === "transparent-key");
+          const asset = {
+            id: Date.now(),
+            title: slugTitle(prompt),
+            prompt: prompt,
+            image: pixelPng,
+            category: state.category,
+            categoryLabel: categoryLabel(state.category),
+            style: body.style,
+            styleLabel: styleLabel(body.style),
+            pixelSize: pixelSize,
+            cropStage: body.cropStage || null,
+            createdAt: Date.now()
+          };
+          renderResult(asset);
+          saveHistory(asset);
+          showNotice("Asset berhasil dibuat dan disimpan di library browser ini.", "success");
+        } catch (error) {
+          showNotice(error.message || "Generate gagal. Coba lagi.", "error");
+        } finally {
+          state.busy = false;
+          loadingOverlay.classList.remove("show");
+          $("#generateIcon").textContent = "✦";
+          $("#generateLabel").textContent = "Generate pixel art";
+          updateGenerateButton();
+        }
+      }
+
+      document.querySelectorAll("[data-category]").forEach(function (button) {
+        button.addEventListener("click", function () { setCategory(button.dataset.category); });
+      });
+
+      document.querySelectorAll("[data-side-category]").forEach(function (button) {
+        button.addEventListener("click", function () { setCategory(button.dataset.sideCategory); });
+      });
+
+      document.querySelectorAll("[data-prompt]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          promptInput.value = button.dataset.prompt || "";
+          $("#promptCount").textContent = String(promptInput.value.length);
+          updateGenerateButton();
+          promptInput.focus();
+        });
+      });
+
+      promptInput.addEventListener("input", function () {
+        $("#promptCount").textContent = String(promptInput.value.length);
+        updateGenerateButton();
+      });
+
+      $("#generateForm").addEventListener("submit", generate);
+      downloadOne.addEventListener("click", function () {
+        if (state.image) downloadDataUrl(state.image, "frezen-" + state.category + "-" + state.pixelSize + "px.png");
+      });
+      downloadFour.addEventListener("click", async function () {
+        if (!state.image) return;
+        downloadFour.disabled = true;
+        try {
+          const data = await upscalePng(state.image, 4);
+          downloadDataUrl(data, "frezen-" + state.category + "-" + (state.pixelSize * 4) + "px.png");
+        } catch (_) {
+          showNotice("PNG 4× gagal diproses. Unduh ukuran 1× sebagai alternatif.", "error");
+        } finally {
+          downloadFour.disabled = false;
+        }
+      });
+
+      loadHistory();
+      checkStatus();
+    })();
   </script>
 </body>
 </html>
