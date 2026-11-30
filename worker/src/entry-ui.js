@@ -49,7 +49,7 @@ export default {
       }
       if (String(access.role ?? "").trim().toUpperCase() !== "OWNER") {
         return new Response(
-          '<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Akses dibatasi — Frezen</title><body style="font:16px system-ui;background:#08070d;color:#eee;padding:3rem;max-width:42rem;margin:auto"><h1>Akses Frezen AI dibatasi</h1><p>Ruang AI pribadi hanya tersedia untuk akun Owner.</p><a style="color:#c4a5fd" href="/dashboard/">Kembali ke Frezen Script</a></body></html>',
+          '<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Akses dibatasi — Frezen</title><body style="font:16px system-ui;background:#08070d;color:#eee;padding:3rem;max-width:42rem;margin:auto"><h1>Akses Frezen Pixel Lab dibatasi</h1><p>Pixel Lab hanya tersedia untuk akun Owner.</p><a style="color:#c4a5fd" href="/dashboard/">Kembali ke Frezen Script</a></body></html>',
           { status: 403, headers: { "content-type": "text/html; charset=utf-8", ...NO_STORE } },
         );
       }
