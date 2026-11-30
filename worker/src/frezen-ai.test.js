@@ -69,6 +69,37 @@ describe("Pixel asset input validation", () => {
     }
   });
 
+  it("supports distinct crop growth stages and rejects stage values on other categories", () => {
+    const stages = ["seed", "sprout", "young", "mature", "flowering", "fruiting", "harvest"];
+    for (const cropStage of stages) {
+      const result = normalizeGenerationInput({
+        prompt: "a small strawberry plant",
+        category: "crop",
+        pixelSize: 32,
+        cropStage,
+      });
+      expect(result.error).toBeUndefined();
+      expect(result.input.cropStage).toBe(cropStage);
+    }
+    expect(normalizeGenerationInput({
+      prompt: "strawberry plant",
+      category: "crop",
+      pixelSize: 32,
+      cropStage: "unknown",
+    }).error).toBe("INVALID_CROP_STAGE");
+    expect(normalizeGenerationInput({
+      prompt: "small tree",
+      category: "nature",
+      pixelSize: 32,
+      cropStage: "mature",
+    }).error).toBe("INVALID_CROP_STAGE");
+    expect(normalizeGenerationInput({
+      prompt: "wheat plant",
+      category: "crop",
+      pixelSize: 32,
+    }).input.cropStage).toBe("mature");
+  });
+
   it("rejects empty prompts, malformed payloads, and oversized text", () => {
     expect(normalizeGenerationInput(null).error).toBe("INVALID_BODY");
     expect(normalizeGenerationInput({ prompt: " ", category: "item", pixelSize: 32 }).error).toBe("PROMPT_REQUIRED");
@@ -127,6 +158,17 @@ describe("Pixel prompt construction", () => {
     expect(prompt).toContain("No text, labels, watermark");
   });
 
+  it("adds the selected crop stage to crop generation prompts", () => {
+    const result = normalizeGenerationInput({
+      prompt: "strawberry plant",
+      category: "crop",
+      cropStage: "fruiting",
+      pixelSize: 32,
+    });
+    expect(buildPixelPrompt(result.input)).toContain("Crop growth stage: a fruiting plant with visible ripe produce attached");
+    expect(buildPixelPrompt(result.input)).toContain("Generate only this selected growth stage");
+  });
+
   it("adds the magenta key background only when requested", () => {
     const result = normalizeGenerationInput({
       prompt: "small flower",
@@ -149,6 +191,7 @@ describe("Frezen Pixel Lab UI", () => {
     expect(() => new Script(source)).not.toThrow();
     expect(html).toContain('id="generateForm"');
     expect(html).toContain('id="pixelSize"');
+    expect(html).toContain('id="cropStage"');
     expect(html).toContain('id="libraryGrid"');
     expect(html).toContain("/api/v1/ai/generate");
     expect(html).not.toContain('id="chatHistory"');
