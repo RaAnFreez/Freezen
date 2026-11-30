@@ -1,48 +1,40 @@
 # Frezen Pixel Lab
 
-Frezen AI kini menjadi **Frezen Pixel Lab**, workspace privat untuk menghasilkan asset pixel art game melalui Cloudflare Workers AI. Halaman tetap tersedia di /ai dan hanya dapat digunakan oleh akun **OWNER**.
+Frezen Pixel Lab adalah workspace privat untuk membuat asset pixel art game melalui Cloudflare Workers AI. Halaman /ai dan endpoint generator hanya dapat digunakan oleh akun OWNER.
 
-## Asset workspace
+## Asset types
 
-Kategori yang tersedia:
-- Character dan creature
-- Props dan inventory items
-- Nature, tanaman, dan crop
-- Crop growth stages: seed, sprout, young, mature, flowering, fruiting, dan harvest.
-- Tileset dan environment
-- UI icon dan visual effects
+Character, creature, prop, item, nature, crop, tileset, environment, UI, dan effect.
 
-Preset art direction mencakup handcrafted 16-bit, cozy farm RPG, classic RPG, fantasy, dark dungeon, retro sci-fi, dan cute. Pengguna dapat memilih canvas pixel 16, 24, 32, 48, 64, 96, atau 128 piksel.
+Crop stages: seed, sprout, young, mature, flowering, fruiting, dan harvest. Setiap stage memiliki deskripsi dan daftar elemen yang dilarang pada stage tersebut. Untuk menjaga satu tanaman tetap konsisten, generator dapat mengirim hasil stage sebelumnya sebagai referensi ketika deskripsi tanaman sama.
 
-## Image provider
+## Model and rendering
 
-Generator menggunakan model @cf/black-forest-labs/flux-1-schnell melalui binding native Cloudflare Workers AI bernama AI. Model menghasilkan gambar sumber; browser kemudian melakukan pixel reduction, palette reduction, dan nearest-neighbor export ke ukuran canvas yang dipilih.
+Model: @cf/black-forest-labs/flux-2-klein-9b.
 
-- Model: https://developers.cloudflare.com/workers-ai/models/flux-1-schnell/
-- Workers AI limits: https://developers.cloudflare.com/workers-ai/platform/limits/
-- Workers AI pricing: https://developers.cloudflare.com/workers-ai/platform/pricing/
+- Model documentation: https://developers.cloudflare.com/workers-ai/models/flux-2-klein-9b/
+- Multipart reference-image example: https://developers.cloudflare.com/changelog/post/2026-01-28-flux-2-klein-9b-workers-ai/
+- Pricing: https://developers.cloudflare.com/workers-ai/models/flux-2-klein-9b/
 
-FLUX menghasilkan gambar sumber, bukan file sprite transparan atau sprite sheet yang sudah dipisahkan per frame. Pilihan latar magenta menggunakan edge-color removal di browser; hasil transparansi bergantung pada seberapa rata latar yang dihasilkan model dan mungkin perlu dirapikan sebelum masuk ke game engine. Untuk tileset, grid hasil perlu diperiksa sebelum digunakan.
+Model menghasilkan gambar 512×512. Browser menyesuaikannya ke canvas 16, 24, 32, 48, 64, 96, atau 128 piksel, mengurangi palet warna, menambahkan outline hitam satu piksel jika dipilih, lalu mengekspor PNG 1× atau nearest-neighbor 4×.
 
-## Endpoint
+Outline diproses di browser agar ketebalannya konsisten. Background hasil dapat berupa dark charcoal, warm light, atau transparent. Penghapusan latar memakai edge-color extraction sehingga latar yang tidak rata mungkin masih perlu dirapikan.
 
-- GET /api/v1/ai/status — status model dan konfigurasi generator.
-- POST /api/v1/ai/generate — menghasilkan satu asset per request.
+Untuk kontinuitas crop, hasil stage sebelumnya digunakan sebagai referensi hanya jika kategori dan deskripsi tanaman cocok. Deskripsi harus tetap sama saat berpindah stage. Aturan stage yang dipilih tetap mengalahkan detail yang tampak pada gambar referensi.
 
-Request body menerima prompt (maksimal 550 karakter), category, style, pixelSize, background, steps, avoid (maksimal 100 karakter), dan optional seed. Batas input menjaga prompt gabungan tetap berada dalam batas model FLUX. Server memvalidasi semua opsi, membatasi payload, memeriksa same-origin mutation, dan memerlukan session privat dengan role OWNER.
+## API contract
 
-## Penyimpanan
+- GET /api/v1/ai/status — status konfigurasi dan kemampuan generator.
+- POST /api/v1/ai/generate — membuat satu asset.
 
-Riwayat hingga 12 asset disimpan di localStorage browser yang sedang digunakan. File PNG diunduh langsung dari browser. Asset tidak ditulis ke D1 atau R2 oleh fitur ini dan tidak tersinkron otomatis antar perangkat. Membersihkan data situs/browser dapat menghapus riwayat lokal.
+Request body: prompt, category, style, pixelSize, background, outline, optional avoid, optional seed, optional cropStage, and optional referenceImage. Request bodies are bounded and validated. The endpoint preserves private-session Owner authorization and same-origin mutation checks.
 
-## Konfigurasi
+FLUX.2 klein menerima gambar referensi melalui multipart input_image_0. File referensi dibatasi ke PNG yang dihasilkan oleh Pixel Lab dan ukuran payload aplikasi dibatasi di Worker.
 
-Pastikan environment target memiliki:
-- Workers AI binding bernama AI.
-- FREZEN_AI_ENABLED = true.
+## Local library
 
-Model dikunci pada FLUX.1 schnell. Konfigurasi development dan staging tetap disabled secara default; production mengikuti nilai yang sudah ada di wrangler.toml. Status dapat diperiksa setelah login Owner melalui /api/v1/ai/status.
+Riwayat maksimum 12 asset disimpan di localStorage browser saat ini. Asset tidak ditulis ke D1/R2 dan tidak tersinkron antar perangkat. Menghapus data situs/browser dapat menghapus riwayat tersebut.
 
-## Operasional
+## Operations
 
-Pemakaian model tunduk pada kuota, rate limit, dan biaya akun Cloudflare. Jangan menganggap generator tanpa batas. Tidak ada perubahan D1, migrasi, secret baru, atau deployment otomatis dari perubahan ini.
+Workers AI model usage is subject to Cloudflare account quotas and pricing. FLUX.2 klein 9B has separate input-image and output-image pricing; check the model pricing page before high-volume generation. No D1 migration, new secret, or automatic production deployment is part of this feature.
