@@ -326,20 +326,10 @@
         $("#keepCropReference").disabled = !previous;
       }
 
-      function loadReferenceImage(file) {
+      function resizeReferenceSource(source) {
         return new Promise(function (resolve, reject) {
-          if (!file || !/^image\/(png|jpeg|webp)$/.test(file.type)) {
-            reject(new Error("Pilih file PNG, JPG, atau WebP."));
-            return;
-          }
-          if (file.size > 8 * 1024 * 1024) {
-            reject(new Error("Ukuran file referensi maksimal 8 MB."));
-            return;
-          }
-          const objectUrl = URL.createObjectURL(file);
           const image = new Image();
           image.onload = function () {
-            URL.revokeObjectURL(objectUrl);
             try {
               for (const bound of [510, 384, 320, 256, 192, 128]) {
                 const scale = Math.min(bound / image.width, bound / image.height, 12);
@@ -353,7 +343,7 @@
                 context.imageSmoothingEnabled = false;
                 context.drawImage(image, 0, 0, width, height);
                 const dataUrl = canvas.toDataURL("image/png");
-                if (dataUrl.length <= 340000) {
+                if (dataUrl.length <= 330000) {
                   resolve(dataUrl);
                   return;
                 }
@@ -363,11 +353,21 @@
               reject(error);
             }
           };
-          image.onerror = function () {
-            URL.revokeObjectURL(objectUrl);
-            reject(new Error("File referensi tidak dapat dibaca."));
-          };
-          image.src = objectUrl;
+          image.onerror = function () { reject(new Error("File referensi tidak dapat dibaca.")); };
+          image.src = source;
+        });
+      }
+
+      function loadReferenceImage(file) {
+        if (!file || !/^image\/(png|jpeg|webp)$/.test(file.type)) {
+          return Promise.reject(new Error("Pilih file PNG, JPG, atau WebP."));
+        }
+        if (file.size > 8 * 1024 * 1024) {
+          return Promise.reject(new Error("Ukuran file referensi maksimal 8 MB."));
+        }
+        const objectUrl = URL.createObjectURL(file);
+        return resizeReferenceSource(objectUrl).finally(function () {
+          URL.revokeObjectURL(objectUrl);
         });
       }
 
@@ -765,7 +765,7 @@
         } else if (state.category === "crop" && sheetMode !== "crop-growth") {
           const previousCrop = findPreviousCrop(prompt);
           if ($("#keepCropReference").checked && previousCrop) {
-            body.referenceImage = previousCrop.image;
+            body.referenceImage = await resizeReferenceSource(previousCrop.image);
           }
         }
         if (seedText) body.seed = Number(seedText);
