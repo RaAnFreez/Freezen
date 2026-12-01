@@ -615,7 +615,7 @@ describe("Frezen Pixel Lab UI", () => {
     expect(() => getGeometry(0, 512, 0, 0, 2, 2, 256)).toThrow();
     expect(() => getGeometry(512, 512, 2, 0, 2, 2, 256)).toThrow();
     expect(() => getGeometry(16, 16, 0, 0, 4, 4, 256)).toThrow();
-  }
+  });
 
   function loadPaletteHelper() {
     const html = readFileSync(new URL("../public/ai.html", import.meta.url), "utf8");
