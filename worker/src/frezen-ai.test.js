@@ -181,8 +181,8 @@ describe("Pixel prompt construction", () => {
       pixelSize: 32,
       referenceImage: PNG_SIGNATURE_DATA_URL,
     });
-    expect(buildPixelPrompt(result.input)).toContain("Reference image 0 is the canonical source asset");
-    expect(buildPixelPrompt(result.input)).toContain("same design in every frame");
+    expect(buildPixelPrompt(result.input)).toContain("Reference image 0 defines the subject identity and silhouette");
+    expect(buildPixelPrompt(result.input)).toContain("Preserve key shapes and proportions");
   });
 
   it("keeps the largest assembled prompt within the 2048-character model budget", () => {
@@ -229,7 +229,7 @@ describe("reference-led sprite sheet contracts", () => {
     expect(result.input.monochromeColor).toBe("#b76e45");
     expect(result.input.referenceImage).toBe(PNG_SIGNATURE_DATA_URL);
     const prompt = buildPixelPrompt(result.input);
-    expect(prompt).toContain("MONOCHROME ONLY");
+    expect(prompt).toContain("MONOCHROME:");
     expect(prompt).toContain("five lightness steps of this hue only");
     expect(prompt).toContain("No hue shift or accent colors");
   });
@@ -247,7 +247,7 @@ describe("reference-led sprite sheet contracts", () => {
       width: 1536, height: 1024, frameCount: 6, columns: 3, rows: 2, cellSize: 512,
     });
     const prompt = buildPixelPrompt(result.input);
-    expect(prompt).toContain("3 column by 2 row grid");
+    expect(prompt).toContain("3 columns by 2 rows");
     expect(prompt).toContain("left-to-right, top-to-bottom");
     expect(prompt).toContain("same exact asset");
   });
@@ -278,10 +278,9 @@ describe("reference-led sprite sheet contracts", () => {
       width: 1024, height: 512, frameCount: 7, columns: 4, rows: 2, cellSize: 256,
     });
     const prompt = buildPixelPrompt(result.input);
-    expect(prompt).toContain("4-column by 2-row grid of eight equal square cells");
-    expect(prompt).toContain("top row = seed, sprout, young, mature");
-    expect(prompt).toContain("bottom row = flowering, fruiting, harvest");
-    expect(prompt).toContain("leave the bottom-right eighth cell empty");
+    expect(prompt).toContain("4 columns x 2 rows of equal square cells");
+    expect(prompt).toContain("Row 1: seed, sprout, young plant, mature plant");
+    expect(prompt).toContain("Row 2: flowering plant, fruiting plant, harvest-ready plant, blank");
     expect(prompt).toContain("crop species named by the user");
   });
 
