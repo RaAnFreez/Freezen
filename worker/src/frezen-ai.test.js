@@ -573,7 +573,7 @@ describe("Frezen Pixel Lab UI", () => {
   function loadFrameGeometryHelper() {
     const html = readFileSync(new URL("../public/ai.html", import.meta.url), "utf8");
     const helperStart = html.indexOf("      function getSpriteFrameGeometry(");
-    const helperEnd = html.indexOf("\\n      function imageToPixelStripPng(", helperStart);
+    const helperEnd = html.indexOf("function imageToPixelStripPng(", helperStart);
     expect(helperStart).toBeGreaterThanOrEqual(0);
     expect(helperEnd).toBeGreaterThan(helperStart);
     const helperSource = html.slice(helperStart + 6, helperEnd).trim();
