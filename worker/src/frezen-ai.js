@@ -275,7 +275,7 @@ export function buildPixelPrompt(input) {
   ];
 
   if (input.sheetMode === "animation") {
-    parts.push("ANIMATION GRID: exactly " + input.frameCount + " equal square frames in " + dimensions.columns + " columns by " + dimensions.rows + " rows. Read left-to-right, top-to-bottom. Keep identical subject, silhouette, size, palette and ground anchor; change pose only. No labels or extra subjects. Canvas: " + dimensions.width + "x" + dimensions.height + ".");
+    parts.push("ANIMATION GRID: exactly " + input.frameCount + " equal square frames in " + dimensions.columns + " columns by " + dimensions.rows + " rows. Read left-to-right, top-to-bottom. Keep the same exact asset, silhouette, size, palette and ground anchor; change pose only. No labels or extra subjects. Canvas: " + dimensions.width + "x" + dimensions.height + ".");
   } else if (input.sheetMode === "crop-growth") {
     parts.push("CROP GRID: 4 columns x 2 rows of equal square cells. Row 1: seed, sprout, young plant, mature plant. Row 2: flowering plant, fruiting plant, harvest-ready plant, blank. Same crop species named by the user in all 7 nonblank cells. Show progression: one seed only; tiny shoot; 3-5 leaves; full pre-flowering plant; flowers; attached crop-specific produce; ripe attached produce. Preserve species, leaf/stem design, palette, scale and soil anchor. No text or extra props. Canvas: " + dimensions.width + "x" + dimensions.height + ".");
   } else {
