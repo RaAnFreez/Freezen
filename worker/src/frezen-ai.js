@@ -61,7 +61,7 @@ const CATEGORY_GUIDANCE = {
   prop: "one standalone game-world prop, clear recognizable shape, front or three-quarter view",
   item: "one collectible inventory item icon, centered, instantly readable at small size",
   nature: "one natural game asset such as a tree, rock, flower, bush or plant, clean silhouette",
-  crop: "one single crop plant or seed sprite at exactly one selected stage",
+  crop: "one consistent crop species with a recognizable plant shape and stable visual identity",
   tileset: "a compact 4 by 4 sheet of square terrain tiles, aligned grid, consistent tile scale, no labels",
   environment: "one small top-down game environment scene, carefully organized pixel clusters",
   ui: "one original game UI icon or small interface asset, centered and readable",
@@ -239,7 +239,9 @@ export function buildPixelPrompt(input) {
   const parts = [
     "Create a production-ready hand-crafted 2D game pixel sprite, not concept art or a painted illustration.",
     "Asset: " + input.prompt,
-    "Category: " + CATEGORY_GUIDANCE[input.category],
+    "Category: " + (input.category === "tileset" && input.sheetMode !== "static"
+      ? "one consistent game tile subject repeated across the selected frame layout"
+      : CATEGORY_GUIDANCE[input.category]),
     "Style: " + STYLE_GUIDANCE[input.style],
     "Use deliberate chunky pixel clusters, crisp square pixels, a readable silhouette, and consistent pixel scale. Avoid soft gradients, blur, painterly texture, 3D, photorealism, glossy finish, cast shadow, floor, lettering, watermark, mockup, and unrelated objects.",
     "STRICT MONOCHROME PALETTE: base color " + input.monochromeColor + ". Use only this one hue with four or five discrete lightness levels from dark to light. Keep the hue constant in every shade; do not mix other hues, complementary colors, rainbow colors, or colored gradient shifts.",
@@ -250,7 +252,7 @@ export function buildPixelPrompt(input) {
   if (input.sheetMode === "animation") {
     parts.push("HORIZONTAL ANIMATION SPRITESHEET: exactly " + input.frameCount + " equal square frames in one single row, left to right, with no gutters, no gaps, no labels, and no extra frames. Every cell must contain the same exact asset with the same silhouette, proportions, scale, palette, and ground pivot. Change only the pose or small animation details from frame to frame. Canvas dimensions: " + dimensions.width + "x" + dimensions.height + " pixels.");
   } else if (input.sheetMode === "crop-growth") {
-    parts.push("HORIZONTAL CROP GROWTH SPRITESHEET: exactly seven equal square cells in one row, left to right, in this order: seed, sprout, young, mature, flowering, fruiting, harvest. All seven cells must show the same crop species and keep the same visual identity, palette, soil anchor, and scale. Only the plant growth changes. The seed cell must contain only a seed; early stages must not show flowers or fruit; fruit may appear only in the fruiting and harvest stages. No extra plants, detached produce, text, labels, or duplicate stages. Canvas dimensions: " + dimensions.width + "x" + dimensions.height + " pixels.");
+    parts.push("HORIZONTAL CROP GROWTH SPRITESHEET: exactly seven equal square cells in one row, left to right. Stage 1 seed: one seed only, with no root or shoot. Stage 2 sprout: short shoot with two tiny cotyledon leaves. Stage 3 young: small plant with three to five leaves and no flower or fruit. Stage 4 mature: full leafy plant before flowering. Stage 5 flowering: same plant with small flowers and no fruit. Stage 6 fruiting: same plant with a few developing fruits attached. Stage 7 harvest: same plant with ripe produce attached. All seven cells must show the same crop species and keep the same leaf design, stem style, palette, soil anchor, and scale. Only the growth stage changes. No extra plants, detached produce, text, labels, or duplicate stages. Canvas dimensions: " + dimensions.width + "x" + dimensions.height + " pixels.");
   } else {
     parts.push("Render as one isolated centered sprite on a square 512x512 canvas.");
   }
