@@ -16,7 +16,10 @@ const MAX_PROMPT_CHARS = 550;
 const MAX_AVOID_CHARS = 100;
 const MAX_REFERENCE_DATA_URL_CHARS = 350_000;
 const IMAGE_OUTPUT_SIZE = 512;
-const DEFAULT_MONOCHROME_COLOR = "#6b9f55";
+const DEFAULT_CROP_LEAF_COLOR = "#6b9f55";
+const DEFAULT_CROP_PRODUCE_COLOR = "#d95745";
+const DEFAULT_TREE_BARK_COLOR = "#8b5a35";
+const DEFAULT_TREE_LEAF_COLOR = "#6b9f55";
 const ALLOWED_SHEET_MODES = new Set(["static", "animation", "crop-growth"]);
 const ALLOWED_ANIMATION_FRAMES = new Set([4, 6]);
 const CROP_GROWTH_FRAME_COUNT = 7;
@@ -78,7 +81,7 @@ const CATEGORY_GUIDANCE = {
 };
 
 const STYLE_GUIDANCE = {
-  handcrafted: "hand-authored retro game pixel art, compact 8-to-16-color palette, deliberate chunky pixel clusters, imperfect handmade charm",
+  handcrafted: "hand-authored retro game pixel art, deliberate chunky pixel clusters, imperfect handmade charm",
   "cozy-farm": "handcrafted cozy farming RPG pixel art, warm earthy palette, simple chunky shapes, restrained highlights",
   "classic-rpg": "classic 16-bit RPG sprite art, limited palette, clear silhouette, crisp cluster shading",
   fantasy: "handmade fantasy adventure pixel art, controlled jewel-tone palette, restrained highlights and shadows",
@@ -237,18 +240,20 @@ export function normalizeGenerationInput(input) {
   const outline = input.outline === undefined ? true : input.outline;
   if (typeof outline !== "boolean") return { error: "INVALID_OUTLINE" };
 
-  const monochromeColor = input.monochromeColor === undefined
-    ? DEFAULT_MONOCHROME_COLOR
-    : input.monochromeColor;
-  if (typeof monochromeColor !== "string" || !/^#[0-9a-fA-F]{6}$/.test(monochromeColor)) {
-    return { error: "INVALID_MONOCHROME_COLOR" };
+  const usesCustomPalette = category === "crop" || category === "nature";
+  const primaryPaletteColor = usesCustomPalette
+    ? (input.primaryPaletteColor ?? (category === "crop" ? input.monochromeColor : undefined)
+      ?? (category === "crop" ? DEFAULT_CROP_LEAF_COLOR : DEFAULT_TREE_BARK_COLOR))
+    : null;
+  const secondaryPaletteColor = usesCustomPalette
+    ? (input.secondaryPaletteColor ?? (category === "crop" ? input.cropFruitColor : undefined)
+      ?? (category === "crop" ? DEFAULT_CROP_PRODUCE_COLOR : DEFAULT_TREE_LEAF_COLOR))
+    : null;
+  if (usesCustomPalette && (typeof primaryPaletteColor !== "string" || !/^#[0-9a-fA-F]{6}$/.test(primaryPaletteColor))) {
+    return { error: "INVALID_PRIMARY_PALETTE_COLOR" };
   }
-
-  const cropFruitColor = input.cropFruitColor === undefined
-    ? "#d95745"
-    : input.cropFruitColor;
-  if (typeof cropFruitColor !== "string" || !/^#[0-9a-fA-F]{6}$/.test(cropFruitColor)) {
-    return { error: "INVALID_CROP_FRUIT_COLOR" };
+  if (usesCustomPalette && (typeof secondaryPaletteColor !== "string" || !/^#[0-9a-fA-F]{6}$/.test(secondaryPaletteColor))) {
+    return { error: "INVALID_SECONDARY_PALETTE_COLOR" };
   }
 
   const rawSeed = input.seed;
@@ -274,8 +279,8 @@ export function normalizeGenerationInput(input) {
       background,
       avoid,
       outline,
-      monochromeColor,
-      cropFruitColor,
+      primaryPaletteColor,
+      secondaryPaletteColor,
       seed,
       cropStage,
       sheetMode,
@@ -329,10 +334,12 @@ export function buildPixelPrompt(input) {
     "Asset: " + input.prompt,
     "Category: " + category,
     "Style: " + STYLE_GUIDANCE[input.style],
-    "Crisp chunky pixels and clear silhouette; no blur, 3D, gradients, text, shadows or extra props.",
+    "Crisp chunky pixels and clear silhouette; no blur, 3D, smooth gradients, text, shadows or extra props.",
     input.category === "crop"
-      ? "CROP COLORS: leaves use " + input.monochromeColor + "; fruit/vegetables use " + input.cropFruitColor + ". Produce must contrast clearly with foliage. Flowers stay natural; stems stay dark earthy brown."
-      : "MONOCHROME: base " + input.monochromeColor + "; five brightness steps of this hue only, no hue shifts or accents.",
+      ? "CROP COLORS: leaves use " + input.primaryPaletteColor + "; fruit/vegetables use " + input.secondaryPaletteColor + ". Build 2–5 close natural shade variations around each color. Produce must contrast with foliage; flowers stay natural and stems earthy brown."
+      : (input.category === "nature"
+        ? "NATURE/TREE COLORS: bark and trunk use " + input.primaryPaletteColor + "; leaves use " + input.secondaryPaletteColor + ". Build 2–5 close natural shade variations around each color. Keep wood and foliage distinct; preserve natural colors for flowers, stones and other materials."
+        : "NATURAL PALETTE: use about 2–5 closely related shades for each main material, with pixel-stepped highlights and shadows. Keep material colors distinct; avoid monochrome, single-hue recoloring and random rainbow accents."),
     "Outline: add a 1px black edge only when enabled.",
     "Background: " + BACKGROUND_GUIDANCE[input.background],
   ];
@@ -340,7 +347,7 @@ export function buildPixelPrompt(input) {
   if (input.sheetMode === "animation") {
     parts.push("ANIMATION GRID: exactly " + input.frameCount + " equal square frames in " + dimensions.columns + " columns by " + dimensions.rows + " rows. Read left-to-right, top-to-bottom. Keep the same exact asset, silhouette, size, palette and ground anchor; change pose only. No labels or extra subjects. Canvas: " + dimensions.width + "x" + dimensions.height + ".");
   } else if (input.sheetMode === "crop-growth") {
-    parts.push("CROP GRID: 4 columns x 2 rows of equal square cells. Row 1: seed, sprout, young plant, mature plant. Row 2: flowering plant, fruiting plant, harvest-ready plant, blank. Same crop species named by the user in all 7 nonblank cells. Progress seed to ripe. Selected hue is for leaves only; fruit/vegetables use " + input.cropFruitColor + " in fruiting and harvest cells. Final fruiting/harvest cells need visibly ripe species-specific produce and darker muted earthy olive-brown mature stems. Keep scale and soil anchor. Canvas: " + dimensions.width + "x" + dimensions.height + ".");
+    parts.push("CROP GRID: 4 columns x 2 rows of equal square cells. Row 1: seed, sprout, young plant, mature plant. Row 2: flowering plant, fruiting plant, harvest-ready plant, blank. Same crop species named by the user in all 7 nonblank cells. Progress seed to ripe. Custom leaf color is for foliage; fruit/vegetables use " + input.secondaryPaletteColor + " in fruiting and harvest cells. Keep 2–5 natural pixel shades per color. Final fruiting/harvest cells need visibly ripe species-specific produce and darker muted earthy olive-brown mature stems. Keep scale and soil anchor. Canvas: " + dimensions.width + "x" + dimensions.height + ".");
   } else {
     parts.push("One centered sprite on a square 512x512 canvas.");
   }
@@ -462,7 +469,7 @@ export async function getFrezenAiStatus(request, env) {
     image_reference: true,
     sheet_modes: Array.from(ALLOWED_SHEET_MODES),
     animation_frame_counts: Array.from(ALLOWED_ANIMATION_FRAMES),
-    monochrome_palette: true,
+    custom_palette_categories: ["crop", "nature"],
     message: configured
       ? "Frezen Pixel Lab siap membuat asset."
       : "Pixel Lab belum memiliki provider AI yang aktif.",
@@ -717,7 +724,8 @@ export async function postFrezenAiGenerate(request, env) {
       pixel_size: input.pixelSize,
       background: input.background,
       outline: input.outline,
-      monochrome_color: input.monochromeColor,
+      primary_palette_color: input.primaryPaletteColor,
+      secondary_palette_color: input.secondaryPaletteColor,
       seed: input.seed,
       crop_stage: input.cropStage,
       sheet_mode: input.sheetMode,

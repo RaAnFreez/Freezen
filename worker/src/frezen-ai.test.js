@@ -70,7 +70,8 @@ describe("Pixel asset input validation", () => {
       outline: true,
       seed: null,
       cropStage: null,
-      cropFruitColor: "#d95745",
+      primaryPaletteColor: null,
+      secondaryPaletteColor: null,
       referenceImage: null,
     });
   });
@@ -134,8 +135,8 @@ describe("Pixel asset input validation", () => {
     expect(normalizeGenerationInput({ ...base, pixelSize: "32" }).error).toBe("INVALID_PIXEL_SIZE");
     expect(normalizeGenerationInput({ ...base, background: "unknown" }).error).toBe("INVALID_BACKGROUND");
     expect(normalizeGenerationInput({ ...base, outline: "yes" }).error).toBe("INVALID_OUTLINE");
-    expect(normalizeGenerationInput({ ...base, monochromeColor: "green" }).error).toBe("INVALID_MONOCHROME_COLOR");
-    expect(normalizeGenerationInput({ ...base, cropFruitColor: "red" }).error).toBe("INVALID_CROP_FRUIT_COLOR");
+    expect(normalizeGenerationInput({ ...base, category: "crop", primaryPaletteColor: "green" }).error).toBe("INVALID_PRIMARY_PALETTE_COLOR");
+    expect(normalizeGenerationInput({ ...base, category: "nature", secondaryPaletteColor: "red" }).error).toBe("INVALID_SECONDARY_PALETTE_COLOR");
     expect(normalizeGenerationInput({ ...base, sheetMode: "unknown" }).error).toBe("INVALID_SHEET_MODE");
     expect(normalizeGenerationInput({ ...base, sheetMode: "crop-growth" }).error).toBe("INVALID_SHEET_MODE");
     expect(normalizeGenerationInput({ ...base, sheetMode: "animation", frameCount: 5 }).error).toBe("INVALID_FRAME_COUNT");
@@ -193,14 +194,15 @@ describe("Pixel prompt construction", () => {
       category: "crop",
       cropStage: "fruiting",
       pixelSize: 32,
-      cropFruitColor: "#e6a23c",
+      secondaryPaletteColor: "#e6a23c",
     });
     const prompt = buildPixelPrompt(result.input);
     expect(prompt).toContain("two or three small developing fruits in natural crop-specific colors");
     expect(prompt).toContain("darker earthy olive-brown stem");
     expect(prompt).toContain("CROP COLORS:");
     expect(prompt).toContain("fruit/vegetables use #e6a23c");
-    expect(prompt).toContain("Produce must contrast clearly with foliage");
+    expect(prompt).toContain("2–5 close natural shade variations");
+    expect(prompt).toContain("Produce must contrast with foliage");
     expect(prompt).toContain("no detached fruits");
   });
 
@@ -234,7 +236,7 @@ describe("Pixel prompt construction", () => {
 
 
 describe("reference-led sprite sheet contracts", () => {
-  it("uses a single hue and accepts a canonical reference for every asset category", () => {
+  it("keeps natural coordinated colors for general assets without custom palette fields", () => {
     const categories = [
       "character", "creature", "prop", "item", "nature",
       "crop", "tileset", "environment", "ui", "effect",
@@ -253,16 +255,29 @@ describe("reference-led sprite sheet contracts", () => {
       prompt: "small game character",
       category: "character",
       pixelSize: 32,
-      monochromeColor: "#b76e45",
       referenceImage: PNG_SIGNATURE_DATA_URL,
     });
     expect(result.error).toBeUndefined();
-    expect(result.input.monochromeColor).toBe("#b76e45");
+    expect(result.input.primaryPaletteColor).toBeNull();
+    expect(result.input.secondaryPaletteColor).toBeNull();
     expect(result.input.referenceImage).toBe(PNG_SIGNATURE_DATA_URL);
     const prompt = buildPixelPrompt(result.input);
-    expect(prompt).toContain("MONOCHROME:");
-    expect(prompt).toContain("five brightness steps of this hue only");
-    expect(prompt).toContain("no hue shifts or accents");
+    expect(prompt).toContain("NATURAL PALETTE:");
+    expect(prompt).toContain("2–5 closely related shades");
+    expect(prompt).toContain("avoid monochrome, single-hue recoloring");
+  });
+
+  it("assigns separate custom palettes to crop leaves/produce and tree bark/leaves", () => {
+    const crop = normalizeGenerationInput({ prompt: "tomato", category: "crop", pixelSize: 32 });
+    const tree = normalizeGenerationInput({ prompt: "oak tree", category: "nature", pixelSize: 32 });
+    expect(crop.input.primaryPaletteColor).toBe("#6b9f55");
+    expect(crop.input.secondaryPaletteColor).toBe("#d95745");
+    expect(tree.input.primaryPaletteColor).toBe("#8b5a35");
+    expect(tree.input.secondaryPaletteColor).toBe("#6b9f55");
+    const treePrompt = buildPixelPrompt(tree.input);
+    expect(treePrompt).toContain("NATURE/TREE COLORS:");
+    expect(treePrompt).toContain("bark and trunk use #8b5a35");
+    expect(treePrompt).toContain("leaves use #6b9f55");
   });
 
   it("builds a horizontal animation strip with exact frame count", () => {
@@ -313,7 +328,7 @@ describe("reference-led sprite sheet contracts", () => {
     expect(prompt).toContain("Row 1: seed, sprout, young plant, mature plant");
     expect(prompt).toContain("Row 2: flowering plant, fruiting plant, harvest-ready plant, blank");
     expect(prompt).toContain("crop species named by the user");
-    expect(prompt).toContain("Selected hue is for leaves only");
+    expect(prompt).toContain("Custom leaf color is for foliage");
     expect(prompt).toContain("fruit/vegetables use #d95745 in fruiting and harvest cells");
     expect(prompt).toContain("visibly ripe species-specific produce");
     expect(prompt).toContain("darker muted earthy olive-brown mature stems");
@@ -354,14 +369,15 @@ describe("reference-led sprite sheet contracts", () => {
     }
   });
 
-  it("defaults to one static image and one-hue palette", () => {
+  it("defaults to one static image with no custom palette for general assets", () => {
     const input = normalizeGenerationInput({
       prompt: "simple stone",
       category: "prop",
       pixelSize: 32,
     }).input;
     expect(input.sheetMode).toBe("static");
-    expect(input.monochromeColor).toBe("#6b9f55");
+    expect(input.primaryPaletteColor).toBeNull();
+    expect(input.secondaryPaletteColor).toBeNull();
     expect(getOutputDimensions(input)).toEqual({
       width: 512, height: 512, frameCount: 1, columns: 1, rows: 1, cellSize: 512,
     });
@@ -554,64 +570,101 @@ describe("FLUX.2 multipart contract", () => {
 });
 
 describe("Frezen Pixel Lab UI", () => {
-  it("recolors crop foliage while preserving natural fruit, flower, and stem accents", () => {
+  function loadPaletteHelper() {
     const html = readFileSync(new URL("../public/ai.html", import.meta.url), "utf8");
-    const helper = html.match(/function applyMonochromePalette\(imageData, hexColor, preserveCropAccents, cropFruitColor, applyFruitPalette\) \{[\s\S]*?\n      \}/);
-    expect(helper).not.toBeNull();
-    const applyMonochromePalette = new Script("(" + helper[0] + ")").runInNewContext();
+    const helperStart = html.indexOf("      function applyCustomPalette(");
+    const helperEnd = html.indexOf("\n      function imageToPixelPng(", helperStart);
+    expect(helperStart).toBeGreaterThanOrEqual(0);
+    expect(helperEnd).toBeGreaterThan(helperStart);
+    const helperSource = html.slice(helperStart + 6, helperEnd).trim();
+    return { html, applyCustomPalette: new Script("(" + helperSource + ")").runInNewContext() };
+  }
+
+  it("recolors crop foliage while preserving unripe produce, flowers, stems, and transparency", () => {
+    const { applyCustomPalette } = loadPaletteHelper();
     const data = new Uint8ClampedArray([
       35, 142, 48, 255,
+      52, 174, 62, 255,
       218, 42, 52, 255,
       236, 185, 38, 255,
       112, 72, 39, 255,
       0, 0, 0, 0,
     ]);
-    const fruit = Array.from(data.slice(4, 8));
-    const flower = Array.from(data.slice(8, 12));
-    const stem = Array.from(data.slice(12, 16));
-    applyMonochromePalette({ data }, "#6b9f55", true);
+    const originalUnripeProduce = Array.from(data.slice(8, 12));
+    const flower = Array.from(data.slice(12, 16));
+    const stem = Array.from(data.slice(16, 20));
+    applyCustomPalette({ data }, "crop", "#6b9f55", "#d95745", false);
     expect(Array.from(data.slice(0, 4))).not.toEqual([35, 142, 48, 255]);
-    expect(Array.from(data.slice(4, 8))).toEqual(fruit);
-    expect(Array.from(data.slice(8, 12))).toEqual(flower);
-    expect(Array.from(data.slice(12, 16))).toEqual(stem);
-    expect(Array.from(data.slice(16, 20))).toEqual([0, 0, 0, 0]);
+    expect(Array.from(data.slice(0, 4))).not.toEqual(Array.from(data.slice(4, 8)));
+    expect(Array.from(data.slice(8, 12))).toEqual(originalUnripeProduce);
+    expect(Array.from(data.slice(12, 16))).toEqual(flower);
+    expect(Array.from(data.slice(16, 20))).toEqual(stem);
+    expect(Array.from(data.slice(20, 24))).toEqual([0, 0, 0, 0]);
   });
 
-  it("applies the second crop palette to ripe produce while keeping dark stems and neutral details", () => {
-    const html = readFileSync(new URL("../public/ai.html", import.meta.url), "utf8");
-    const helper = html.match(/function applyMonochromePalette\(imageData, hexColor, preserveCropAccents, cropFruitColor, applyFruitPalette\) \{[\s\S]*?\n      \}/);
-    expect(helper).not.toBeNull();
-    const applyMonochromePalette = new Script("(" + helper[0] + ")").runInNewContext();
+  it("uses the produce color for ripe crop pixels while preserving earthy stems and neutral details", () => {
+    const { applyCustomPalette } = loadPaletteHelper();
     const data = new Uint8ClampedArray([
       35, 142, 48, 255,
       218, 42, 52, 255,
       236, 185, 38, 255,
       112, 72, 39, 255,
       235, 235, 235, 255,
-      0, 0, 0, 0,
     ]);
-    const originalFruit = Array.from(data.slice(4, 8));
-    const originalVegetable = Array.from(data.slice(8, 12));
     const originalStem = Array.from(data.slice(12, 16));
     const originalNeutral = Array.from(data.slice(16, 20));
-    applyMonochromePalette({ data }, "#6b9f55", true, "#d95745", true);
+    applyCustomPalette({ data }, "crop", "#6b9f55", "#d95745", true);
     expect(Array.from(data.slice(0, 4))).not.toEqual([35, 142, 48, 255]);
-    expect(Array.from(data.slice(4, 8))).not.toEqual(originalFruit);
-    expect(Array.from(data.slice(8, 12))).not.toEqual(originalVegetable);
-    expect(data[4]).toBeGreaterThan(data[5]);
+    expect(Array.from(data.slice(4, 8))).not.toEqual([218, 42, 52, 255]);
+    expect(Array.from(data.slice(8, 12))).not.toEqual([236, 185, 38, 255]);
     expect(Array.from(data.slice(12, 16))).toEqual(originalStem);
     expect(Array.from(data.slice(16, 20))).toEqual(originalNeutral);
-    expect(Array.from(data.slice(20, 24))).toEqual([0, 0, 0, 0]);
   });
 
-  it("keeps the generator script syntactically valid and exposes quality controls", () => {
-    const html = readFileSync(new URL("../public/ai.html", import.meta.url), "utf8");
+  it("applies separate trunk and leaf colors to tree pixels but leaves flowers untouched", () => {
+    const { applyCustomPalette } = loadPaletteHelper();
+    const data = new Uint8ClampedArray([
+      112, 72, 39, 255,
+      145, 91, 48, 255,
+      35, 142, 48, 255,
+      52, 174, 62, 255,
+      210, 70, 105, 255,
+      145, 140, 132, 255,
+    ]);
+    const flower = Array.from(data.slice(16, 20));
+    const stone = Array.from(data.slice(20, 24));
+    applyCustomPalette({ data }, "nature", "#8b5a35", "#6b9f55", true);
+    expect(Array.from(data.slice(0, 4))).not.toEqual([112, 72, 39, 255]);
+    expect(Array.from(data.slice(8, 12))).not.toEqual([35, 142, 48, 255]);
+    expect(Array.from(data.slice(8, 12))).not.toEqual(Array.from(data.slice(12, 16)));
+    expect(Array.from(data.slice(16, 20))).toEqual(flower);
+    expect(Array.from(data.slice(20, 24))).toEqual(stone);
+  });
+
+  it("does not recolor general asset categories", () => {
+    const { applyCustomPalette } = loadPaletteHelper();
+    const data = new Uint8ClampedArray([35, 142, 48, 255, 112, 72, 39, 255]);
+    const original = Array.from(data);
+    applyCustomPalette({ data }, "character", "#8b5a35", "#6b9f55", true);
+    expect(Array.from(data)).toEqual(original);
+  });
+
+  it("keeps the generator script valid and shows custom colors only for crop and nature", () => {
+    const { html } = loadPaletteHelper();
     const start = html.indexOf("<script>");
     const end = html.indexOf("</script>", start);
     expect(start).toBeGreaterThanOrEqual(0);
     expect(end).toBeGreaterThan(start);
     const source = html.slice(start + 8, end);
     expect(() => new Script(source)).not.toThrow();
+    expect(html).toContain('id="cropLeafColorOption"');
+    expect(html).toContain('id="cropLeafColor"');
+    expect(html).toContain('id="cropFruitColorOption"');
+    expect(html).toContain('id="cropFruitColor"');
+    expect(html).toContain('id="treeBarkColorOption"');
+    expect(html).toContain('id="treeBarkColor"');
+    expect(html).toContain('id="treeLeafColorOption"');
+    expect(html).toContain('id="treeLeafColor"');
     expect(html).toContain('id="generateForm"');
     expect(html).toContain('id="cropStage"');
     expect(html).toContain('id="keepCropReference"');
@@ -620,17 +673,13 @@ describe("Frezen Pixel Lab UI", () => {
     expect(html).toContain('id="sheetMode"');
     expect(html).toContain('id="frameCount"');
     expect(html).toContain('id="referenceImageFile"');
-    expect(html).toContain('id="monochromeColor"');
-    expect(html).toContain('id="monochromeColorLabel"');
-    expect(html).toContain('id="monochromeHint"');
-    expect(html).toContain('id="cropFruitColorOption"');
-    expect(html).toContain('id="cropFruitColor"');
-    expect(html).toContain("applyFruitPalette");
-    expect(html).toContain("preserveCropAccents");
+    expect(html).toContain('option value="puter"');
+    expect(html).not.toContain("Single hue palette");
+    expect(html).not.toContain("applyMonochromePalette");
+    expect(html).toContain("applyCustomPalette");
     expect(html).toContain('id="aiProvider"');
     expect(html).toContain('id="paidUsageConsent"');
     expect(html).toContain('id="puterUsageConsent"');
-    expect(html).toContain('option value="puter"');
     expect(html).toContain("function loadPuterSdk");
     expect(html).toContain("function waitForFalJob");
     expect(html).toContain("providerSelect.disabled = state.busy");
@@ -639,7 +688,6 @@ describe("Frezen Pixel Lab UI", () => {
     expect(html).toContain("function imageToPixelStripPng");
     expect(html).toContain("frameColumns");
     expect(html).toContain("frameRows");
-    expect(html).toContain("function applyMonochromePalette");
     expect(html).toContain("Request ID:");
     expect(html).not.toContain("Coba prompt yang lebih sederhana.");
     expect(html).toContain("FLUX.2 KLEIN 9B");
