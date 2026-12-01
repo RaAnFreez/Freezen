@@ -7,6 +7,10 @@ const MAX_PROMPT_CHARS = 550;
 const MAX_AVOID_CHARS = 100;
 const MAX_REFERENCE_DATA_URL_CHARS = 350_000;
 const IMAGE_OUTPUT_SIZE = 512;
+const DEFAULT_MONOCHROME_COLOR = "#6b9f55";
+const ALLOWED_SHEET_MODES = new Set(["static", "animation", "crop-growth"]);
+const ALLOWED_ANIMATION_FRAMES = new Set([4, 6]);
+const CROP_GROWTH_FRAME_COUNT = 7;
 
 const ALLOWED_CATEGORIES = new Set([
   "character", "creature", "prop", "item", "nature", "crop", "tileset", "environment", "ui", "effect",
@@ -57,7 +61,7 @@ const CATEGORY_GUIDANCE = {
   prop: "one standalone game-world prop, clear recognizable shape, front or three-quarter view",
   item: "one collectible inventory item icon, centered, instantly readable at small size",
   nature: "one natural game asset such as a tree, rock, flower, bush or plant, clean silhouette",
-  crop: "one single crop plant or seed sprite at exactly one selected stage",
+  crop: "one consistent crop species with a recognizable plant shape and stable visual identity",
   tileset: "a compact 4 by 4 sheet of square terrain tiles, aligned grid, consistent tile scale, no labels",
   environment: "one small top-down game environment scene, carefully organized pixel clusters",
   ui: "one original game UI icon or small interface asset, centered and readable",
@@ -75,9 +79,9 @@ const STYLE_GUIDANCE = {
 };
 
 const BACKGROUND_GUIDANCE = {
-  dark: "Use a perfectly flat deep charcoal-navy background color #111722. Keep the background completely uniform: no texture, no gradient, no floor, no cast shadow, no scenery.",
-  solid: "Use a perfectly flat warm light-neutral background color #D8D3C7. Keep the background completely uniform: no texture, no gradient, no floor, no cast shadow, no scenery.",
-  "transparent-key": "Use a perfectly flat pure magenta background color #FF00FF for color-key removal. Keep magenta completely out of the asset. No texture, gradient, floor, shadow, or scenery.",
+  dark: "flat #111722 charcoal, no texture or shadow",
+  solid: "flat #D8D3C7 warm neutral, no texture or shadow",
+  "transparent-key": "flat #FF00FF key background, no texture or shadow",
 };
 
 const JSON_HEADERS = {
@@ -132,8 +136,26 @@ export function normalizeGenerationInput(input) {
   const category = typeof input.category === "string" ? input.category : "";
   if (!ALLOWED_CATEGORIES.has(category)) return { error: "INVALID_CATEGORY" };
 
+  const sheetMode = input.sheetMode === undefined ? "static" : input.sheetMode;
+  if (typeof sheetMode !== "string" || !ALLOWED_SHEET_MODES.has(sheetMode)) {
+    return { error: "INVALID_SHEET_MODE" };
+  }
+  if (sheetMode === "crop-growth" && category !== "crop") {
+    return { error: "INVALID_SHEET_MODE" };
+  }
+
+  let frameCount = null;
+  if (sheetMode === "animation") {
+    frameCount = input.frameCount === undefined ? 4 : input.frameCount;
+    if (typeof frameCount !== "number" || !Number.isInteger(frameCount) || !ALLOWED_ANIMATION_FRAMES.has(frameCount)) {
+      return { error: "INVALID_FRAME_COUNT" };
+    }
+  } else if (input.frameCount !== undefined) {
+    return { error: "INVALID_FRAME_COUNT" };
+  }
+
   let cropStage = null;
-  if (category === "crop") {
+  if (category === "crop" && sheetMode !== "crop-growth") {
     cropStage = input.cropStage === undefined ? "mature" : input.cropStage;
     if (typeof cropStage !== "string" || !ALLOWED_CROP_STAGES.has(cropStage)) {
       return { error: "INVALID_CROP_STAGE" };
@@ -162,6 +184,13 @@ export function normalizeGenerationInput(input) {
   const outline = input.outline === undefined ? true : input.outline;
   if (typeof outline !== "boolean") return { error: "INVALID_OUTLINE" };
 
+  const monochromeColor = input.monochromeColor === undefined
+    ? DEFAULT_MONOCHROME_COLOR
+    : input.monochromeColor;
+  if (typeof monochromeColor !== "string" || !/^#[0-9a-fA-F]{6}$/.test(monochromeColor)) {
+    return { error: "INVALID_MONOCHROME_COLOR" };
+  }
+
   const rawSeed = input.seed;
   let seed = null;
   if (rawSeed !== undefined && rawSeed !== null) {
@@ -185,36 +214,62 @@ export function normalizeGenerationInput(input) {
       background,
       avoid,
       outline,
+      monochromeColor,
       seed,
       cropStage,
+      sheetMode,
+      frameCount,
       referenceImage,
     },
   };
 }
 
+export function getOutputDimensions(input) {
+  if (input.sheetMode === "crop-growth") {
+    return { width: CROP_GROWTH_FRAME_COUNT * 256, height: 256, frameCount: CROP_GROWTH_FRAME_COUNT };
+  }
+  if (input.sheetMode === "animation") {
+    return { width: input.frameCount * 256, height: 256, frameCount: input.frameCount };
+  }
+  return { width: IMAGE_OUTPUT_SIZE, height: IMAGE_OUTPUT_SIZE, frameCount: 1 };
+}
+
 export function buildPixelPrompt(input) {
+  const dimensions = getOutputDimensions(input);
+  const category = input.category === "tileset" && input.sheetMode !== "static"
+    ? "one consistent game tile subject repeated across the selected frame layout"
+    : CATEGORY_GUIDANCE[input.category];
   const parts = [
-    "Create one original hand-made 2D game pixel sprite, not concept art.",
+    "Create one handcrafted 2D game pixel sprite.",
     "Asset: " + input.prompt,
-    "Category: " + CATEGORY_GUIDANCE[input.category],
+    "Category: " + category,
     "Style: " + STYLE_GUIDANCE[input.style],
-    "Render as one isolated centered sprite on a square 512px canvas. Use a readable silhouette, chunky intentional pixel clusters, an 8-to-16 color palette, flat two-or-three-tone shading, and clean square pixels. No gradients, blur, painterly texture, 3D, photorealism, glossy finish, cast shadow, floor, lettering, watermark, frame, mockup, or extra objects.",
-    "Do not draw an outline; a one-pixel black outline is added after generation when selected.",
+    "Sprite: crisp clusters, clear silhouette and even scale; no blur, 3D, gradients, text, watermark, shadows or extra props.",
+    "MONOCHROME ONLY: base " + input.monochromeColor + "; five lightness steps of this hue only. No hue shift or accent colors.",
+    "Outline: no built-in outline; add one-pixel black edge when enabled.",
     "Background: " + BACKGROUND_GUIDANCE[input.background],
   ];
 
-  if (input.category === "crop") {
+  if (input.sheetMode === "animation") {
+    parts.push("HORIZONTAL ANIMATION SPRITESHEET: exactly " + input.frameCount + " equal square frames in one single row, left to right; no gaps, labels or extras. Every frame contains the same exact asset, silhouette, proportions, scale, palette and ground pivot; change only pose. Canvas: " + dimensions.width + "x" + dimensions.height + ".");
+  } else if (input.sheetMode === "crop-growth") {
+    parts.push("HORIZONTAL CROP GROWTH SHEET: exactly seven equal square cells in one row. Order: seed, sprout, young, mature, flowering, fruiting, harvest. The seed cell must contain only a seed; sprout has 2 cotyledons; young has 3-5 leaves; mature has full foliage; flowering has no fruit; fruiting has attached developing fruit; harvest has ripe attached produce. Keep same crop species, leaf/stem design, palette, scale and soil anchor. No extra plants, text or detached produce. Canvas: " + dimensions.width + "x" + dimensions.height + ".");
+  } else {
+    parts.push("Render one centered isolated sprite on a square 512x512 canvas.");
+  }
+
+  if (input.category === "crop" && input.sheetMode !== "crop-growth") {
     const stage = CROP_STAGE_GUIDANCE[input.cropStage];
     parts.push("STRICT STAGE LOCK [" + input.cropStage.toUpperCase() + "]: " + stage.description + ".");
     parts.push("FORBIDDEN: " + stage.forbid + ". Never show another stage or a comparison sheet.");
   }
 
-  if (input.category === "tileset") {
-    parts.push("Keep all 16 tiles in a precise four-column by four-row grid, equal square cells, consistent tile scale.");
+  if (input.category === "tileset" && input.sheetMode === "static") {
+    parts.push("Keep 16 tiles in a precise 4x4 grid of equal square cells.");
   }
 
   if (input.referenceImage) {
-    parts.push("Reference image 0 defines the same crop identity, leaf shape, proportions, and palette. Alter only the selected growth stage; stage rules override reference details.");
+    parts.push("Reference image 0 is the canonical source asset. Preserve its identity, silhouette, proportions, pixel scale and design. For sheets, repeat the same design in every frame; change only the requested pose or growth stage.");
   }
 
   if (input.avoid) parts.push("Avoid: " + input.avoid + ".");
@@ -247,8 +302,9 @@ function decodeReferenceImage(dataUrl) {
 export function createWorkersAiMultipart(input, prompt) {
   const form = new FormData();
   form.set("prompt", prompt);
-  form.set("width", String(IMAGE_OUTPUT_SIZE));
-  form.set("height", String(IMAGE_OUTPUT_SIZE));
+  const dimensions = getOutputDimensions(input);
+  form.set("width", String(dimensions.width));
+  form.set("height", String(dimensions.height));
   form.set("guidance", "4.5");
 
   if (input.seed !== null) form.set("seed", String(input.seed));
@@ -283,6 +339,9 @@ export async function getFrezenAiStatus(request, env) {
     backgrounds: Array.from(ALLOWED_BACKGROUNDS),
     outline: true,
     image_reference: true,
+    sheet_modes: Array.from(ALLOWED_SHEET_MODES),
+    animation_frame_counts: Array.from(ALLOWED_ANIMATION_FRAMES),
+    monochrome_palette: true,
     message: configured
       ? "Frezen Pixel Lab siap membuat asset."
       : "Aktifkan FREZEN_AI_ENABLED dan binding Workers AI untuk menggunakan Pixel Lab.",
@@ -352,8 +411,11 @@ export async function postFrezenAiGenerate(request, env) {
       pixel_size: input.pixelSize,
       background: input.background,
       outline: input.outline,
+      monochrome_color: input.monochromeColor,
       seed: input.seed,
       crop_stage: input.cropStage,
+      sheet_mode: input.sheetMode,
+      frame_count: getOutputDimensions(input).frameCount,
       reference_used: Boolean(input.referenceImage),
       prompt,
     }, 200, requestId);

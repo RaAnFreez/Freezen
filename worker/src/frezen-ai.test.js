@@ -4,6 +4,7 @@ import { Script } from "node:vm";
 import {
   buildPixelPrompt,
   createWorkersAiMultipart,
+  getOutputDimensions,
   isFrezenAiConfigured,
   normalizeGenerationInput,
 } from "./frezen-ai.js";
@@ -108,6 +109,12 @@ describe("Pixel asset input validation", () => {
     expect(normalizeGenerationInput({ ...base, pixelSize: "32" }).error).toBe("INVALID_PIXEL_SIZE");
     expect(normalizeGenerationInput({ ...base, background: "unknown" }).error).toBe("INVALID_BACKGROUND");
     expect(normalizeGenerationInput({ ...base, outline: "yes" }).error).toBe("INVALID_OUTLINE");
+    expect(normalizeGenerationInput({ ...base, monochromeColor: "green" }).error).toBe("INVALID_MONOCHROME_COLOR");
+    expect(normalizeGenerationInput({ ...base, sheetMode: "unknown" }).error).toBe("INVALID_SHEET_MODE");
+    expect(normalizeGenerationInput({ ...base, sheetMode: "crop-growth" }).error).toBe("INVALID_SHEET_MODE");
+    expect(normalizeGenerationInput({ ...base, sheetMode: "animation", frameCount: 5 }).error).toBe("INVALID_FRAME_COUNT");
+    expect(normalizeGenerationInput({ ...base, frameCount: 4 }).error).toBe("INVALID_FRAME_COUNT");
+    expect(normalizeGenerationInput({ ...base, category: "crop", sheetMode: "crop-growth", cropStage: "seed" }).error).toBe("INVALID_CROP_STAGE");
     expect(normalizeGenerationInput({ ...base, seed: -1 }).error).toBe("INVALID_SEED");
     expect(normalizeGenerationInput({ ...base, seed: "123" }).error).toBe("INVALID_SEED");
     expect(normalizeGenerationInput({ ...base, referenceImage: "https://example.test/ref.png" }).error).toBe("INVALID_REFERENCE_IMAGE");
@@ -174,8 +181,8 @@ describe("Pixel prompt construction", () => {
       pixelSize: 32,
       referenceImage: PNG_SIGNATURE_DATA_URL,
     });
-    expect(buildPixelPrompt(result.input)).toContain("Reference image 0 defines the same crop identity");
-    expect(buildPixelPrompt(result.input)).toContain("stage rules override reference details");
+    expect(buildPixelPrompt(result.input)).toContain("Reference image 0 is the canonical source asset");
+    expect(buildPixelPrompt(result.input)).toContain("same design in every frame");
   });
 
   it("keeps the largest assembled prompt within the 2048-character model budget", () => {
@@ -187,6 +194,96 @@ describe("Pixel prompt construction", () => {
       style: "handcrafted",
       pixelSize: 128,
       background: "dark",
+      referenceImage: PNG_SIGNATURE_DATA_URL,
+    });
+    expect(result.error).toBeUndefined();
+    expect(buildPixelPrompt(result.input).length).toBeLessThanOrEqual(2048);
+  });
+});
+
+
+describe("reference-led sprite sheet contracts", () => {
+  it("uses a single hue and accepts a canonical reference for every asset category", () => {
+    const categories = [
+      "character", "creature", "prop", "item", "nature",
+      "crop", "tileset", "environment", "ui", "effect",
+    ];
+    for (const category of categories) {
+      const referenceInput = normalizeGenerationInput({
+        prompt: "small game asset",
+        category,
+        pixelSize: 32,
+        referenceImage: PNG_SIGNATURE_DATA_URL,
+      });
+      expect(referenceInput.error).toBeUndefined();
+      expect(referenceInput.input.referenceImage).toBe(PNG_SIGNATURE_DATA_URL);
+    }
+    const result = normalizeGenerationInput({
+      prompt: "small game character",
+      category: "character",
+      pixelSize: 32,
+      monochromeColor: "#b76e45",
+      referenceImage: PNG_SIGNATURE_DATA_URL,
+    });
+    expect(result.error).toBeUndefined();
+    expect(result.input.monochromeColor).toBe("#b76e45");
+    expect(result.input.referenceImage).toBe(PNG_SIGNATURE_DATA_URL);
+    const prompt = buildPixelPrompt(result.input);
+    expect(prompt).toContain("MONOCHROME ONLY");
+    expect(prompt).toContain("five lightness steps of this hue only");
+    expect(prompt).toContain("No hue shift or accent colors");
+  });
+
+  it("builds a horizontal animation strip with exact frame count", () => {
+    const result = normalizeGenerationInput({
+      prompt: "small farmer idle cycle",
+      category: "character",
+      pixelSize: 32,
+      sheetMode: "animation",
+      frameCount: 6,
+    });
+    expect(result.error).toBeUndefined();
+    expect(getOutputDimensions(result.input)).toEqual({ width: 1536, height: 256, frameCount: 6 });
+    const prompt = buildPixelPrompt(result.input);
+    expect(prompt).toContain("exactly 6 equal square frames in one single row");
+    expect(prompt).toContain("same exact asset");
+  });
+
+  it("builds all seven crop stages from one horizontal sheet", () => {
+    const result = normalizeGenerationInput({
+      prompt: "strawberry plant",
+      category: "crop",
+      pixelSize: 32,
+      sheetMode: "crop-growth",
+    });
+    expect(result.error).toBeUndefined();
+    expect(result.input.cropStage).toBeNull();
+    expect(getOutputDimensions(result.input)).toEqual({ width: 1792, height: 256, frameCount: 7 });
+    const prompt = buildPixelPrompt(result.input);
+    expect(prompt).toContain("exactly seven equal square cells in one row");
+    expect(prompt).toContain("seed, sprout, young, mature, flowering, fruiting, harvest");
+    expect(prompt).toContain("The seed cell must contain only a seed");
+  });
+
+  it("defaults to one static image and one-hue palette", () => {
+    const input = normalizeGenerationInput({
+      prompt: "simple stone",
+      category: "prop",
+      pixelSize: 32,
+    }).input;
+    expect(input.sheetMode).toBe("static");
+    expect(input.monochromeColor).toBe("#6b9f55");
+    expect(getOutputDimensions(input)).toEqual({ width: 512, height: 512, frameCount: 1 });
+  });
+
+  it("keeps the longest seven-stage crop sheet prompt within 2048 characters", () => {
+    const result = normalizeGenerationInput({
+      prompt: "x".repeat(550),
+      avoid: "y".repeat(100),
+      category: "crop",
+      pixelSize: 128,
+      background: "dark",
+      sheetMode: "crop-growth",
       referenceImage: PNG_SIGNATURE_DATA_URL,
     });
     expect(result.error).toBeUndefined();
@@ -244,6 +341,35 @@ describe("FLUX.2 multipart contract", () => {
     }).input;
     expect(() => createWorkersAiMultipart(input, "stage change")).toThrow("not a valid PNG");
   });
+  it("sets dimensions for animation and crop growth multipart requests", async () => {
+    const animation = normalizeGenerationInput({
+      prompt: "farmer walk cycle",
+      category: "character",
+      pixelSize: 32,
+      sheetMode: "animation",
+      frameCount: 4,
+    }).input;
+    const animationMultipart = createWorkersAiMultipart(animation, "walk cycle");
+    const animationForm = await new Response(animationMultipart.body, {
+      headers: { "content-type": animationMultipart.contentType },
+    }).formData();
+    expect(animationForm.get("width")).toBe("1024");
+    expect(animationForm.get("height")).toBe("256");
+
+    const crop = normalizeGenerationInput({
+      prompt: "tomato",
+      category: "crop",
+      pixelSize: 32,
+      sheetMode: "crop-growth",
+    }).input;
+    const cropMultipart = createWorkersAiMultipart(crop, "growth stages");
+    const cropForm = await new Response(cropMultipart.body, {
+      headers: { "content-type": cropMultipart.contentType },
+    }).formData();
+    expect(cropForm.get("width")).toBe("1792");
+    expect(cropForm.get("height")).toBe("256");
+  });
+
 });
 
 describe("Frezen Pixel Lab UI", () => {
@@ -260,6 +386,12 @@ describe("Frezen Pixel Lab UI", () => {
     expect(html).toContain('id="keepCropReference"');
     expect(html).toContain('id="blackOutline"');
     expect(html).toContain('id="background"');
+    expect(html).toContain('id="sheetMode"');
+    expect(html).toContain('id="frameCount"');
+    expect(html).toContain('id="referenceImageFile"');
+    expect(html).toContain('id="monochromeColor"');
+    expect(html).toContain("function imageToPixelStripPng");
+    expect(html).toContain("function applyMonochromePalette");
     expect(html).toContain("FLUX.2 KLEIN 9B");
     expect(html).toContain("/api/v1/ai/generate");
     expect(html).not.toContain('id="chatHistory"');
