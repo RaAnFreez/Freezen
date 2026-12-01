@@ -1,35 +1,41 @@
 # Frezen Pixel Lab
 
-Frezen Pixel Lab adalah workspace privat untuk membuat asset pixel art game melalui Cloudflare Workers AI. Halaman /ai dan endpoint generator hanya dapat digunakan oleh akun OWNER.
+Frezen Pixel Lab adalah workspace privat untuk membuat dan memproses sprite game. Halaman /ai dan endpoint generator hanya dapat digunakan oleh akun OWNER.
 
 ## Asset types
 
 Character, creature, prop, item, nature, crop, tileset, environment, UI, dan effect.
 
-Crop stages: seed, sprout, young, mature, flowering, fruiting, dan harvest. Setiap stage memiliki deskripsi dan daftar elemen yang dilarang pada stage tersebut. Untuk menjaga satu tanaman tetap konsisten, generator dapat mengirim hasil stage sebelumnya sebagai referensi ketika deskripsi tanaman sama.
+## Asset references
 
-## Model and rendering
+Generator menerima satu gambar referensi PNG, JPG, atau WebP dari pengguna untuk menjaga identitas subjek, bentuk, proporsi, dan gaya visual. Gambar diperkecil di browser menjadi PNG di bawah 512×512 sebelum dikirim sebagai referensi ke Workers AI. Referensi hanya dipakai pada request tersebut; paket referensi tidak disalin ke repository, D1, atau R2.
 
-Model: @cf/black-forest-labs/flux-2-klein-9b.
+Gunakan hanya gambar/aset yang memang boleh kamu gunakan sebagai referensi. Referensi gambar mengarahkan model, bukan menjamin salinan piksel atau kecocokan persis.
 
-- Model documentation: https://developers.cloudflare.com/workers-ai/models/flux-2-klein-9b/
+## Output layouts
+
+- Static: satu asset pada canvas 512×512.
+- Animation: satu permintaan menghasilkan satu horizontal spritesheet dengan 4 atau 6 frame.
+- Crop growth: satu permintaan menghasilkan satu horizontal sheet tujuh tahap: seed, sprout, young, mature, flowering, fruiting, dan harvest.
+
+Setiap frame dipotong dan diproses dari satu hasil gambar yang sama. Sistem tidak membuat permintaan AI baru untuk setiap frame. Hasil setiap sel dipotong ke ukuran pixel yang dipilih dan disusun kembali sebagai satu PNG strip.
+
+FLUX.2 klein menerima gambar referensi melalui multipart `input_image_0`. Model image-reference dan ukuran canvas didukung oleh dokumentasi Cloudflare:
+- Model: https://developers.cloudflare.com/workers-ai/models/flux-2-klein-9b/
 - Multipart reference-image example: https://developers.cloudflare.com/changelog/post/2026-01-28-flux-2-klein-9b-workers-ai/
-- Pricing: https://developers.cloudflare.com/workers-ai/models/flux-2-klein-9b/
 
-Model menghasilkan gambar 512×512. Browser menyesuaikannya ke canvas 16, 24, 32, 48, 64, 96, atau 128 piksel, mengurangi palet warna, menambahkan outline hitam satu piksel jika dipilih, lalu mengekspor PNG 1× atau nearest-neighbor 4×.
+## Palette and rendering
 
-Outline diproses di browser agar ketebalannya konsisten. Background hasil dapat berupa dark charcoal, warm light, atau transparent. Penghapusan latar memakai edge-color extraction sehingga latar yang tidak rata mungkin masih perlu dirapikan.
+Semua output memakai satu warna dasar yang dipilih melalui color picker, lalu dipetakan ke lima tingkat terang-gelap dengan hue yang sama. Outline hitam satu pixel ditambahkan setelah pemetaan warna agar tetap hitam. Background tersedia dalam dark charcoal, warm light, atau transparan.
 
-Untuk kontinuitas crop, hasil stage sebelumnya digunakan sebagai referensi hanya jika kategori dan deskripsi tanaman cocok. Deskripsi harus tetap sama saat berpindah stage. Aturan stage yang dipilih tetap mengalahkan detail yang tampak pada gambar referensi.
+Canvas hasil akhir memakai ukuran pixel 16, 24, 32, 48, 64, 96, atau 128. Unduhan tersedia dalam skala 1× dan nearest-neighbor 4×. Transparansi memakai edge-color extraction; latar yang tidak rata mungkin perlu dirapikan.
 
 ## API contract
 
 - GET /api/v1/ai/status — status konfigurasi dan kemampuan generator.
-- POST /api/v1/ai/generate — membuat satu asset.
+- POST /api/v1/ai/generate — membuat satu asset atau satu sheet.
 
-Request body: prompt, category, style, pixelSize, background, outline, optional avoid, optional seed, optional cropStage, and optional referenceImage. Request bodies are bounded and validated. The endpoint preserves private-session Owner authorization and same-origin mutation checks.
-
-FLUX.2 klein menerima gambar referensi melalui multipart input_image_0. File referensi dibatasi ke PNG yang dihasilkan oleh Pixel Lab dan ukuran payload aplikasi dibatasi di Worker.
+Request body: prompt, category, style, pixelSize, background, outline, monochromeColor, sheetMode, optional frameCount, optional avoid, optional seed, optional cropStage, and optional referenceImage. Request bodies are bounded and validated. Endpoint tetap memakai private-session Owner authorization dan same-origin mutation checks.
 
 ## Local library
 
@@ -37,4 +43,4 @@ Riwayat maksimum 12 asset disimpan di localStorage browser saat ini. Asset tidak
 
 ## Operations
 
-Workers AI model usage is subject to Cloudflare account quotas and pricing. FLUX.2 klein 9B has separate input-image and output-image pricing; check the model pricing page before high-volume generation. No D1 migration, new secret, or automatic production deployment is part of this feature.
+Workers AI model usage tunduk pada kuota dan biaya akun Cloudflare. Periksa halaman model dan pricing sebelum pemakaian volume besar. Tidak ada perubahan D1, migrasi, secret baru, atau deployment otomatis dari fitur ini.
