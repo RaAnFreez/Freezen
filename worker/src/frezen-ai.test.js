@@ -570,6 +570,53 @@ describe("FLUX.2 multipart contract", () => {
 });
 
 describe("Frezen Pixel Lab UI", () => {
+  function loadFrameGeometryHelper() {
+    const html = readFileSync(new URL("../public/ai.html", import.meta.url), "utf8");
+    const helperStart = html.indexOf("      function getSpriteFrameGeometry(");
+    const helperEnd = html.indexOf("\\n      function imageToPixelStripPng(", helperStart);
+    expect(helperStart).toBeGreaterThanOrEqual(0);
+    expect(helperEnd).toBeGreaterThan(helperStart);
+    const helperSource = html.slice(helperStart + 6, helperEnd).trim();
+    return new Script("(" + helperSource + ")").runInNewContext();
+  }
+
+  it("splits fractional-width grid cells without gaps and fits portrait cells without distortion", () => {
+    const getGeometry = loadFrameGeometryHelper();
+    const left = getGeometry(1024, 1024, 0, 0, 3, 2, 512);
+    const middle = getGeometry(1024, 1024, 1, 0, 3, 2, 512);
+    const right = getGeometry(1024, 1024, 2, 0, 3, 2, 512);
+    expect(left.sourceWidth + middle.sourceWidth + right.sourceWidth).toBe(1024);
+    expect(left.sourceX).toBe(0);
+    expect(middle.sourceX).toBe(left.sourceWidth);
+    expect(right.sourceX).toBe(left.sourceWidth + middle.sourceWidth);
+    expect(left.sourceHeight).toBe(512);
+    expect(left.width / left.height).toBeCloseTo(left.sourceWidth / left.sourceHeight, 8);
+    expect(left.x).toBeGreaterThan(0);
+    expect(left.y).toBe(0);
+    expect(left.width).toBeLessThan(512);
+    expect(left.height).toBe(512);
+  });
+
+  it("fits a non-square crop growth cell inside a square output while keeping its full bounds", () => {
+    const getGeometry = loadFrameGeometryHelper();
+    const geometry = getGeometry(1024, 1024, 0, 0, 4, 2, 256);
+    expect(geometry.sourceWidth).toBe(256);
+    expect(geometry.sourceHeight).toBe(512);
+    expect(geometry.sourceX).toBe(0);
+    expect(geometry.sourceY).toBe(0);
+    expect(geometry.width).toBe(128);
+    expect(geometry.height).toBe(256);
+    expect(geometry.x).toBe(64);
+    expect(geometry.y).toBe(0);
+  });
+
+  it("rejects invalid grid coordinates and source cells that are too small", () => {
+    const getGeometry = loadFrameGeometryHelper();
+    expect(() => getGeometry(0, 512, 0, 0, 2, 2, 256)).toThrow();
+    expect(() => getGeometry(512, 512, 2, 0, 2, 2, 256)).toThrow();
+    expect(() => getGeometry(16, 16, 0, 0, 4, 4, 256)).toThrow();
+  }
+
   function loadPaletteHelper() {
     const html = readFileSync(new URL("../public/ai.html", import.meta.url), "utf8");
     const helperStart = html.indexOf("      function applyCustomPalette(");
