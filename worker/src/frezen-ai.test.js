@@ -185,7 +185,7 @@ describe("Pixel prompt construction", () => {
     expect(prompt).toContain("no roots, sprout, stem, leaves, buds, flowers, or fruit");
   });
 
-  it("locks the fruiting stage to a few attached developing fruits", () => {
+  it("locks the fruiting stage to attached fruit with natural crop colors", () => {
     const result = normalizeGenerationInput({
       prompt: "strawberry",
       category: "crop",
@@ -193,7 +193,10 @@ describe("Pixel prompt construction", () => {
       pixelSize: 32,
     });
     const prompt = buildPixelPrompt(result.input);
-    expect(prompt).toContain("one plant with two or three small developing fruits attached");
+    expect(prompt).toContain("two or three small developing fruits in natural crop-specific colors");
+    expect(prompt).toContain("darker earthy olive-brown stem");
+    expect(prompt).toContain("CROP COLOR RULE:");
+    expect(prompt).toContain("ripe produce must contrast clearly with foliage");
     expect(prompt).toContain("no detached fruits");
   });
 
@@ -306,6 +309,9 @@ describe("reference-led sprite sheet contracts", () => {
     expect(prompt).toContain("Row 1: seed, sprout, young plant, mature plant");
     expect(prompt).toContain("Row 2: flowering plant, fruiting plant, harvest-ready plant, blank");
     expect(prompt).toContain("crop species named by the user");
+    expect(prompt).toContain("Selected hue is for leaves only");
+    expect(prompt).toContain("visibly ripe species-specific produce");
+    expect(prompt).toContain("darker muted earthy olive-brown mature stems");
   });
 
   it("keeps generated sheet dimensions inside Workers AI bounds", () => {
@@ -543,6 +549,29 @@ describe("FLUX.2 multipart contract", () => {
 });
 
 describe("Frezen Pixel Lab UI", () => {
+  it("recolors crop foliage while preserving natural fruit, flower, and stem accents", () => {
+    const html = readFileSync(new URL("../public/ai.html", import.meta.url), "utf8");
+    const helper = html.match(/function applyMonochromePalette\(imageData, hexColor, preserveCropAccents\) \{[\s\S]*?\n      \}/);
+    expect(helper).not.toBeNull();
+    const applyMonochromePalette = new Script("(" + helper[0] + ")").runInNewContext();
+    const data = new Uint8ClampedArray([
+      35, 142, 48, 255,
+      218, 42, 52, 255,
+      236, 185, 38, 255,
+      112, 72, 39, 255,
+      0, 0, 0, 0,
+    ]);
+    const fruit = Array.from(data.slice(4, 8));
+    const flower = Array.from(data.slice(8, 12));
+    const stem = Array.from(data.slice(12, 16));
+    applyMonochromePalette({ data }, "#6b9f55", true);
+    expect(Array.from(data.slice(0, 4))).not.toEqual([35, 142, 48, 255]);
+    expect(Array.from(data.slice(4, 8))).toEqual(fruit);
+    expect(Array.from(data.slice(8, 12))).toEqual(flower);
+    expect(Array.from(data.slice(12, 16))).toEqual(stem);
+    expect(Array.from(data.slice(16, 20))).toEqual([0, 0, 0, 0]);
+  });
+
   it("keeps the generator script syntactically valid and exposes quality controls", () => {
     const html = readFileSync(new URL("../public/ai.html", import.meta.url), "utf8");
     const start = html.indexOf("<script>");
@@ -560,6 +589,9 @@ describe("Frezen Pixel Lab UI", () => {
     expect(html).toContain('id="frameCount"');
     expect(html).toContain('id="referenceImageFile"');
     expect(html).toContain('id="monochromeColor"');
+    expect(html).toContain('id="monochromeColorLabel"');
+    expect(html).toContain('id="monochromeHint"');
+    expect(html).toContain("preserveCropAccents");
     expect(html).toContain('id="aiProvider"');
     expect(html).toContain('id="paidUsageConsent"');
     expect(html).toContain('id="puterUsageConsent"');

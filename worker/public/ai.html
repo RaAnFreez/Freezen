@@ -163,8 +163,9 @@
                 </select>
               </div>
               <div class="option">
-                <label for="monochromeColor">Single hue palette</label>
+                <label for="monochromeColor" id="monochromeColorLabel">Single hue palette</label>
                 <input id="monochromeColor" type="color" value="#6b9f55">
+                <div class="field-hint" id="monochromeHint"></div>
               </div>
               <div class="option">
                 <label for="style">Art direction</label>
@@ -358,6 +359,10 @@
 
       function setCategory(category) {
         state.category = category;
+        $("#monochromeColorLabel").textContent = category === "crop" ? "Warna daun" : "Single hue palette";
+        $("#monochromeHint").textContent = category === "crop"
+          ? "Buah dan bunga tetap alami; batang matang lebih gelap dan earthy."
+          : "";
         const defaultMode = category === "crop"
           ? "crop-growth"
           : (category === "character" || category === "creature" || category === "effect" ? "animation" : "static");
@@ -463,7 +468,7 @@
         return words.join(" ").slice(0, 54);
       }
 
-      function applyMonochromePalette(imageData, hexColor) {
+      function applyMonochromePalette(imageData, hexColor, preserveCropAccents) {
         const data = imageData.data;
         const base = [
           parseInt(hexColor.slice(1, 3), 16),
@@ -473,7 +478,16 @@
         const shades = [0.30, 0.46, 0.64, 0.82, 1];
         for (let index = 0; index < data.length; index += 4) {
           if (data[index + 3] < 8) continue;
-          const luminance = (data[index] * 0.2126 + data[index + 1] * 0.7152 + data[index + 2] * 0.0722) / 255;
+          const red = data[index];
+          const green = data[index + 1];
+          const blue = data[index + 2];
+          const isGreenFoliage = green >= 42
+            && green - red >= 15
+            && green - blue >= 8
+            && green >= red * 1.12
+            && green >= blue * 1.08;
+          if (preserveCropAccents && !isGreenFoliage) continue;
+          const luminance = (red * 0.2126 + green * 0.7152 + blue * 0.0722) / 255;
           const shade = shades[Math.min(4, Math.floor(luminance * 5))];
           data[index] = Math.round(base[0] * shade);
           data[index + 1] = Math.round(base[1] * shade);
@@ -481,7 +495,7 @@
         }
       }
 
-      function imageToPixelPng(source, size, background, outline, monochromeColor) {
+      function imageToPixelPng(source, size, background, outline, monochromeColor, preserveCropAccents) {
         return new Promise(function (resolve, reject) {
           const image = new Image();
           image.onload = function () {
@@ -500,7 +514,7 @@
               context.drawImage(image, (size - width) / 2, (size - height) / 2, width, height);
               const pixels = context.getImageData(0, 0, size, size);
               removeEdgeBackground(pixels, size, size, 42);
-              applyMonochromePalette(pixels, monochromeColor);
+              applyMonochromePalette(pixels, monochromeColor, preserveCropAccents);
               if (outline) addBlackOutline(pixels, size, size);
               fillAssetBackground(pixels, background);
               context.putImageData(pixels, 0, 0);
@@ -603,7 +617,7 @@
         }
       }
 
-      function imageToPixelStripPng(source, size, background, outline, monochromeColor, frameCount, columns, rows) {
+      function imageToPixelStripPng(source, size, background, outline, monochromeColor, frameCount, columns, rows, preserveCropAccents) {
         return new Promise(function (resolve, reject) {
           const image = new Image();
           image.onload = function () {
@@ -645,7 +659,7 @@
                 );
                 const pixels = context.getImageData(0, 0, size, size);
                 removeEdgeBackground(pixels, size, size, 42);
-                applyMonochromePalette(pixels, monochromeColor);
+                applyMonochromePalette(pixels, monochromeColor, preserveCropAccents);
                 if (outline) addBlackOutline(pixels, size, size);
                 fillAssetBackground(pixels, background);
                 context.putImageData(pixels, 0, 0);
@@ -1018,6 +1032,7 @@
           const frameCount = Number(payload.frame_count || 1);
           const frameColumns = Number(payload.sheet_columns || frameCount);
           const frameRows = Number(payload.sheet_rows || 1);
+          const preserveCropAccents = state.category === "crop";
           const pixelPng = frameCount > 1
             ? await imageToPixelStripPng(
               payload.image,
@@ -1027,9 +1042,10 @@
               monochromeColor,
               frameCount,
               frameColumns,
-              frameRows
+              frameRows,
+              preserveCropAccents
             )
-            : await imageToPixelPng(payload.image, pixelSize, background, body.outline, monochromeColor);
+            : await imageToPixelPng(payload.image, pixelSize, background, body.outline, monochromeColor, preserveCropAccents);
           const asset = {
             id: Date.now(),
             title: slugTitle(prompt),
