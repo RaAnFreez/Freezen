@@ -7,6 +7,10 @@ const MAX_PROMPT_CHARS = 550;
 const MAX_AVOID_CHARS = 100;
 const MAX_REFERENCE_DATA_URL_CHARS = 350_000;
 const IMAGE_OUTPUT_SIZE = 512;
+const DEFAULT_MONOCHROME_COLOR = "#6b9f55";
+const ALLOWED_SHEET_MODES = new Set(["static", "animation", "crop-growth"]);
+const ALLOWED_ANIMATION_FRAMES = new Set([4, 6]);
+const CROP_GROWTH_FRAME_COUNT = 7;
 
 const ALLOWED_CATEGORIES = new Set([
   "character", "creature", "prop", "item", "nature", "crop", "tileset", "environment", "ui", "effect",
@@ -132,8 +136,26 @@ export function normalizeGenerationInput(input) {
   const category = typeof input.category === "string" ? input.category : "";
   if (!ALLOWED_CATEGORIES.has(category)) return { error: "INVALID_CATEGORY" };
 
+  const sheetMode = input.sheetMode === undefined ? "static" : input.sheetMode;
+  if (typeof sheetMode !== "string" || !ALLOWED_SHEET_MODES.has(sheetMode)) {
+    return { error: "INVALID_SHEET_MODE" };
+  }
+  if (sheetMode === "crop-growth" && category !== "crop") {
+    return { error: "INVALID_SHEET_MODE" };
+  }
+
+  let frameCount = null;
+  if (sheetMode === "animation") {
+    frameCount = input.frameCount === undefined ? 4 : input.frameCount;
+    if (typeof frameCount !== "number" || !Number.isInteger(frameCount) || !ALLOWED_ANIMATION_FRAMES.has(frameCount)) {
+      return { error: "INVALID_FRAME_COUNT" };
+    }
+  } else if (input.frameCount !== undefined) {
+    return { error: "INVALID_FRAME_COUNT" };
+  }
+
   let cropStage = null;
-  if (category === "crop") {
+  if (category === "crop" && sheetMode !== "crop-growth") {
     cropStage = input.cropStage === undefined ? "mature" : input.cropStage;
     if (typeof cropStage !== "string" || !ALLOWED_CROP_STAGES.has(cropStage)) {
       return { error: "INVALID_CROP_STAGE" };
@@ -162,6 +184,13 @@ export function normalizeGenerationInput(input) {
   const outline = input.outline === undefined ? true : input.outline;
   if (typeof outline !== "boolean") return { error: "INVALID_OUTLINE" };
 
+  const monochromeColor = input.monochromeColor === undefined
+    ? DEFAULT_MONOCHROME_COLOR
+    : input.monochromeColor;
+  if (typeof monochromeColor !== "string" || !/^#[0-9a-fA-F]{6}$/.test(monochromeColor)) {
+    return { error: "INVALID_MONOCHROME_COLOR" };
+  }
+
   const rawSeed = input.seed;
   let seed = null;
   if (rawSeed !== undefined && rawSeed !== null) {
@@ -185,36 +214,59 @@ export function normalizeGenerationInput(input) {
       background,
       avoid,
       outline,
+      monochromeColor,
       seed,
       cropStage,
+      sheetMode,
+      frameCount,
       referenceImage,
     },
   };
 }
 
+export function getOutputDimensions(input) {
+  if (input.sheetMode === "crop-growth") {
+    return { width: CROP_GROWTH_FRAME_COUNT * 256, height: 256, frameCount: CROP_GROWTH_FRAME_COUNT };
+  }
+  if (input.sheetMode === "animation") {
+    return { width: input.frameCount * 256, height: 256, frameCount: input.frameCount };
+  }
+  return { width: IMAGE_OUTPUT_SIZE, height: IMAGE_OUTPUT_SIZE, frameCount: 1 };
+}
+
 export function buildPixelPrompt(input) {
+  const dimensions = getOutputDimensions(input);
   const parts = [
-    "Create one original hand-made 2D game pixel sprite, not concept art.",
+    "Create a production-ready hand-crafted 2D game pixel sprite, not concept art or a painted illustration.",
     "Asset: " + input.prompt,
     "Category: " + CATEGORY_GUIDANCE[input.category],
     "Style: " + STYLE_GUIDANCE[input.style],
-    "Render as one isolated centered sprite on a square 512px canvas. Use a readable silhouette, chunky intentional pixel clusters, an 8-to-16 color palette, flat two-or-three-tone shading, and clean square pixels. No gradients, blur, painterly texture, 3D, photorealism, glossy finish, cast shadow, floor, lettering, watermark, frame, mockup, or extra objects.",
+    "Use deliberate chunky pixel clusters, crisp square pixels, a readable silhouette, and consistent pixel scale. Avoid soft gradients, blur, painterly texture, 3D, photorealism, glossy finish, cast shadow, floor, lettering, watermark, mockup, and unrelated objects.",
+    "STRICT MONOCHROME PALETTE: base color " + input.monochromeColor + ". Use only this one hue with four or five discrete lightness levels from dark to light. Keep the hue constant in every shade; do not mix other hues, complementary colors, rainbow colors, or colored gradient shifts.",
     "Do not draw an outline; a one-pixel black outline is added after generation when selected.",
     "Background: " + BACKGROUND_GUIDANCE[input.background],
   ];
 
-  if (input.category === "crop") {
+  if (input.sheetMode === "animation") {
+    parts.push("HORIZONTAL ANIMATION SPRITESHEET: exactly " + input.frameCount + " equal square frames in one single row, left to right, with no gutters, no gaps, no labels, and no extra frames. Every cell must contain the same exact asset with the same silhouette, proportions, scale, palette, and ground pivot. Change only the pose or small animation details from frame to frame. Canvas dimensions: " + dimensions.width + "x" + dimensions.height + " pixels.");
+  } else if (input.sheetMode === "crop-growth") {
+    parts.push("HORIZONTAL CROP GROWTH SPRITESHEET: exactly seven equal square cells in one row, left to right, in this order: seed, sprout, young, mature, flowering, fruiting, harvest. All seven cells must show the same crop species and keep the same visual identity, palette, soil anchor, and scale. Only the plant growth changes. The seed cell must contain only a seed; early stages must not show flowers or fruit; fruit may appear only in the fruiting and harvest stages. No extra plants, detached produce, text, labels, or duplicate stages. Canvas dimensions: " + dimensions.width + "x" + dimensions.height + " pixels.");
+  } else {
+    parts.push("Render as one isolated centered sprite on a square 512x512 canvas.");
+  }
+
+  if (input.category === "crop" && input.sheetMode !== "crop-growth") {
     const stage = CROP_STAGE_GUIDANCE[input.cropStage];
     parts.push("STRICT STAGE LOCK [" + input.cropStage.toUpperCase() + "]: " + stage.description + ".");
     parts.push("FORBIDDEN: " + stage.forbid + ". Never show another stage or a comparison sheet.");
   }
 
-  if (input.category === "tileset") {
+  if (input.category === "tileset" && input.sheetMode === "static") {
     parts.push("Keep all 16 tiles in a precise four-column by four-row grid, equal square cells, consistent tile scale.");
   }
 
   if (input.referenceImage) {
-    parts.push("Reference image 0 defines the same crop identity, leaf shape, proportions, and palette. Alter only the selected growth stage; stage rules override reference details.");
+    parts.push("Reference image 0 is the canonical source asset. Preserve its subject identity, recognizable silhouette, proportions, pixel scale, and distinctive design. Do not invent a replacement or unrelated subject. For sheets, repeat this same design in every frame; change only the requested pose or growth stage.");
   }
 
   if (input.avoid) parts.push("Avoid: " + input.avoid + ".");
@@ -247,8 +299,9 @@ function decodeReferenceImage(dataUrl) {
 export function createWorkersAiMultipart(input, prompt) {
   const form = new FormData();
   form.set("prompt", prompt);
-  form.set("width", String(IMAGE_OUTPUT_SIZE));
-  form.set("height", String(IMAGE_OUTPUT_SIZE));
+  const dimensions = getOutputDimensions(input);
+  form.set("width", String(dimensions.width));
+  form.set("height", String(dimensions.height));
   form.set("guidance", "4.5");
 
   if (input.seed !== null) form.set("seed", String(input.seed));
@@ -283,6 +336,9 @@ export async function getFrezenAiStatus(request, env) {
     backgrounds: Array.from(ALLOWED_BACKGROUNDS),
     outline: true,
     image_reference: true,
+    sheet_modes: Array.from(ALLOWED_SHEET_MODES),
+    animation_frame_counts: Array.from(ALLOWED_ANIMATION_FRAMES),
+    monochrome_palette: true,
     message: configured
       ? "Frezen Pixel Lab siap membuat asset."
       : "Aktifkan FREZEN_AI_ENABLED dan binding Workers AI untuk menggunakan Pixel Lab.",
@@ -352,8 +408,11 @@ export async function postFrezenAiGenerate(request, env) {
       pixel_size: input.pixelSize,
       background: input.background,
       outline: input.outline,
+      monochrome_color: input.monochromeColor,
       seed: input.seed,
       crop_stage: input.cropStage,
+      sheet_mode: input.sheetMode,
+      frame_count: getOutputDimensions(input).frameCount,
       reference_used: Boolean(input.referenceImage),
       prompt,
     }, 200, requestId);
