@@ -229,9 +229,9 @@ describe("reference-led sprite sheet contracts", () => {
     expect(result.input.monochromeColor).toBe("#b76e45");
     expect(result.input.referenceImage).toBe(PNG_SIGNATURE_DATA_URL);
     const prompt = buildPixelPrompt(result.input);
-    expect(prompt).toContain("STRICT MONOCHROME PALETTE");
-    expect(prompt).toContain("Use only this one hue");
-    expect(prompt).toContain("do not mix other hues");
+    expect(prompt).toContain("MONOCHROME ONLY");
+    expect(prompt).toContain("five lightness steps of this hue only");
+    expect(prompt).toContain("No hue shift or accent colors");
   });
 
   it("builds a horizontal animation strip with exact frame count", () => {
