@@ -243,10 +243,26 @@ describe("reference-led sprite sheet contracts", () => {
       frameCount: 6,
     });
     expect(result.error).toBeUndefined();
-    expect(getOutputDimensions(result.input)).toEqual({ width: 1536, height: 256, frameCount: 6 });
+    expect(getOutputDimensions(result.input)).toEqual({
+      width: 1536, height: 1024, frameCount: 6, columns: 3, rows: 2, cellSize: 512,
+    });
     const prompt = buildPixelPrompt(result.input);
-    expect(prompt).toContain("exactly 6 equal square frames in one single row");
+    expect(prompt).toContain("3 column by 2 row grid");
+    expect(prompt).toContain("left-to-right, top-to-bottom");
     expect(prompt).toContain("same exact asset");
+  });
+
+  it("keeps four-frame animation output in a square model canvas", () => {
+    const input = normalizeGenerationInput({
+      prompt: "farmer idle cycle",
+      category: "character",
+      pixelSize: 32,
+      sheetMode: "animation",
+      frameCount: 4,
+    }).input;
+    expect(getOutputDimensions(input)).toEqual({
+      width: 1024, height: 1024, frameCount: 4, columns: 2, rows: 2, cellSize: 512,
+    });
   });
 
   it("builds all seven crop stages from one horizontal sheet", () => {
@@ -258,11 +274,15 @@ describe("reference-led sprite sheet contracts", () => {
     });
     expect(result.error).toBeUndefined();
     expect(result.input.cropStage).toBeNull();
-    expect(getOutputDimensions(result.input)).toEqual({ width: 1792, height: 256, frameCount: 7 });
+    expect(getOutputDimensions(result.input)).toEqual({
+      width: 1024, height: 512, frameCount: 7, columns: 4, rows: 2, cellSize: 256,
+    });
     const prompt = buildPixelPrompt(result.input);
-    expect(prompt).toContain("exactly seven equal square cells in one row");
-    expect(prompt).toContain("seed, sprout, young, mature, flowering, fruiting, harvest");
-    expect(prompt).toContain("The seed cell must contain only a seed");
+    expect(prompt).toContain("4-column by 2-row grid of eight equal square cells");
+    expect(prompt).toContain("top row = seed, sprout, young, mature");
+    expect(prompt).toContain("bottom row = flowering, fruiting, harvest");
+    expect(prompt).toContain("leave the bottom-right eighth cell empty");
+    expect(prompt).toContain("crop species named by the user");
   });
 
   it("defaults to one static image and one-hue palette", () => {
@@ -354,7 +374,7 @@ describe("FLUX.2 multipart contract", () => {
       headers: { "content-type": animationMultipart.contentType },
     }).formData();
     expect(animationForm.get("width")).toBe("1024");
-    expect(animationForm.get("height")).toBe("256");
+    expect(animationForm.get("height")).toBe("1024");
 
     const crop = normalizeGenerationInput({
       prompt: "tomato",
@@ -366,8 +386,8 @@ describe("FLUX.2 multipart contract", () => {
     const cropForm = await new Response(cropMultipart.body, {
       headers: { "content-type": cropMultipart.contentType },
     }).formData();
-    expect(cropForm.get("width")).toBe("1792");
-    expect(cropForm.get("height")).toBe("256");
+    expect(cropForm.get("width")).toBe("1024");
+    expect(cropForm.get("height")).toBe("512");
   });
 
 });
