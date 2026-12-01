@@ -321,10 +321,10 @@ describe("FLUX.2 multipart contract", () => {
       sheetMode: "animation",
       frameCount: 4,
     }).input;
-    const animationForm = await new Response(
-      createWorkersAiMultipart(animation, "walk cycle").body,
-      { headers: { "content-type": createWorkersAiMultipart(animation, "walk cycle").contentType } },
-    ).formData();
+    const animationMultipart = createWorkersAiMultipart(animation, "walk cycle");
+    const animationForm = await new Response(animationMultipart.body, {
+      headers: { "content-type": animationMultipart.contentType },
+    }).formData();
     expect(animationForm.get("width")).toBe("1024");
     expect(animationForm.get("height")).toBe("256");
 
