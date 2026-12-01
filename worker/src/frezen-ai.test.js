@@ -572,9 +572,12 @@ describe("FLUX.2 multipart contract", () => {
 describe("Frezen Pixel Lab UI", () => {
   function loadPaletteHelper() {
     const html = readFileSync(new URL("../public/ai.html", import.meta.url), "utf8");
-    const helper = html.match(/function applyCustomPalette\\(imageData, category, primaryColor, secondaryColor, applySecondaryPalette\\) \\{[\\s\\S]*?\\n      \\}/);
-    expect(helper).not.toBeNull();
-    return { html, applyCustomPalette: new Script("(" + helper[0] + ")").runInNewContext() };
+    const helperStart = html.indexOf("      function applyCustomPalette(");
+    const helperEnd = html.indexOf("\n      function imageToPixelPng(", helperStart);
+    expect(helperStart).toBeGreaterThanOrEqual(0);
+    expect(helperEnd).toBeGreaterThan(helperStart);
+    const helperSource = html.slice(helperStart + 6, helperEnd).trim();
+    return { html, applyCustomPalette: new Script("(" + helperSource + ")").runInNewContext() };
   }
 
   it("recolors crop foliage while preserving unripe produce, flowers, stems, and transparency", () => {
