@@ -615,7 +615,8 @@
         previewImage.style.display = "block";
         emptyPreview.style.display = "none";
         if (asset.cropStage) $("#cropStage").value = asset.cropStage;
-        $("#cropStageOption").hidden = asset.category !== "crop";
+        $("#cropStageOption").hidden = asset.category !== "crop" || asset.sheetMode === "crop-growth";
+        $("#cropReferenceOption").hidden = asset.category !== "crop" || asset.sheetMode === "crop-growth";
         const sheetLabel = asset.sheetMode === "crop-growth"
           ? " · 7 growth stages"
           : (asset.sheetMode === "animation" ? " · " + asset.frameCount + " frames" : "");
