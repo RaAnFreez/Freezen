@@ -665,6 +665,15 @@ describe("Frezen Pixel Lab UI", () => {
     expect(html).toContain('id="treeBarkColor"');
     expect(html).toContain('id="treeLeafColorOption"');
     expect(html).toContain('id="treeLeafColor"');
+    expect(html).toContain('id="generateForm"');
+    expect(html).toContain('id="cropStage"');
+    expect(html).toContain('id="keepCropReference"');
+    expect(html).toContain('id="blackOutline"');
+    expect(html).toContain('id="background"');
+    expect(html).toContain('id="sheetMode"');
+    expect(html).toContain('id="frameCount"');
+    expect(html).toContain('id="referenceImageFile"');
+    expect(html).toContain('option value="puter"');
     expect(html).not.toContain("Single hue palette");
     expect(html).not.toContain("applyMonochromePalette");
     expect(html).toContain("applyCustomPalette");
