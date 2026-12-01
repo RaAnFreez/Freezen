@@ -331,7 +331,7 @@ export function buildPixelPrompt(input) {
     "Style: " + STYLE_GUIDANCE[input.style],
     "Crisp chunky pixels and clear silhouette; no blur, 3D, gradients, text, shadows or extra props.",
     input.category === "crop"
-      ? "CROP COLORS: leaves use " + input.monochromeColor + "; fruit/vegetables use " + input.cropFruitColor + ". Keep produce distinct from leaves. Flowers stay natural; mature stems stay dark earthy brown."
+      ? "CROP COLORS: leaves use " + input.monochromeColor + "; fruit/vegetables use " + input.cropFruitColor + ". Produce must contrast clearly with foliage. Flowers stay natural; stems stay dark earthy brown."
       : "MONOCHROME: base " + input.monochromeColor + "; five brightness steps of this hue only, no hue shifts or accents.",
     "Outline: add a 1px black edge only when enabled.",
     "Background: " + BACKGROUND_GUIDANCE[input.background],
@@ -340,7 +340,7 @@ export function buildPixelPrompt(input) {
   if (input.sheetMode === "animation") {
     parts.push("ANIMATION GRID: exactly " + input.frameCount + " equal square frames in " + dimensions.columns + " columns by " + dimensions.rows + " rows. Read left-to-right, top-to-bottom. Keep the same exact asset, silhouette, size, palette and ground anchor; change pose only. No labels or extra subjects. Canvas: " + dimensions.width + "x" + dimensions.height + ".");
   } else if (input.sheetMode === "crop-growth") {
-    parts.push("CROP GRID: 4 columns x 2 rows of equal square cells. Row 1: seed, sprout, young plant, mature plant. Row 2: flowering plant, fruiting plant, harvest-ready plant, blank. Same crop species named by the user in all 7 nonblank cells. Progress: seed; sprout; young; mature; flowering; fruiting; ripe. Selected hue is for leaves only; fruit/vegetables use " + input.cropFruitColor + " in fruiting and harvest cells. Final cells need visibly ripe produce and darker muted earthy olive-brown mature stems. Keep scale and soil anchor. Canvas: " + dimensions.width + "x" + dimensions.height + ".");
+    parts.push("CROP GRID: 4 columns x 2 rows of equal square cells. Row 1: seed, sprout, young plant, mature plant. Row 2: flowering plant, fruiting plant, harvest-ready plant, blank. Same crop species named by the user in all 7 nonblank cells. Progress seed to ripe. Selected hue is for leaves only; fruit/vegetables use " + input.cropFruitColor + " in fruiting and harvest cells. Final fruiting/harvest cells need visibly ripe species-specific produce and darker muted earthy olive-brown mature stems. Keep scale and soil anchor. Canvas: " + dimensions.width + "x" + dimensions.height + ".");
   } else {
     parts.push("One centered sprite on a square 512x512 canvas.");
   }
