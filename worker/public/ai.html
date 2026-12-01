@@ -254,7 +254,8 @@
         title: "",
         history: [],
         referenceImage: null,
-        referenceFileName: ""
+        referenceFileName: "",
+        referenceLoading: false
       };
       const $ = function (selector) { return document.querySelector(selector); };
       const promptInput = $("#prompt");
@@ -277,7 +278,7 @@
       }
 
       function updateGenerateButton() {
-        generateButton.disabled = !state.configured || state.busy || !promptInput.value.trim();
+        generateButton.disabled = !state.configured || state.busy || state.referenceLoading || !promptInput.value.trim();
       }
 
       function setCategory(category) {
@@ -865,6 +866,8 @@
       $("#referenceImageFile").addEventListener("change", async function (event) {
         const file = event.target.files && event.target.files[0];
         if (!file) return;
+        state.referenceLoading = true;
+        updateGenerateButton();
         try {
           state.referenceImage = await loadReferenceImage(file);
           state.referenceFileName = file.name;
@@ -878,6 +881,9 @@
           $("#referenceImageHint").textContent = error.message;
           $("#clearReferenceImage").hidden = true;
           showNotice(error.message, "error");
+        } finally {
+          state.referenceLoading = false;
+          updateGenerateButton();
         }
       });
       $("#clearReferenceImage").addEventListener("click", function () {
