@@ -519,15 +519,19 @@
         }
       }
 
-      function imageToPixelStripPng(source, size, background, outline, monochromeColor, frameCount) {
+      function imageToPixelStripPng(source, size, background, outline, monochromeColor, frameCount, columns, rows) {
         return new Promise(function (resolve, reject) {
           const image = new Image();
           image.onload = function () {
             try {
-              const cellWidth = image.width / frameCount;
-              if (!Number.isInteger(cellWidth) || Math.abs(cellWidth - image.height) > Math.max(2, image.height * 0.12)) {
-                throw new Error("Spritesheet dari model memiliki ukuran frame yang tidak sesuai.");
+              const cellWidth = image.width / columns;
+              const cellHeight = image.height / rows;
+              if (!Number.isInteger(cellWidth) || !Number.isInteger(cellHeight)
+                || columns * rows < frameCount
+                || Math.abs(cellWidth - cellHeight) > Math.max(2, cellHeight * 0.12)) {
+                throw new Error("Grid spritesheet dari model memiliki ukuran sel yang tidak sesuai.");
               }
+
               const output = document.createElement("canvas");
               output.width = size * frameCount;
               output.height = size;
@@ -535,6 +539,8 @@
               if (!outputContext) throw new Error("Canvas is unavailable");
 
               for (let frame = 0; frame < frameCount; frame += 1) {
+                const column = frame % columns;
+                const row = Math.floor(frame / columns);
                 const cell = document.createElement("canvas");
                 cell.width = size;
                 cell.height = size;
@@ -542,7 +548,17 @@
                 if (!context) throw new Error("Canvas is unavailable");
                 context.imageSmoothingEnabled = true;
                 context.imageSmoothingQuality = "high";
-                context.drawImage(image, frame * cellWidth, 0, cellWidth, image.height, 0, 0, size, size);
+                context.drawImage(
+                  image,
+                  column * cellWidth,
+                  row * cellHeight,
+                  cellWidth,
+                  cellHeight,
+                  0,
+                  0,
+                  size,
+                  size
+                );
                 const pixels = context.getImageData(0, 0, size, size);
                 removeEdgeBackground(pixels, size, size, 42);
                 applyMonochromePalette(pixels, monochromeColor);
@@ -793,14 +809,26 @@
             const messages = {
               AI_NOT_CONFIGURED: "Pixel Lab belum aktif pada environment ini.",
               PROMPT_REQUIRED: "Deskripsi asset belum diisi.",
-              PROMPT_TOO_LONG: "Deskripsi terlalu panjang.",
-              AI_GENERATION_FAILED: "Model gagal membuat gambar. Coba prompt yang lebih sederhana."
+              PROMPT_TOO_LONG: "Deskripsi terlalu panjang."
             };
-            throw new Error(messages[payload.error] || payload.message || "Generate gagal.");
+            const message = messages[payload.error] || payload.message || "Generate gagal.";
+            const requestId = payload.request_id ? " (Request ID: " + payload.request_id + ")" : "";
+            throw new Error(message + requestId);
           }
           const frameCount = Number(payload.frame_count || 1);
+          const frameColumns = Number(payload.sheet_columns || frameCount);
+          const frameRows = Number(payload.sheet_rows || 1);
           const pixelPng = frameCount > 1
-            ? await imageToPixelStripPng(payload.image, pixelSize, background, body.outline, monochromeColor, frameCount)
+            ? await imageToPixelStripPng(
+              payload.image,
+              pixelSize,
+              background,
+              body.outline,
+              monochromeColor,
+              frameCount,
+              frameColumns,
+              frameRows
+            )
             : await imageToPixelPng(payload.image, pixelSize, background, body.outline, monochromeColor);
           const asset = {
             id: Date.now(),
