@@ -868,11 +868,17 @@
           script.src = "https://js.puter.com/v2/";
           script.async = true;
           script.onload = function () {
-            if (window.puter?.ai?.txt2img) resolve(window.puter);
-            else reject(new Error("Puter.js termuat, tetapi API image generation tidak tersedia."));
+            if (window.puter?.ai?.txt2img) {
+              resolve(window.puter);
+            } else {
+              puterSdkPromise = null;
+              script.remove();
+              reject(new Error("Puter.js termuat, tetapi API image generation tidak tersedia."));
+            }
           };
           script.onerror = function () {
             puterSdkPromise = null;
+            script.remove();
             reject(new Error("Puter.js tidak dapat dimuat. Periksa koneksi lalu coba lagi."));
           };
           document.head.append(script);
@@ -1099,6 +1105,7 @@
         state.selectedProvider = providerSelect.value;
         paidUsageConsent.checked = false;
         puterUsageConsent.checked = false;
+        clearNotice();
         renderProviderUsage();
         updateGenerateButton();
         $("#modelTag").textContent = state.selectedProvider === "fal"
