@@ -200,7 +200,7 @@ describe("Pixel prompt construction", () => {
     expect(prompt).toContain("darker earthy olive-brown stem");
     expect(prompt).toContain("CROP COLORS:");
     expect(prompt).toContain("fruit/vegetables use #e6a23c");
-    expect(prompt).toContain("produce must contrast clearly with foliage");
+    expect(prompt).toContain("Produce must contrast clearly with foliage");
     expect(prompt).toContain("no detached fruits");
   });
 
