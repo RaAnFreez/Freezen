@@ -10,7 +10,7 @@ import { listAllHwid } from "./hwid-admin.js";
 import { cleanupHwidV2 } from "./security/runtime-hwid.js";
 import { deliverScriptByKey, deliverScriptFileByKey, buildLoaderSource } from "./script-loader.js";
 import { buildCompactLoaderSource, buildRuntimeLoaderSource } from "./short-loader.js";
-import { getFrezenAiStatus, postFrezenAiGenerate } from "./frezen-ai.js";
+import { getFrezenAiStatus, getFrezenAiJobStatus, postFrezenAiGenerate } from "./frezen-ai.js";
 
 const NO_STORE = { "cache-control": "no-store" };
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", ...NO_STORE };
@@ -58,6 +58,7 @@ export default {
 
     if (url.pathname === "/api/v1/ai/status") return getFrezenAiStatus(request, env);
     if (url.pathname === "/api/v1/ai/generate") return postFrezenAiGenerate(request, env);
+    if (url.pathname === "/api/v1/ai/job") return getFrezenAiJobStatus(request, env);
 
     const scriptFileMatch = url.pathname.match(/^\/files\/([^/]+)\.lua\/?$/i);
     if (scriptFileMatch) return deliverScriptFileByKey(request, env, crypto.randomUUID(), decodeURIComponent(scriptFileMatch[1]));

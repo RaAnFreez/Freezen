@@ -95,6 +95,19 @@
               <button class="category" type="button" data-category="effect" aria-pressed="false"><span class="category-icon">✦</span><span class="category-name">Effects</span></button>
             </div>
 
+            <div class="option full provider-option">
+              <label for="aiProvider">AI provider</label>
+              <select id="aiProvider">
+                <option value="workers">Cloudflare Workers AI · FLUX.2 Klein 9B</option>
+                <option value="fal">fal.ai · FLUX.3 Klein</option>
+              </select>
+              <div class="field-hint" id="providerUsage">Memeriksa provider dan kuota...</div>
+              <label class="check-row" id="paidConsentWrap" hidden>
+                <input type="checkbox" id="paidUsageConsent">
+                <span>Request ini dapat memakai saldo berbayar fal.ai. Provider berbayar hanya boleh diaktifkan dan digunakan dengan persetujuan pemilik akun serta orang tua/wali.</span>
+              </label>
+            </div>
+
             <div class="reference-option">
               <label for="referenceImageFile">Reference asset</label>
               <input id="referenceImageFile" type="file" accept="image/png,image/jpeg,image/webp">
@@ -191,7 +204,7 @@
             </div>
 
             <div class="generate-row">
-              <div class="generate-note">FLUX.2 · pixel palette · outline 1 px · local library.</div>
+              <div class="generate-note" id="generateNote">Pixel palette · outline 1 px · local library.</div>
               <button class="generate" id="generateButton" type="submit" disabled><span id="generateIcon">✦</span><span id="generateLabel">Generate pixel art</span></button>
             </div>
           </form>
@@ -248,6 +261,9 @@
       const state = {
         category: "character",
         configured: false,
+        providers: {},
+        selectedProvider: "workers",
+        dailyQuotaExhausted: false,
         busy: false,
         image: "",
         pixelSize: 32,
@@ -266,6 +282,10 @@
       const downloadOne = $("#downloadOne");
       const downloadFour = $("#downloadFour");
       const loadingOverlay = $("#loadingOverlay");
+      const providerSelect = $("#aiProvider");
+      const providerUsage = $("#providerUsage");
+      const paidConsentWrap = $("#paidConsentWrap");
+      const paidUsageConsent = $("#paidUsageConsent");
 
       function showNotice(message, kind) {
         notice.textContent = message;
@@ -278,7 +298,45 @@
       }
 
       function updateGenerateButton() {
-        generateButton.disabled = !state.configured || state.busy || state.referenceLoading || !promptInput.value.trim();
+        providerSelect.disabled = state.busy;
+        paidUsageConsent.disabled = state.busy;
+        const provider = state.providers[state.selectedProvider];
+        const providerReady = provider && provider.configured === true;
+        const quotaBlocked = state.selectedProvider === "workers" && state.dailyQuotaExhausted;
+        const consentMissing = state.selectedProvider === "fal" && !paidUsageConsent.checked;
+        generateButton.disabled = !state.configured || !providerReady || quotaBlocked || consentMissing
+          || state.busy || state.referenceLoading || !promptInput.value.trim();
+      }
+
+      function estimateCurrentFalCost() {
+        const tiers = state.providers.fal && state.providers.fal.price_tiers;
+        if (!Array.isArray(tiers) || !tiers.length) return null;
+        const mode = $("#sheetMode").value;
+        const maxDimension = mode === "crop-growth" ? 1024
+          : (mode === "animation" ? (Number($("#frameCount").value) === 6 ? 1536 : 1024) : 512);
+        const tier = tiers.find(function (item) { return maxDimension <= item.max_dimension; }) || tiers[tiers.length - 1];
+        return Number(tier.estimate_usd);
+      }
+
+      function renderProviderUsage() {
+        const isFal = state.selectedProvider === "fal";
+        paidConsentWrap.hidden = !isFal || state.providers.fal?.configured !== true;
+        if (isFal) {
+          if (state.providers.fal?.configured !== true) {
+            providerUsage.textContent = "fal.ai belum diaktifkan oleh pemilik akun.";
+          } else {
+            const estimate = estimateCurrentFalCost();
+            providerUsage.textContent = estimate === null
+              ? "Estimasi biaya fal.ai belum tersedia."
+              : "Perkiraan harga terencana: $" + estimate.toFixed(3) + " USD. Harga final dapat berubah; periksa akun provider.";
+          }
+          $("#generateNote").textContent = "fal.ai FLUX.3 Klein · estimasi harga · pixel palette.";
+          return;
+        }
+        providerUsage.textContent = state.dailyQuotaExhausted
+          ? "Kuota harian Workers AI terdeteksi habis. Coba kembali setelah reset atau pilih provider lain yang sudah diaktifkan."
+          : "Jatah gratis Workers AI: 10.000 Neurons/hari. Pemakaian real-time akun tidak tersedia melalui binding ini.";
+        $("#generateNote").textContent = "Workers AI FLUX.2 Klein 9B · jatah harian · pixel palette.";
       }
 
       function setCategory(category) {
@@ -289,6 +347,9 @@
         $("#sheetMode").value = defaultMode;
         updateGenerationOptions();
         updateCropReferenceHint();
+        if (state.selectedProvider === "fal") paidUsageConsent.checked = false;
+        renderProviderUsage();
+        updateGenerateButton();
         document.querySelectorAll("[data-category]").forEach(function (button) {
           const active = button.dataset.category === category;
           button.classList.toggle("active", active);
@@ -327,15 +388,20 @@
         $("#keepCropReference").disabled = !previous;
       }
 
-      function resizeReferenceSource(source) {
+      function resizeReferenceSource(source, minimumSide) {
         return new Promise(function (resolve, reject) {
           const image = new Image();
           image.onload = function () {
             try {
               for (const bound of [510, 384, 320, 256, 192, 128]) {
-                const scale = Math.min(bound / image.width, bound / image.height, 12);
+                const regularScale = Math.min(bound / image.width, bound / image.height);
+                const minimumScale = Number.isFinite(minimumSide) && minimumSide > 0
+                  ? minimumSide / Math.min(image.width, image.height)
+                  : 0;
+                const scale = Math.max(regularScale, minimumScale);
                 const width = Math.max(1, Math.round(image.width * scale));
                 const height = Math.max(1, Math.round(image.height * scale));
+                if (Math.max(width, height) > 4096) continue;
                 const canvas = document.createElement("canvas");
                 canvas.width = width;
                 canvas.height = height;
@@ -739,22 +805,62 @@
           });
           const payload = await response.json();
           if (!response.ok) throw new Error(payload.message || "Status tidak tersedia.");
+          state.providers = payload.providers || {
+            workers: { configured: payload.configured === true }
+          };
           state.configured = payload.configured === true;
-          tag.textContent = state.configured ? "FLUX.2 KLEIN 9B · READY" : "IMAGE MODEL · DISABLED";
-          if (!state.configured) {
-            showNotice(payload.message || "Pixel Lab belum aktif pada environment ini.", "error");
-          }
+          const workersOption = providerSelect.querySelector('[value="workers"]');
+          const falOption = providerSelect.querySelector('[value="fal"]');
+          workersOption.disabled = state.providers.workers?.configured !== true;
+          falOption.disabled = state.providers.fal?.configured !== true;
+          state.selectedProvider = payload.default_provider === "fal" && state.providers.fal?.configured
+            ? "fal"
+            : (state.providers.workers?.configured ? "workers" : "fal");
+          providerSelect.value = state.selectedProvider;
+          const selectedReady = state.providers[state.selectedProvider]?.configured === true;
+          tag.textContent = !selectedReady
+            ? "IMAGE MODEL · DISABLED"
+            : (state.selectedProvider === "fal"
+              ? "FAL.AI · FLUX.3 KLEIN · READY"
+              : "FLUX.2 KLEIN 9B · READY");
+          renderProviderUsage();
+          if (!state.configured) showNotice(payload.message || "Pixel Lab belum aktif pada environment ini.", "error");
         } catch (error) {
           state.configured = false;
+          state.providers = {};
           tag.textContent = "IMAGE MODEL · OFFLINE";
+          renderProviderUsage();
           showNotice(error.message || "Tidak dapat memeriksa status model.", "error");
         }
         updateGenerateButton();
       }
 
+      async function waitForFalJob(providerRequestId) {
+        for (let attempt = 0; attempt < 60; attempt += 1) {
+          const delayBase = Math.min(5000, 1000 * (2 ** Math.min(attempt, 3)));
+          const delay = Math.round(delayBase * (0.5 + Math.random() * 0.5));
+          await new Promise(function (resolve) { setTimeout(resolve, delay); });
+          const response = await fetch("/api/v1/ai/job?request_id=" + encodeURIComponent(providerRequestId), {
+            method: "GET",
+            credentials: "same-origin",
+            headers: { accept: "application/json" }
+          });
+          const payload = await response.json();
+          if (!response.ok) throw new Error(payload.message || "Status generate fal.ai gagal.");
+          if (payload.status === "completed") return payload;
+          if (payload.status === "failed") throw new Error(payload.message || "fal.ai gagal membuat gambar.");
+        }
+        throw new Error("Generate fal.ai masih diproses. Job ID: " + providerRequestId + ". Jangan kirim ulang sampai status request ini diperiksa.");
+      }
+
       async function generate(event) {
         event.preventDefault();
         if (state.busy || !state.configured) return;
+        if (state.selectedProvider === "fal" && !paidUsageConsent.checked) {
+          showNotice("Konfirmasi penggunaan saldo fal.ai terlebih dahulu.", "error");
+          return;
+        }
+        if (state.selectedProvider === "workers" && state.dailyQuotaExhausted) return;
         const prompt = promptInput.value.trim();
         if (!prompt) return;
         const pixelSize = Number($("#pixelSize").value);
@@ -771,7 +877,9 @@
           outline: $("#blackOutline").checked,
           monochromeColor: monochromeColor,
           sheetMode: sheetMode,
-          avoid: $("#avoid").value.trim()
+          avoid: $("#avoid").value.trim(),
+          provider: state.selectedProvider,
+          confirmPaidUsage: state.selectedProvider === "fal" && paidUsageConsent.checked
         };
         if (sheetMode === "animation") body.frameCount = Number($("#frameCount").value);
         if (state.category === "crop" && sheetMode !== "crop-growth") {
@@ -782,7 +890,7 @@
         } else if (state.category === "crop" && sheetMode !== "crop-growth") {
           const previousCrop = findPreviousCrop(prompt);
           if ($("#keepCropReference").checked && previousCrop) {
-            body.referenceImage = await resizeReferenceSource(previousCrop.image);
+            body.referenceImage = previousCrop.image;
           }
         }
         if (seedText) body.seed = Number(seedText);
@@ -790,7 +898,6 @@
           showNotice("Seed harus berupa bilangan bulat 0–2147483647.", "error");
           return;
         }
-
         state.busy = true;
         updateGenerateButton();
         clearNotice();
@@ -798,22 +905,41 @@
         $("#generateIcon").innerHTML = '<span class="spinner"></span>';
         $("#generateLabel").textContent = "Generating...";
         try {
+          if (body.referenceImage) {
+            body.referenceImage = await resizeReferenceSource(
+              body.referenceImage,
+              state.selectedProvider === "fal" ? 256 : undefined
+            );
+          }
           const response = await fetch("/api/v1/ai/generate", {
             method: "POST",
             credentials: "same-origin",
             headers: { "content-type": "application/json", accept: "application/json" },
             body: JSON.stringify(body)
           });
-          const payload = await response.json();
+          let payload = await response.json();
           if (!response.ok) {
+            if (payload.error === "AI_DAILY_QUOTA_EXCEEDED") {
+              state.dailyQuotaExhausted = true;
+              renderProviderUsage();
+            }
             const messages = {
-              AI_NOT_CONFIGURED: "Pixel Lab belum aktif pada environment ini.",
+              AI_NOT_CONFIGURED: "Workers AI belum aktif pada environment ini.",
+              AI_PROVIDER_NOT_CONFIGURED: "Provider fal.ai belum dikonfigurasi.",
+              AI_DAILY_QUOTA_EXCEEDED: "Kuota harian Workers AI sebesar 10.000 Neurons sudah habis.",
+              AI_PROVIDER_CREDITS_EXHAUSTED: "Saldo fal.ai tidak mencukupi. Minta pemilik akun memeriksa akun provider.",
+              PAID_USAGE_CONFIRMATION_REQUIRED: "Konfirmasi penggunaan saldo berbayar belum diberikan.",
               PROMPT_REQUIRED: "Deskripsi asset belum diisi.",
               PROMPT_TOO_LONG: "Deskripsi terlalu panjang."
             };
             const message = messages[payload.error] || payload.message || "Generate gagal.";
             const requestId = payload.request_id ? " (Request ID: " + payload.request_id + ")" : "";
             throw new Error(message + requestId);
+          }
+          if (payload.status === "queued" && payload.provider === "fal") {
+            const queuedPayload = payload;
+            showNotice(queuedPayload.message || "Menunggu hasil fal.ai...", "success");
+            payload = { ...queuedPayload, ...await waitForFalJob(queuedPayload.provider_request_id) };
           }
           const frameCount = Number(payload.frame_count || 1);
           const frameColumns = Number(payload.sheet_columns || frameCount);
@@ -857,6 +983,7 @@
           showNotice(error.message || "Generate gagal. Coba lagi.", "error");
         } finally {
           state.busy = false;
+          if (state.selectedProvider === "fal") paidUsageConsent.checked = false;
           loadingOverlay.classList.remove("show");
           $("#generateIcon").textContent = "✦";
           $("#generateLabel").textContent = "Generate pixel art";
@@ -890,7 +1017,25 @@
       $("#sheetMode").addEventListener("change", function () {
         updateGenerationOptions();
         updateCropReferenceHint();
+        if (state.selectedProvider === "fal") paidUsageConsent.checked = false;
+        renderProviderUsage();
+        updateGenerateButton();
       });
+      $("#frameCount").addEventListener("change", function () {
+        if (state.selectedProvider === "fal") paidUsageConsent.checked = false;
+        renderProviderUsage();
+        updateGenerateButton();
+      });
+      providerSelect.addEventListener("change", function () {
+        state.selectedProvider = providerSelect.value;
+        paidUsageConsent.checked = false;
+        renderProviderUsage();
+        updateGenerateButton();
+        $("#modelTag").textContent = state.selectedProvider === "fal"
+          ? "FAL.AI · FLUX.3 KLEIN"
+          : "FLUX.2 KLEIN 9B";
+      });
+      paidUsageConsent.addEventListener("change", updateGenerateButton);
       $("#referenceImageFile").addEventListener("change", async function (event) {
         const file = event.target.files && event.target.files[0];
         if (!file) return;

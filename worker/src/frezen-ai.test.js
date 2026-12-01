@@ -3,9 +3,14 @@ import { readFileSync } from "node:fs";
 import { Script } from "node:vm";
 import {
   buildPixelPrompt,
+  buildFalImageRequest,
   createWorkersAiMultipart,
+  estimateFalCostUsd,
+  getDefaultAiProvider,
   getOutputDimensions,
+  isFalAiConfigured,
   isFrezenAiConfigured,
+  isWorkersAiQuotaExceeded,
   normalizeGenerationInput,
 } from "./frezen-ai.js";
 
@@ -25,6 +30,24 @@ describe("Frezen Pixel Lab configuration", () => {
       FREZEN_AI_ENABLED: "true",
       AI: { run: async () => ({ image: "aGVsbG8=" }) },
     })).toBe(true);
+  });
+
+  it("keeps fal.ai disabled until the feature flag, guardian approval, and secret are present", () => {
+    expect(isFalAiConfigured({ FAL_AI_ENABLED: "true" })).toBe(false);
+    expect(isFalAiConfigured({ FAL_AI_ENABLED: "false", FAL_KEY: "secret" })).toBe(false);
+    expect(isFalAiConfigured({ FAL_AI_ENABLED: "true", FAL_KEY: "secret" })).toBe(false);
+    expect(isFalAiConfigured({
+      FAL_AI_ENABLED: "true",
+      FAL_AI_PAID_USAGE_APPROVED: "true",
+      FAL_KEY: "secret",
+    })).toBe(true);
+  });
+
+  it("keeps Workers AI as the default whenever it is configured to avoid surprise paid requests", () => {
+    expect(getDefaultAiProvider(true, true)).toBe("workers");
+    expect(getDefaultAiProvider(true, false)).toBe("workers");
+    expect(getDefaultAiProvider(false, true)).toBe("fal");
+    expect(getDefaultAiProvider(false, false)).toBe("workers");
   });
 });
 
@@ -347,6 +370,55 @@ describe("reference-led sprite sheet contracts", () => {
   });
 });
 
+describe("fal.ai FLUX.3 Klein adapter contract", () => {
+  it("selects text-to-image and preserves custom sheet dimensions", () => {
+    const input = normalizeGenerationInput({
+      prompt: "corn seed",
+      category: "crop",
+      pixelSize: 32,
+      sheetMode: "crop-growth",
+    }).input;
+    const request = buildFalImageRequest(input, "seven crop growth stages");
+    expect(request.endpoint).toBe("blackforestlabs/flux-3/klein/text-to-image");
+    expect(request.body).toMatchObject({
+      prompt: "seven crop growth stages",
+      image_size: { width: 1024, height: 512 },
+      output_format: "png",
+      sync_mode: true,
+      enable_prompt_expansion: false,
+      num_images: 1,
+    });
+    expect(request.body.image_urls).toBeUndefined();
+  });
+
+  it("uses the edit endpoint for a PNG data URI reference", () => {
+    const input = normalizeGenerationInput({
+      prompt: "strawberry",
+      category: "crop",
+      cropStage: "sprout",
+      pixelSize: 32,
+      referenceImage: PNG_SIGNATURE_DATA_URL,
+      seed: 123,
+    }).input;
+    const request = buildFalImageRequest(input, "keep the same crop");
+    expect(request.endpoint).toBe("blackforestlabs/flux-3/klein/edit-image");
+    expect(request.body.image_urls).toEqual([PNG_SIGNATURE_DATA_URL]);
+    expect(request.body.seed).toBe(123);
+    expect(request.body.image_size).toEqual({ width: 512, height: 512 });
+  });
+
+  it("estimates cost by output-size tier and recognizes the Workers AI neuron quota error", () => {
+    const staticInput = normalizeGenerationInput({ prompt: "rock", category: "prop", pixelSize: 32 }).input;
+    const cropInput = normalizeGenerationInput({ prompt: "corn", category: "crop", pixelSize: 32, sheetMode: "crop-growth" }).input;
+    const sixFrameInput = normalizeGenerationInput({ prompt: "walk", category: "character", pixelSize: 32, sheetMode: "animation", frameCount: 6 }).input;
+    expect(estimateFalCostUsd(staticInput)).toBe(0.008);
+    expect(estimateFalCostUsd(cropInput)).toBe(0.009);
+    expect(estimateFalCostUsd(sixFrameInput)).toBe(0.011);
+    expect(isWorkersAiQuotaExceeded(new Error("4006: you have used up your daily free allocation of 10,000 neurons"))).toBe(true);
+    expect(isWorkersAiQuotaExceeded(new Error("invalid image response"))).toBe(false);
+  });
+});
+
 describe("FLUX.2 multipart contract", () => {
   it("sends a square 512px image request with no unsupported steps field", async () => {
     const input = normalizeGenerationInput({
@@ -446,6 +518,12 @@ describe("Frezen Pixel Lab UI", () => {
     expect(html).toContain('id="frameCount"');
     expect(html).toContain('id="referenceImageFile"');
     expect(html).toContain('id="monochromeColor"');
+    expect(html).toContain('id="aiProvider"');
+    expect(html).toContain('id="paidUsageConsent"');
+    expect(html).toContain("function waitForFalJob");
+    expect(html).toContain("providerSelect.disabled = state.busy");
+    expect(html).toContain("10.000 Neurons/hari");
+    expect(html).toContain("orang tua/wali");
     expect(html).toContain("function imageToPixelStripPng");
     expect(html).toContain("frameColumns");
     expect(html).toContain("frameRows");
@@ -453,6 +531,7 @@ describe("Frezen Pixel Lab UI", () => {
     expect(html).toContain("Request ID:");
     expect(html).not.toContain("Coba prompt yang lebih sederhana.");
     expect(html).toContain("FLUX.2 KLEIN 9B");
+    expect(html).toContain("FAL.AI · FLUX.3 KLEIN");
     expect(html).toContain("/api/v1/ai/generate");
     expect(html).not.toContain('id="chatHistory"');
     expect(html).not.toContain('id="steps"');
