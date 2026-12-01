@@ -284,6 +284,41 @@ describe("reference-led sprite sheet contracts", () => {
     expect(prompt).toContain("crop species named by the user");
   });
 
+  it("keeps generated sheet dimensions inside Workers AI bounds", () => {
+    const inputs = [
+      normalizeGenerationInput({
+        prompt: "corn",
+        category: "crop",
+        pixelSize: 32,
+        sheetMode: "crop-growth",
+      }).input,
+      normalizeGenerationInput({
+        prompt: "farmer walk cycle",
+        category: "character",
+        pixelSize: 32,
+        sheetMode: "animation",
+        frameCount: 4,
+      }).input,
+      normalizeGenerationInput({
+        prompt: "farmer walk cycle",
+        category: "character",
+        pixelSize: 32,
+        sheetMode: "animation",
+        frameCount: 6,
+      }).input,
+    ];
+    for (const input of inputs) {
+      const dimensions = getOutputDimensions(input);
+      expect(dimensions.width).toBeGreaterThanOrEqual(256);
+      expect(dimensions.height).toBeGreaterThanOrEqual(256);
+      expect(dimensions.width).toBeLessThanOrEqual(1920);
+      expect(dimensions.height).toBeLessThanOrEqual(1920);
+      expect(dimensions.width % 16).toBe(0);
+      expect(dimensions.height % 16).toBe(0);
+      expect(dimensions.columns * dimensions.rows).toBeGreaterThanOrEqual(dimensions.frameCount);
+    }
+  });
+
   it("defaults to one static image and one-hue palette", () => {
     const input = normalizeGenerationInput({
       prompt: "simple stone",
@@ -412,7 +447,11 @@ describe("Frezen Pixel Lab UI", () => {
     expect(html).toContain('id="referenceImageFile"');
     expect(html).toContain('id="monochromeColor"');
     expect(html).toContain("function imageToPixelStripPng");
+    expect(html).toContain("frameColumns");
+    expect(html).toContain("frameRows");
     expect(html).toContain("function applyMonochromePalette");
+    expect(html).toContain("Request ID:");
+    expect(html).not.toContain("Coba prompt yang lebih sederhana.");
     expect(html).toContain("FLUX.2 KLEIN 9B");
     expect(html).toContain("/api/v1/ai/generate");
     expect(html).not.toContain('id="chatHistory"');
