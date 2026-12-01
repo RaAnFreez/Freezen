@@ -298,6 +298,8 @@
       }
 
       function updateGenerateButton() {
+        providerSelect.disabled = state.busy;
+        paidUsageConsent.disabled = state.busy;
         const provider = state.providers[state.selectedProvider];
         const providerReady = provider && provider.configured === true;
         const quotaBlocked = state.selectedProvider === "workers" && state.dailyQuotaExhausted;
@@ -888,7 +890,7 @@
         } else if (state.category === "crop" && sheetMode !== "crop-growth") {
           const previousCrop = findPreviousCrop(prompt);
           if ($("#keepCropReference").checked && previousCrop) {
-            body.referenceImage = await resizeReferenceSource(previousCrop.image);
+            body.referenceImage = previousCrop.image;
           }
         }
         if (seedText) body.seed = Number(seedText);
@@ -896,15 +898,6 @@
           showNotice("Seed harus berupa bilangan bulat 0–2147483647.", "error");
           return;
         }
-        if (state.selectedProvider === "fal" && body.referenceImage) {
-          try {
-            body.referenceImage = await resizeReferenceSource(body.referenceImage, 256);
-          } catch (error) {
-            showNotice(error.message || "Gambar referensi tidak dapat disiapkan untuk fal.ai.", "error");
-            return;
-          }
-        }
-
         state.busy = true;
         updateGenerateButton();
         clearNotice();
@@ -912,6 +905,12 @@
         $("#generateIcon").innerHTML = '<span class="spinner"></span>';
         $("#generateLabel").textContent = "Generating...";
         try {
+          if (body.referenceImage) {
+            body.referenceImage = await resizeReferenceSource(
+              body.referenceImage,
+              state.selectedProvider === "fal" ? 256 : undefined
+            );
+          }
           const response = await fetch("/api/v1/ai/generate", {
             method: "POST",
             credentials: "same-origin",

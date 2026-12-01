@@ -45,7 +45,7 @@ Riwayat maksimum 12 asset disimpan di localStorage browser saat ini. Asset tidak
 
 ## Operations
 
-Workers AI model usage tunduk pada kuota dan biaya akun Cloudflare. Periksa halaman model dan pricing sebelum pemakaian volume besar. Tidak ada perubahan D1, migrasi, secret baru, atau deployment otomatis dari fitur ini.
+Workers AI model usage tunduk pada kuota dan biaya akun Cloudflare. Periksa halaman model dan pricing sebelum pemakaian volume besar. Fitur provider fal.ai memerlukan secret `FAL_KEY` hanya bila diaktifkan secara terpisah; tidak ada secret yang disimpan dalam repository, tidak ada perubahan D1 atau migrasi, dan tidak ada deployment otomatis.
 
 
 ## AI providers

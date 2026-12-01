@@ -462,7 +462,10 @@ async function postFalGeneration(input, env, requestId) {
     const result = await response.json().catch(() => ({}));
     if (!response.ok || typeof result.request_id !== "string") {
       const upstreamMessage = String(result.detail || result.error || result.message || "Provider request failed").slice(0, 220);
-      const status = response.status === 402 ? 402 : (response.status === 429 ? 429 : 502);
+      const authFailed = response.status === 401 || response.status === 403;
+      const creditsExhausted = response.status === 402;
+      const rateLimited = response.status === 429;
+      const status = creditsExhausted ? 402 : (rateLimited ? 429 : 502);
       console.error("Frezen Pixel Lab fal.ai submission failed", {
         requestId,
         endpoint,
@@ -470,10 +473,16 @@ async function postFalGeneration(input, env, requestId) {
         upstreamMessage,
       });
       return json({
-        error: response.status === 402 ? "AI_PROVIDER_CREDITS_EXHAUSTED" : "AI_PROVIDER_SUBMIT_FAILED",
-        message: response.status === 402
+        error: creditsExhausted
+          ? "AI_PROVIDER_CREDITS_EXHAUSTED"
+          : (authFailed ? "AI_PROVIDER_AUTH_FAILED" : (rateLimited ? "AI_PROVIDER_RATE_LIMITED" : "AI_PROVIDER_SUBMIT_FAILED")),
+        message: creditsExhausted
           ? "Saldo provider fal.ai tidak mencukupi untuk request ini."
-          : "Provider fal.ai tidak dapat menerima request. Coba lagi nanti.",
+          : (authFailed
+            ? "Autentikasi fal.ai gagal. Minta pemilik akun memeriksa konfigurasi provider."
+            : (rateLimited
+              ? "fal.ai sedang membatasi request. Coba kembali nanti."
+              : "Provider fal.ai tidak dapat menerima request. Coba lagi nanti.")),
       }, status, requestId);
     }
 

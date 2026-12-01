@@ -521,6 +521,7 @@ describe("Frezen Pixel Lab UI", () => {
     expect(html).toContain('id="aiProvider"');
     expect(html).toContain('id="paidUsageConsent"');
     expect(html).toContain("function waitForFalJob");
+    expect(html).toContain("providerSelect.disabled = state.busy");
     expect(html).toContain("10.000 Neurons/hari");
     expect(html).toContain("orang tua/wali");
     expect(html).toContain("function imageToPixelStripPng");
