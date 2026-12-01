@@ -15,10 +15,10 @@ Gunakan hanya gambar/aset yang memang boleh kamu gunakan sebagai referensi. Refe
 ## Output layouts
 
 - Static: satu asset pada canvas 512×512.
-- Animation: satu permintaan menghasilkan satu horizontal spritesheet dengan 4 atau 6 frame.
-- Crop growth: satu permintaan menghasilkan satu horizontal sheet tujuh tahap: seed, sprout, young, mature, flowering, fruiting, dan harvest.
+- Animation: satu permintaan menghasilkan 4 atau 6 frame dalam grid seimbang (2×2 atau 3×2).
+- Crop growth: satu permintaan menghasilkan tujuh tahap dalam grid 4×2: seed, sprout, young, mature, flowering, fruiting, harvest, dengan satu sel terakhir dibiarkan kosong.
 
-Setiap frame dipotong dan diproses dari satu hasil gambar yang sama. Sistem tidak membuat permintaan AI baru untuk setiap frame. Hasil setiap sel dipotong ke ukuran pixel yang dipilih dan disusun kembali sebagai satu PNG strip.
+Grid internal dipakai agar request model tidak perlu memakai canvas ultra-wide. Setelah model mengembalikan satu gambar, browser memotong sel secara berurutan dari kiri ke kanan dan atas ke bawah, lalu menyusun tujuh/empat/enam frame itu menjadi satu PNG strip horizontal. Sistem tidak membuat permintaan AI baru untuk setiap frame.
 
 FLUX.2 klein menerima gambar referensi melalui multipart `input_image_0`. Model image-reference dan ukuran canvas didukung oleh dokumentasi Cloudflare:
 - Model: https://developers.cloudflare.com/workers-ai/models/flux-2-klein-9b/
@@ -36,6 +36,8 @@ Canvas hasil akhir memakai ukuran pixel 16, 24, 32, 48, 64, 96, atau 128. Unduha
 - POST /api/v1/ai/generate — membuat satu asset atau satu sheet.
 
 Request body: prompt, category, style, pixelSize, background, outline, monochromeColor, sheetMode, optional frameCount, optional avoid, optional seed, optional cropStage, and optional referenceImage. Request bodies are bounded and validated. Endpoint tetap memakai private-session Owner authorization dan same-origin mutation checks.
+
+Jika Workers AI gagal, endpoint mengembalikan Request ID untuk pelacakan. Worker logs mencatat model, layout, dimensi request, frame count, penggunaan referensi, dan pesan error upstream tanpa mengirim detail internal ke browser.
 
 ## Local library
 
