@@ -79,9 +79,9 @@ const STYLE_GUIDANCE = {
 };
 
 const BACKGROUND_GUIDANCE = {
-  dark: "Use a perfectly flat deep charcoal-navy background color #111722. Keep the background completely uniform: no texture, no gradient, no floor, no cast shadow, no scenery.",
-  solid: "Use a perfectly flat warm light-neutral background color #D8D3C7. Keep the background completely uniform: no texture, no gradient, no floor, no cast shadow, no scenery.",
-  "transparent-key": "Use a perfectly flat pure magenta background color #FF00FF for color-key removal. Keep magenta completely out of the asset. No texture, gradient, floor, shadow, or scenery.",
+  dark: "flat #111722 charcoal, no texture or shadow",
+  solid: "flat #D8D3C7 warm neutral, no texture or shadow",
+  "transparent-key": "flat #FF00FF key background, no texture or shadow",
 };
 
 const JSON_HEADERS = {
@@ -236,25 +236,26 @@ export function getOutputDimensions(input) {
 
 export function buildPixelPrompt(input) {
   const dimensions = getOutputDimensions(input);
+  const category = input.category === "tileset" && input.sheetMode !== "static"
+    ? "one consistent game tile subject repeated across the selected frame layout"
+    : CATEGORY_GUIDANCE[input.category];
   const parts = [
-    "Create a production-ready hand-crafted 2D game pixel sprite, not concept art or a painted illustration.",
+    "Create one handcrafted 2D game pixel sprite.",
     "Asset: " + input.prompt,
-    "Category: " + (input.category === "tileset" && input.sheetMode !== "static"
-      ? "one consistent game tile subject repeated across the selected frame layout"
-      : CATEGORY_GUIDANCE[input.category]),
+    "Category: " + category,
     "Style: " + STYLE_GUIDANCE[input.style],
-    "Use deliberate chunky pixel clusters, crisp square pixels, a readable silhouette, and consistent pixel scale. Avoid soft gradients, blur, painterly texture, 3D, photorealism, glossy finish, cast shadow, floor, lettering, watermark, mockup, and unrelated objects.",
-    "STRICT MONOCHROME PALETTE: base color " + input.monochromeColor + ". Use only this one hue with four or five discrete lightness levels from dark to light. Keep the hue constant in every shade; do not mix other hues, complementary colors, rainbow colors, or colored gradient shifts.",
-    "Do not draw an outline; a one-pixel black outline is added after generation when selected.",
+    "Sprite: crisp clusters, clear silhouette and even scale; no blur, 3D, gradients, text, watermark, shadows or extra props.",
+    "MONOCHROME ONLY: base " + input.monochromeColor + "; five lightness steps of this hue only. No hue shift or accent colors.",
+    "Outline: no built-in outline; add one-pixel black edge when enabled.",
     "Background: " + BACKGROUND_GUIDANCE[input.background],
   ];
 
   if (input.sheetMode === "animation") {
-    parts.push("HORIZONTAL ANIMATION SPRITESHEET: exactly " + input.frameCount + " equal square frames in one single row, left to right, with no gutters, no gaps, no labels, and no extra frames. Every cell must contain the same exact asset with the same silhouette, proportions, scale, palette, and ground pivot. Change only the pose or small animation details from frame to frame. Canvas dimensions: " + dimensions.width + "x" + dimensions.height + " pixels.");
+    parts.push("HORIZONTAL ANIMATION SPRITESHEET: exactly " + input.frameCount + " equal square frames in one single row, left to right; no gaps, labels or extras. Every frame contains the same exact asset, silhouette, proportions, scale, palette and ground pivot; change only pose. Canvas: " + dimensions.width + "x" + dimensions.height + ".");
   } else if (input.sheetMode === "crop-growth") {
-    parts.push("HORIZONTAL CROP GROWTH SPRITESHEET: exactly seven equal square cells in one row, left to right. Stage 1 seed: one seed only, with no root or shoot. Stage 2 sprout: short shoot with two tiny cotyledon leaves. Stage 3 young: small plant with three to five leaves and no flower or fruit. Stage 4 mature: full leafy plant before flowering. Stage 5 flowering: same plant with small flowers and no fruit. Stage 6 fruiting: same plant with a few developing fruits attached. Stage 7 harvest: same plant with ripe produce attached. All seven cells must show the same crop species and keep the same leaf design, stem style, palette, soil anchor, and scale. Only the growth stage changes. No extra plants, detached produce, text, labels, or duplicate stages. Canvas dimensions: " + dimensions.width + "x" + dimensions.height + " pixels.");
+    parts.push("HORIZONTAL CROP GROWTH SHEET: exactly seven equal square cells in one row. Order: seed, sprout, young, mature, flowering, fruiting, harvest. The seed cell must contain only a seed; sprout has 2 cotyledons; young has 3-5 leaves; mature has full foliage; flowering has no fruit; fruiting has attached developing fruit; harvest has ripe attached produce. Keep same crop species, leaf/stem design, palette, scale and soil anchor. No extra plants, text or detached produce. Canvas: " + dimensions.width + "x" + dimensions.height + ".");
   } else {
-    parts.push("Render as one isolated centered sprite on a square 512x512 canvas.");
+    parts.push("Render one centered isolated sprite on a square 512x512 canvas.");
   }
 
   if (input.category === "crop" && input.sheetMode !== "crop-growth") {
@@ -264,11 +265,11 @@ export function buildPixelPrompt(input) {
   }
 
   if (input.category === "tileset" && input.sheetMode === "static") {
-    parts.push("Keep all 16 tiles in a precise four-column by four-row grid, equal square cells, consistent tile scale.");
+    parts.push("Keep 16 tiles in a precise 4x4 grid of equal square cells.");
   }
 
   if (input.referenceImage) {
-    parts.push("Reference image 0 is the canonical source asset. Preserve its subject identity, recognizable silhouette, proportions, pixel scale, and distinctive design. Do not invent a replacement or unrelated subject. For sheets, repeat this same design in every frame; change only the requested pose or growth stage.");
+    parts.push("Reference image 0 is the canonical source asset. Preserve its identity, silhouette, proportions, pixel scale and design. For sheets, repeat the same design in every frame; change only the requested pose or growth stage.");
   }
 
   if (input.avoid) parts.push("Avoid: " + input.avoid + ".");
