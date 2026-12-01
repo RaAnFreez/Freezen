@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { Script } from "node:vm";
 import {
   buildPixelPrompt,
+  buildPuterClientRequest,
   buildFalImageRequest,
   createWorkersAiMultipart,
   estimateFalCostUsd,
@@ -419,6 +420,47 @@ describe("fal.ai FLUX.3 Klein adapter contract", () => {
   });
 });
 
+describe("Puter.js client generation adapter", () => {
+  it("returns the validated shared pixel prompt and static image metadata", () => {
+    const input = normalizeGenerationInput({
+      prompt: "small red mushroom",
+      category: "nature",
+      style: "handcrafted",
+      pixelSize: 32,
+      background: "solid",
+    }).input;
+    const request = buildPuterClientRequest(input);
+    expect(request).toMatchObject({
+      status: "client_required",
+      provider: "puter",
+      frame_count: 1,
+      sheet_columns: 1,
+      sheet_rows: 1,
+      reference_used: false,
+    });
+    expect(request.prompt).toContain("Asset: small red mushroom");
+    expect(request.prompt).toContain("One centered sprite on a square 512x512 canvas.");
+  });
+
+  it("preserves crop-growth grid metadata and reference usage", () => {
+    const input = normalizeGenerationInput({
+      prompt: "tomato",
+      category: "crop",
+      pixelSize: 32,
+      sheetMode: "crop-growth",
+      referenceImage: PNG_SIGNATURE_DATA_URL,
+    }).input;
+    const request = buildPuterClientRequest(input);
+    expect(request).toMatchObject({
+      frame_count: 7,
+      sheet_columns: 4,
+      sheet_rows: 2,
+      reference_used: true,
+    });
+    expect(request.prompt).toContain("CROP GRID: 4 columns x 2 rows");
+  });
+});
+
 describe("FLUX.2 multipart contract", () => {
   it("sends a square 512px image request with no unsupported steps field", async () => {
     const input = normalizeGenerationInput({
@@ -520,6 +562,9 @@ describe("Frezen Pixel Lab UI", () => {
     expect(html).toContain('id="monochromeColor"');
     expect(html).toContain('id="aiProvider"');
     expect(html).toContain('id="paidUsageConsent"');
+    expect(html).toContain('id="puterUsageConsent"');
+    expect(html).toContain('option value="puter"');
+    expect(html).toContain("function loadPuterSdk");
     expect(html).toContain("function waitForFalJob");
     expect(html).toContain("providerSelect.disabled = state.busy");
     expect(html).toContain("10.000 Neurons/hari");
