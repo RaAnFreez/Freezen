@@ -13,6 +13,8 @@ FREZEN_KEY_LOADER_ENABLED = "true"
 FREZEN_EMBEDDED_LOADER_ENABLED = "true"
 FREZEN_VM_ENABLED = "true"
 FREZEN_AI_ENABLED = "false"
+FAL_AI_ENABLED = "false"
+FAL_AI_PAID_USAGE_APPROVED = "false"
 FREZEN_CLIENT_LICENSE_API_ENABLED = "false"
 FREZEN_AI_MODEL = "@cf/black-forest-labs/flux-2-klein-9b"
 
@@ -22,7 +24,7 @@ binding = "AI"
 [env.staging]
 name = "frezen-control-system-v3-staging"
 workers_dev = true
-vars = { FREZEN_ENV = "staging", FREZEN_KEY_LOADER_ENABLED = "true", FREZEN_EMBEDDED_LOADER_ENABLED = "true", FREZEN_VM_ENABLED = "true", FREZEN_AI_ENABLED = "false", FREZEN_CLIENT_LICENSE_API_ENABLED = "false", FREZEN_AI_MODEL = "@cf/black-forest-labs/flux-2-klein-9b" }
+vars = { FREZEN_ENV = "staging", FREZEN_KEY_LOADER_ENABLED = "true", FREZEN_EMBEDDED_LOADER_ENABLED = "true", FREZEN_VM_ENABLED = "true", FREZEN_AI_ENABLED = "false", FAL_AI_ENABLED = "false", FAL_AI_PAID_USAGE_APPROVED = "false", FREZEN_CLIENT_LICENSE_API_ENABLED = "false", FREZEN_AI_MODEL = "@cf/black-forest-labs/flux-2-klein-9b" }
 
 [env.staging.assets]
 directory = "./public"
@@ -40,7 +42,7 @@ migrations_dir = "migrations-staging"
 [env.production]
 name = "frezen"
 workers_dev = true
-vars = { FREZEN_ENV = "production", FREZEN_KEY_LOADER_ENABLED = "true", FREZEN_EMBEDDED_LOADER_ENABLED = "true", FREZEN_VM_ENABLED = "true", FREZEN_AI_ENABLED = "true", FREZEN_CLIENT_LICENSE_API_ENABLED = "false", FREZEN_AI_MODEL = "@cf/black-forest-labs/flux-2-klein-9b", FREZEN_PUBLIC_ORIGIN = "https://frezen.my.id" }
+vars = { FREZEN_ENV = "production", FREZEN_KEY_LOADER_ENABLED = "true", FREZEN_EMBEDDED_LOADER_ENABLED = "true", FREZEN_VM_ENABLED = "true", FREZEN_AI_ENABLED = "true", FAL_AI_ENABLED = "false", FAL_AI_PAID_USAGE_APPROVED = "false", FREZEN_CLIENT_LICENSE_API_ENABLED = "false", FREZEN_AI_MODEL = "@cf/black-forest-labs/flux-2-klein-9b", FREZEN_PUBLIC_ORIGIN = "https://frezen.my.id" }
 
 [env.production.ai]
 binding = "AI"

@@ -2,6 +2,15 @@ import { requirePrivateAccess } from "./security/private-access.js";
 import { sameOriginMutation } from "./security/surface-firewall.js";
 
 const IMAGE_MODEL = "@cf/black-forest-labs/flux-2-klein-9b";
+const FAL_TEXT_ENDPOINT = "blackforestlabs/flux-3/klein/text-to-image";
+const FAL_EDIT_ENDPOINT = "blackforestlabs/flux-3/klein/edit-image";
+const FAL_QUEUE_JOB_BASE = "https://queue.fal.run/blackforestlabs/flux-3/requests";
+const FAL_PRICE_TIERS = [
+  { maxDimension: 768, estimateUsd: 0.008 },
+  { maxDimension: 1024, estimateUsd: 0.009 },
+  { maxDimension: 1536, estimateUsd: 0.011 },
+  { maxDimension: 2048, estimateUsd: 0.014 },
+];
 const MAX_BODY_BYTES = 450_000;
 const MAX_PROMPT_CHARS = 550;
 const MAX_AVOID_CHARS = 100;
@@ -116,6 +125,50 @@ async function requireOwner(request, env, requestId) {
 export function isFrezenAiConfigured(env) {
   return String(env?.FREZEN_AI_ENABLED ?? "false").toLowerCase() === "true"
     && typeof env?.AI?.run === "function";
+}
+
+export function isFalAiConfigured(env) {
+  return String(env?.FAL_AI_ENABLED ?? "false").trim().toLowerCase() === "true"
+    && String(env?.FAL_AI_PAID_USAGE_APPROVED ?? "false").trim().toLowerCase() === "true"
+    && typeof env?.FAL_KEY === "string"
+    && env.FAL_KEY.trim().length > 0;
+}
+
+export function getDefaultAiProvider(workersConfigured, falConfigured) {
+  if (workersConfigured) return "workers";
+  return falConfigured ? "fal" : "workers";
+}
+
+export function estimateFalCostUsd(input) {
+  const dimensions = getOutputDimensions(input);
+  const maxDimension = Math.max(dimensions.width, dimensions.height);
+  const tier = FAL_PRICE_TIERS.find((item) => maxDimension <= item.maxDimension)
+    ?? FAL_PRICE_TIERS[FAL_PRICE_TIERS.length - 1];
+  return tier.estimateUsd;
+}
+
+export function buildFalImageRequest(input, prompt) {
+  const dimensions = getOutputDimensions(input);
+  const endpoint = input.referenceImage ? FAL_EDIT_ENDPOINT : FAL_TEXT_ENDPOINT;
+  const body = {
+    prompt,
+    image_size: { width: dimensions.width, height: dimensions.height },
+    num_images: 1,
+    output_format: "png",
+    sync_mode: true,
+    enable_prompt_expansion: false,
+    enable_safety_checker: true,
+  };
+  if (input.seed !== null) body.seed = input.seed;
+  if (input.referenceImage) body.image_urls = [input.referenceImage];
+  return { endpoint, body };
+}
+
+export function isWorkersAiQuotaExceeded(error) {
+  const message = String(error?.message || error).toLowerCase();
+  return message.includes("4006")
+    && message.includes("neurons")
+    && (message.includes("daily") || message.includes("allocation"));
 }
 
 function isReferenceDataUrl(value) {
@@ -351,12 +404,33 @@ export async function getFrezenAiStatus(request, env) {
   if (access instanceof Response) return access;
   if (request.method !== "GET") return json({ error: "METHOD_NOT_ALLOWED" }, 405, requestId);
 
-  const configured = isFrezenAiConfigured(env);
+  const workersConfigured = isFrezenAiConfigured(env);
+  const falConfigured = isFalAiConfigured(env);
+  const configured = workersConfigured || falConfigured;
+  const defaultProvider = getDefaultAiProvider(workersConfigured, falConfigured);
   return json({
     configured,
-    model: IMAGE_MODEL,
-    provider: "Cloudflare Workers AI",
-    output: "image/jpeg",
+    default_provider: defaultProvider,
+    model: defaultProvider === "fal" ? FAL_TEXT_ENDPOINT : IMAGE_MODEL,
+    provider: defaultProvider,
+    providers: {
+      workers: {
+        configured: workersConfigured,
+        model: IMAGE_MODEL,
+        daily_free_neurons: 10000,
+        live_usage_available: false,
+      },
+      fal: {
+        configured: falConfigured,
+        model: FAL_TEXT_ENDPOINT,
+        requires_paid_confirmation: true,
+        price_tiers: FAL_PRICE_TIERS.map((tier) => ({
+          max_dimension: tier.maxDimension,
+          estimate_usd: tier.estimateUsd,
+        })),
+      },
+    },
+    output: "image/png",
     pixel_sizes: Array.from(ALLOWED_SIZES),
     categories: Array.from(ALLOWED_CATEGORIES),
     crop_stages: Array.from(ALLOWED_CROP_STAGES),
@@ -368,8 +442,152 @@ export async function getFrezenAiStatus(request, env) {
     monochrome_palette: true,
     message: configured
       ? "Frezen Pixel Lab siap membuat asset."
-      : "Aktifkan FREZEN_AI_ENABLED dan binding Workers AI untuk menggunakan Pixel Lab.",
+      : "Pixel Lab belum memiliki provider AI yang aktif.",
   }, 200, requestId);
+}
+
+async function postFalGeneration(input, env, requestId) {
+  const dimensions = getOutputDimensions(input);
+  const { endpoint, body } = buildFalImageRequest(input, buildPixelPrompt(input));
+  try {
+    const response = await fetch("https://queue.fal.run/" + endpoint, {
+      method: "POST",
+      headers: {
+        authorization: "Key " + env.FAL_KEY.trim(),
+        "content-type": "application/json",
+        accept: "application/json",
+      },
+      body: JSON.stringify(body),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || typeof result.request_id !== "string") {
+      const upstreamMessage = String(result.detail || result.error || result.message || "Provider request failed").slice(0, 220);
+      const status = response.status === 402 ? 402 : (response.status === 429 ? 429 : 502);
+      console.error("Frezen Pixel Lab fal.ai submission failed", {
+        requestId,
+        endpoint,
+        upstreamStatus: response.status,
+        upstreamMessage,
+      });
+      return json({
+        error: response.status === 402 ? "AI_PROVIDER_CREDITS_EXHAUSTED" : "AI_PROVIDER_SUBMIT_FAILED",
+        message: response.status === 402
+          ? "Saldo provider fal.ai tidak mencukupi untuk request ini."
+          : "Provider fal.ai tidak dapat menerima request. Coba lagi nanti.",
+      }, status, requestId);
+    }
+
+    if (typeof result.request_id !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(result.request_id)) {
+      return json({ error: "AI_PROVIDER_INVALID_JOB", message: "Provider mengembalikan ID pekerjaan yang tidak valid." }, 502, requestId);
+    }
+
+    return json({
+      status: "queued",
+      provider: "fal",
+      provider_request_id: result.request_id,
+      estimated_cost_usd: estimateFalCostUsd(input),
+      frame_count: dimensions.frameCount,
+      sheet_columns: dimensions.columns,
+      sheet_rows: dimensions.rows,
+      reference_used: Boolean(input.referenceImage),
+      message: "Request dikirim ke fal.ai dan sedang diproses.",
+    }, 202, requestId);
+  } catch (error) {
+    console.error("Frezen Pixel Lab fal.ai network failure", {
+      requestId,
+      endpoint,
+      errorName: String(error?.name || "Error").slice(0, 80),
+      errorMessage: String(error?.message || error).slice(0, 220),
+    });
+    return json({
+      error: "AI_PROVIDER_UNAVAILABLE",
+      message: "Provider fal.ai sementara tidak dapat dihubungi. Periksa koneksi provider lalu coba lagi.",
+    }, 502, requestId);
+  }
+}
+
+export async function getFrezenAiJobStatus(request, env) {
+  const requestId = crypto.randomUUID();
+  const access = await requireOwner(request, env, requestId);
+  if (access instanceof Response) return access;
+  if (request.method !== "GET") return json({ error: "METHOD_NOT_ALLOWED" }, 405, requestId);
+  if (!isFalAiConfigured(env)) {
+    return json({ error: "AI_PROVIDER_NOT_CONFIGURED", message: "Provider fal.ai belum diaktifkan." }, 503, requestId);
+  }
+
+  const providerRequestId = new URL(request.url).searchParams.get("request_id") || "";
+  if (!/^[A-Za-z0-9_-]{1,128}$/.test(providerRequestId)) {
+    return json({ error: "INVALID_AI_JOB_ID" }, 400, requestId);
+  }
+
+  const jobUrl = FAL_QUEUE_JOB_BASE + "/" + providerRequestId;
+  const headers = { authorization: "Key " + env.FAL_KEY.trim(), accept: "application/json" };
+  try {
+    const statusResponse = await fetch(jobUrl + "/status", { headers });
+    const jobStatus = await statusResponse.json().catch(() => ({}));
+    if (!statusResponse.ok) {
+      return json({
+        error: statusResponse.status === 404 ? "AI_JOB_NOT_FOUND" : "AI_PROVIDER_STATUS_FAILED",
+        message: "Status pekerjaan fal.ai tidak dapat dibaca.",
+      }, statusResponse.status === 404 ? 404 : 502, requestId);
+    }
+    if (jobStatus.status !== "COMPLETED") {
+      return json({
+        status: jobStatus.status || "IN_PROGRESS",
+        queue_position: Number.isInteger(jobStatus.queue_position) ? jobStatus.queue_position : null,
+      }, 200, requestId);
+    }
+    if (jobStatus.error || jobStatus.error_type) {
+      console.error("Frezen Pixel Lab fal.ai generation failed", {
+        requestId,
+        providerRequestId,
+        errorType: String(jobStatus.error_type || "ProviderError").slice(0, 80),
+        errorMessage: String(jobStatus.error || "Generation failed").slice(0, 220),
+      });
+      return json({
+        status: "failed",
+        error: "AI_PROVIDER_GENERATION_FAILED",
+        message: "fal.ai gagal menyelesaikan gambar. Periksa saldo atau status provider sebelum mengirim request baru.",
+      }, 502, requestId);
+    }
+
+    const resultResponse = await fetch(jobUrl, { headers });
+    const result = await resultResponse.json().catch(() => ({}));
+    const image = result?.images?.[0]?.url;
+    if (!resultResponse.ok || typeof image !== "string"
+      || !/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(image)
+      || image.length > 16_000_000) {
+      console.error("Frezen Pixel Lab fal.ai returned an invalid image", {
+        requestId,
+        providerRequestId,
+        upstreamStatus: resultResponse.status,
+      });
+      return json({
+        status: "failed",
+        error: "AI_INVALID_IMAGE_RESPONSE",
+        message: "fal.ai tidak mengembalikan gambar dalam format yang dapat diproses.",
+      }, 502, requestId);
+    }
+
+    return json({
+      status: "completed",
+      provider: "fal",
+      model: "blackforestlabs/flux-3/klein",
+      image,
+      seed: Number.isSafeInteger(result.seed) ? result.seed : null,
+    }, 200, requestId);
+  } catch (error) {
+    console.error("Frezen Pixel Lab fal.ai status failure", {
+      requestId,
+      providerRequestId,
+      errorName: String(error?.name || "Error").slice(0, 80),
+      errorMessage: String(error?.message || error).slice(0, 220),
+    });
+    return json({
+      error: "AI_PROVIDER_STATUS_FAILED",
+      message: "Koneksi ke status fal.ai gagal. Request mungkin masih diproses; jangan kirim ulang dulu.",
+    }, 502, requestId);
+  }
 }
 
 export async function postFrezenAiGenerate(request, env) {
@@ -401,14 +619,36 @@ export async function postFrezenAiGenerate(request, env) {
 
   const normalized = normalizeGenerationInput(body);
   if (normalized.error) return json({ error: normalized.error }, 400, requestId);
-  if (!isFrezenAiConfigured(env)) {
-    return json({
-      error: "AI_NOT_CONFIGURED",
-      message: "Frezen Pixel Lab belum dikonfigurasi pada environment ini.",
-    }, 503, requestId);
+  const provider = body.provider === undefined ? "workers" : body.provider;
+  if (provider !== "workers" && provider !== "fal") {
+    return json({ error: "INVALID_AI_PROVIDER" }, 400, requestId);
   }
 
   const input = normalized.input;
+  if (provider === "fal") {
+    if (!isFalAiConfigured(env)) {
+      return json({
+        error: "AI_PROVIDER_NOT_CONFIGURED",
+        message: "Provider fal.ai belum diaktifkan pada environment ini.",
+      }, 503, requestId);
+    }
+    if (body.confirmPaidUsage !== true) {
+      return json({
+        error: "PAID_USAGE_CONFIRMATION_REQUIRED",
+        estimated_cost_usd: estimateFalCostUsd(input),
+        message: "Konfirmasi penggunaan saldo berbayar diperlukan sebelum request fal.ai dikirim.",
+      }, 428, requestId);
+    }
+    return postFalGeneration(input, env, requestId);
+  }
+
+  if (!isFrezenAiConfigured(env)) {
+    return json({
+      error: "AI_NOT_CONFIGURED",
+      message: "Workers AI belum dikonfigurasi pada environment ini. Pilih provider fal.ai jika sudah diaktifkan.",
+    }, 503, requestId);
+  }
+
   const prompt = buildPixelPrompt(input);
   try {
     const multipart = createWorkersAiMultipart(input, prompt);
@@ -447,8 +687,10 @@ export async function postFrezenAiGenerate(request, env) {
     }, 200, requestId);
   } catch (error) {
     const dimensions = getOutputDimensions(input);
+    const quotaExceeded = isWorkersAiQuotaExceeded(error);
     console.error("Frezen Pixel Lab image generation failed", {
       requestId,
+      quotaExceeded,
       model: IMAGE_MODEL,
       sheetMode: input.sheetMode,
       category: input.category,
@@ -463,8 +705,10 @@ export async function postFrezenAiGenerate(request, env) {
       upstreamStatus: Number.isInteger(error?.status) ? error.status : null,
     });
     return json({
-      error: "AI_GENERATION_FAILED",
-      message: "Workers AI gagal memproses gambar. Ini tidak berarti deskripsi asset kamu salah. Coba ulangi; bila tetap gagal, kirim Request ID ini agar error model dapat ditelusuri.",
-    }, 502, requestId);
+      error: quotaExceeded ? "AI_DAILY_QUOTA_EXCEEDED" : "AI_GENERATION_FAILED",
+      message: quotaExceeded
+        ? "Kuota gratis harian Workers AI sebesar 10.000 Neurons sudah habis. Pilih fal.ai jika provider tersebut telah diaktifkan, atau coba kembali setelah kuota harian direset."
+        : "Workers AI gagal memproses gambar. Ini tidak berarti deskripsi asset kamu salah. Coba ulangi; bila tetap gagal, kirim Request ID ini agar error model dapat ditelusuri.",
+    }, quotaExceeded ? 429 : 502, requestId);
   }
 }

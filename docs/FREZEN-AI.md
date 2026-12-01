@@ -46,3 +46,13 @@ Riwayat maksimum 12 asset disimpan di localStorage browser saat ini. Asset tidak
 ## Operations
 
 Workers AI model usage tunduk pada kuota dan biaya akun Cloudflare. Periksa halaman model dan pricing sebelum pemakaian volume besar. Tidak ada perubahan D1, migrasi, secret baru, atau deployment otomatis dari fitur ini.
+
+
+## AI providers
+
+- Cloudflare Workers AI FLUX.2 Klein 9B tetap tersedia sebagai provider Workers AI dan tunduk pada jatah harian 10.000 Neurons. Runtime binding tidak menyediakan pemakaian Neurons akun secara langsung, jadi Pixel Lab menampilkan batas harian dan status kuota setelah error, bukan angka pemakaian yang ditebak.
+- fal.ai FLUX.3 Klein tersedia sebagai provider opsional melalui endpoint resmi `blackforestlabs/flux-3/klein/text-to-image` dan `blackforestlabs/flux-3/klein/edit-image`. Provider ini menggunakan saldo berbayar; UI menampilkan estimasi biaya per request dan memerlukan persetujuan eksplisit sebelum request dikirim.
+- fal.ai dinonaktifkan secara default melalui `FAL_AI_ENABLED=false` dan `FAL_AI_PAID_USAGE_APPROVED=false`. Untuk mengaktifkannya, pemilik akun bersama orang tua/wali harus mengatur kedua variable ke `true` dan menyimpan API key sebagai Cloudflare Worker Secret `FAL_KEY`. Secret tidak pernah dikirim ke browser atau dicatat ke log.
+- fal.ai menerima custom `image_size` dan data URI untuk referensi. Worker menggunakan queue API dan endpoint status server-side; browser hanya menerima job ID dan hasil gambar, tidak pernah menerima API key.
+- Estimasi mengikuti jadwal harga terencana yang ditampilkan pada halaman model FLUX.3 Klein saat implementasi: 768px $0.008, 1K $0.009, 1.5K $0.011, 2K $0.014. Provider menyatakan harga final belum dikonfirmasi; angka UI bukan saldo akun maupun tagihan final.
+- Tidak ada D1 migration, tabel baru, atau history server-side. Pengaturan provider menggunakan Worker variable dan Worker Secret saja.
