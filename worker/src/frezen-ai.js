@@ -353,6 +353,19 @@ export function buildPixelPrompt(input) {
   return parts.join(" ");
 }
 
+export function buildPuterClientRequest(input) {
+  const dimensions = getOutputDimensions(input);
+  return {
+    status: "client_required",
+    provider: "puter",
+    prompt: buildPixelPrompt(input),
+    frame_count: dimensions.frameCount,
+    sheet_columns: dimensions.columns,
+    sheet_rows: dimensions.rows,
+    reference_used: Boolean(input.referenceImage),
+  };
+}
+
 function decodeReferenceImage(dataUrl) {
   if (!isReferenceDataUrl(dataUrl)) {
     throw new TypeError("Reference image must be a PNG data URL.");
@@ -629,11 +642,21 @@ export async function postFrezenAiGenerate(request, env) {
   const normalized = normalizeGenerationInput(body);
   if (normalized.error) return json({ error: normalized.error }, 400, requestId);
   const provider = body.provider === undefined ? "workers" : body.provider;
-  if (provider !== "workers" && provider !== "fal") {
+  if (provider !== "workers" && provider !== "fal" && provider !== "puter") {
     return json({ error: "INVALID_AI_PROVIDER" }, 400, requestId);
   }
 
   const input = normalized.input;
+  if (provider === "puter") {
+    if (body.confirmPuterUsage !== true) {
+      return json({
+        error: "PUTER_USAGE_CONFIRMATION_REQUIRED",
+        message: "Persetujuan penggunaan akun Puter diperlukan sebelum prompt disiapkan.",
+      }, 428, requestId);
+    }
+    return json(buildPuterClientRequest(input), 200, requestId);
+  }
+
   if (provider === "fal") {
     if (!isFalAiConfigured(env)) {
       return json({

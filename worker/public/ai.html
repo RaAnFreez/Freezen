@@ -100,11 +100,16 @@
               <select id="aiProvider">
                 <option value="workers">Cloudflare Workers AI · FLUX.2 Klein 9B</option>
                 <option value="fal">fal.ai · FLUX.3 Klein</option>
+                <option value="puter">Puter.js · akun pengguna (opsional)</option>
               </select>
               <div class="field-hint" id="providerUsage">Memeriksa provider dan kuota...</div>
               <label class="check-row" id="paidConsentWrap" hidden>
                 <input type="checkbox" id="paidUsageConsent">
-                <span>Request ini dapat memakai saldo berbayar fal.ai. Provider berbayar hanya boleh diaktifkan dan digunakan dengan persetujuan pemilik akun serta orang tua/wali.</span>
+                <span>Request ini dapat memakai saldo berbayar fal.ai. Penggunaan memerlukan persetujuan pemilik akun dan orang tua/wali.</span>
+              </label>
+              <label class="check-row" id="puterConsentWrap" hidden>
+                <input type="checkbox" id="puterUsageConsent">
+                <span>Saya sudah mendapat izin orang tua/wali dan memahami request dapat memakai kuota/kredit atau menimbulkan biaya di akun Puter saya. Puter bukan jaminan gratis tanpa batas.</span>
               </label>
             </div>
 
@@ -261,6 +266,7 @@
       const state = {
         category: "character",
         configured: false,
+        accessReady: false,
         providers: {},
         selectedProvider: "workers",
         dailyQuotaExhausted: false,
@@ -286,6 +292,8 @@
       const providerUsage = $("#providerUsage");
       const paidConsentWrap = $("#paidConsentWrap");
       const paidUsageConsent = $("#paidUsageConsent");
+      const puterConsentWrap = $("#puterConsentWrap");
+      const puterUsageConsent = $("#puterUsageConsent");
 
       function showNotice(message, kind) {
         notice.textContent = message;
@@ -300,11 +308,13 @@
       function updateGenerateButton() {
         providerSelect.disabled = state.busy;
         paidUsageConsent.disabled = state.busy;
+        puterUsageConsent.disabled = state.busy;
         const provider = state.providers[state.selectedProvider];
         const providerReady = provider && provider.configured === true;
         const quotaBlocked = state.selectedProvider === "workers" && state.dailyQuotaExhausted;
-        const consentMissing = state.selectedProvider === "fal" && !paidUsageConsent.checked;
-        generateButton.disabled = !state.configured || !providerReady || quotaBlocked || consentMissing
+        const consentMissing = (state.selectedProvider === "fal" && !paidUsageConsent.checked)
+          || (state.selectedProvider === "puter" && !puterUsageConsent.checked);
+        generateButton.disabled = !state.accessReady || !providerReady || quotaBlocked || consentMissing
           || state.busy || state.referenceLoading || !promptInput.value.trim();
       }
 
@@ -320,7 +330,14 @@
 
       function renderProviderUsage() {
         const isFal = state.selectedProvider === "fal";
+        const isPuter = state.selectedProvider === "puter";
         paidConsentWrap.hidden = !isFal || state.providers.fal?.configured !== true;
+        puterConsentWrap.hidden = !isPuter;
+        if (isPuter) {
+          providerUsage.textContent = "Puter.js berjalan di browser dengan akun pengguna. Request AI dapat memakai kredit atau menimbulkan biaya sesuai ketentuan akun Puter; cek ketentuan terbaru sebelum menyetujui.";
+          $("#generateNote").textContent = "Puter.js · pemakaian akun pengguna · izin wali dan persetujuan per request.";
+          return;
+        }
         if (isFal) {
           if (state.providers.fal?.configured !== true) {
             providerUsage.textContent = "fal.ai belum diaktifkan oleh pemilik akun.";
@@ -348,6 +365,7 @@
         updateGenerationOptions();
         updateCropReferenceHint();
         if (state.selectedProvider === "fal") paidUsageConsent.checked = false;
+        if (state.selectedProvider === "puter") puterUsageConsent.checked = false;
         renderProviderUsage();
         updateGenerateButton();
         document.querySelectorAll("[data-category]").forEach(function (button) {
@@ -809,13 +827,17 @@
             workers: { configured: payload.configured === true }
           };
           state.configured = payload.configured === true;
+          state.accessReady = true;
+          state.providers.puter = { configured: true, client_side: true };
           const workersOption = providerSelect.querySelector('[value="workers"]');
           const falOption = providerSelect.querySelector('[value="fal"]');
+          const puterOption = providerSelect.querySelector('[value="puter"]');
           workersOption.disabled = state.providers.workers?.configured !== true;
           falOption.disabled = state.providers.fal?.configured !== true;
+          puterOption.disabled = false;
           state.selectedProvider = payload.default_provider === "fal" && state.providers.fal?.configured
             ? "fal"
-            : (state.providers.workers?.configured ? "workers" : "fal");
+            : (state.providers.workers?.configured ? "workers" : (state.providers.fal?.configured ? "fal" : "workers"));
           providerSelect.value = state.selectedProvider;
           const selectedReady = state.providers[state.selectedProvider]?.configured === true;
           tag.textContent = !selectedReady
@@ -824,15 +846,38 @@
               ? "FAL.AI · FLUX.3 KLEIN · READY"
               : "FLUX.2 KLEIN 9B · READY");
           renderProviderUsage();
-          if (!state.configured) showNotice(payload.message || "Pixel Lab belum aktif pada environment ini.", "error");
+          if (!state.configured) showNotice("Workers AI dan fal.ai belum aktif. Puter.js tersedia sebagai pilihan opsional dengan persetujuan akun dan orang tua/wali; penggunaan mungkin tidak gratis.", "error");
         } catch (error) {
           state.configured = false;
+          state.accessReady = false;
           state.providers = {};
           tag.textContent = "IMAGE MODEL · OFFLINE";
           renderProviderUsage();
           showNotice(error.message || "Tidak dapat memeriksa status model.", "error");
         }
         updateGenerateButton();
+      }
+
+      let puterSdkPromise = null;
+
+      function loadPuterSdk() {
+        if (window.puter?.ai?.txt2img) return Promise.resolve(window.puter);
+        if (puterSdkPromise) return puterSdkPromise;
+        puterSdkPromise = new Promise(function (resolve, reject) {
+          const script = document.createElement("script");
+          script.src = "https://js.puter.com/v2/";
+          script.async = true;
+          script.onload = function () {
+            if (window.puter?.ai?.txt2img) resolve(window.puter);
+            else reject(new Error("Puter.js termuat, tetapi API image generation tidak tersedia."));
+          };
+          script.onerror = function () {
+            puterSdkPromise = null;
+            reject(new Error("Puter.js tidak dapat dimuat. Periksa koneksi lalu coba lagi."));
+          };
+          document.head.append(script);
+        });
+        return puterSdkPromise;
       }
 
       async function waitForFalJob(providerRequestId) {
@@ -855,9 +900,13 @@
 
       async function generate(event) {
         event.preventDefault();
-        if (state.busy || !state.configured) return;
+        if (state.busy || !state.accessReady) return;
         if (state.selectedProvider === "fal" && !paidUsageConsent.checked) {
           showNotice("Konfirmasi penggunaan saldo fal.ai terlebih dahulu.", "error");
+          return;
+        }
+        if (state.selectedProvider === "puter" && !puterUsageConsent.checked) {
+          showNotice("Minta izin orang tua/wali dan setujui penggunaan akun Puter untuk request ini.", "error");
           return;
         }
         if (state.selectedProvider === "workers" && state.dailyQuotaExhausted) return;
@@ -879,7 +928,8 @@
           sheetMode: sheetMode,
           avoid: $("#avoid").value.trim(),
           provider: state.selectedProvider,
-          confirmPaidUsage: state.selectedProvider === "fal" && paidUsageConsent.checked
+          confirmPaidUsage: state.selectedProvider === "fal" && paidUsageConsent.checked,
+          confirmPuterUsage: state.selectedProvider === "puter" && puterUsageConsent.checked
         };
         if (sheetMode === "animation") body.frameCount = Number($("#frameCount").value);
         if (state.category === "crop" && sheetMode !== "crop-growth") {
@@ -908,7 +958,7 @@
           if (body.referenceImage) {
             body.referenceImage = await resizeReferenceSource(
               body.referenceImage,
-              state.selectedProvider === "fal" ? 256 : undefined
+              (state.selectedProvider === "fal" || state.selectedProvider === "puter") ? 256 : undefined
             );
           }
           const response = await fetch("/api/v1/ai/generate", {
@@ -935,6 +985,24 @@
             const message = messages[payload.error] || payload.message || "Generate gagal.";
             const requestId = payload.request_id ? " (Request ID: " + payload.request_id + ")" : "";
             throw new Error(message + requestId);
+          }
+          if (payload.status === "client_required" && payload.provider === "puter") {
+            const puter = await loadPuterSdk();
+            const ratio = body.sheetMode === "crop-growth"
+              ? { w: 2, h: 1 }
+              : (body.sheetMode === "animation"
+                ? (body.frameCount === 4 ? { w: 1, h: 1 } : { w: 3, h: 2 })
+                : { w: 1, h: 1 });
+            const puterOptions = { ratio: ratio, quality: "low" };
+            if (body.referenceImage) puterOptions.input_image = body.referenceImage;
+            showNotice("Puter.js sedang membuat gambar melalui akun yang kamu setujui...", "success");
+            const generatedImage = await puter.ai.txt2img(payload.prompt, puterOptions);
+            const image = typeof generatedImage?.src === "string" ? generatedImage.src : "";
+            if (!/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/i.test(image)
+              || image.length > 16000000) {
+              throw new Error("Puter.js tidak mengembalikan data gambar yang dapat diproses.");
+            }
+            payload = { ...payload, image: image };
           }
           if (payload.status === "queued" && payload.provider === "fal") {
             const queuedPayload = payload;
@@ -984,6 +1052,7 @@
         } finally {
           state.busy = false;
           if (state.selectedProvider === "fal") paidUsageConsent.checked = false;
+          if (state.selectedProvider === "puter") puterUsageConsent.checked = false;
           loadingOverlay.classList.remove("show");
           $("#generateIcon").textContent = "✦";
           $("#generateLabel").textContent = "Generate pixel art";
@@ -1029,13 +1098,15 @@
       providerSelect.addEventListener("change", function () {
         state.selectedProvider = providerSelect.value;
         paidUsageConsent.checked = false;
+        puterUsageConsent.checked = false;
         renderProviderUsage();
         updateGenerateButton();
         $("#modelTag").textContent = state.selectedProvider === "fal"
           ? "FAL.AI · FLUX.3 KLEIN"
-          : "FLUX.2 KLEIN 9B";
+          : (state.selectedProvider === "puter" ? "PUTER.JS · USER ACCOUNT" : "FLUX.2 KLEIN 9B");
       });
       paidUsageConsent.addEventListener("change", updateGenerateButton);
+      puterUsageConsent.addEventListener("change", updateGenerateButton);
       $("#referenceImageFile").addEventListener("change", async function (event) {
         const file = event.target.files && event.target.files[0];
         if (!file) return;
