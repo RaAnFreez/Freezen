@@ -204,6 +204,20 @@ describe("Pixel prompt construction", () => {
 
 describe("reference-led sprite sheet contracts", () => {
   it("uses a single hue and accepts a canonical reference for every asset category", () => {
+    const categories = [
+      "character", "creature", "prop", "item", "nature",
+      "crop", "tileset", "environment", "ui", "effect",
+    ];
+    for (const category of categories) {
+      const referenceInput = normalizeGenerationInput({
+        prompt: "small game asset",
+        category,
+        pixelSize: 32,
+        referenceImage: PNG_SIGNATURE_DATA_URL,
+      });
+      expect(referenceInput.error).toBeUndefined();
+      expect(referenceInput.input.referenceImage).toBe(PNG_SIGNATURE_DATA_URL);
+    }
     const result = normalizeGenerationInput({
       prompt: "small game character",
       category: "character",
@@ -260,6 +274,20 @@ describe("reference-led sprite sheet contracts", () => {
     expect(input.sheetMode).toBe("static");
     expect(input.monochromeColor).toBe("#6b9f55");
     expect(getOutputDimensions(input)).toEqual({ width: 512, height: 512, frameCount: 1 });
+  });
+
+  it("keeps the longest seven-stage crop sheet prompt within 2048 characters", () => {
+    const result = normalizeGenerationInput({
+      prompt: "x".repeat(550),
+      avoid: "y".repeat(100),
+      category: "crop",
+      pixelSize: 128,
+      background: "dark",
+      sheetMode: "crop-growth",
+      referenceImage: PNG_SIGNATURE_DATA_URL,
+    });
+    expect(result.error).toBeUndefined();
+    expect(buildPixelPrompt(result.input).length).toBeLessThanOrEqual(2048);
   });
 });
 
