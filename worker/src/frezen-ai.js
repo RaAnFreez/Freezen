@@ -226,12 +226,36 @@ export function normalizeGenerationInput(input) {
 
 export function getOutputDimensions(input) {
   if (input.sheetMode === "crop-growth") {
-    return { width: CROP_GROWTH_FRAME_COUNT * 256, height: 256, frameCount: CROP_GROWTH_FRAME_COUNT };
+    return {
+      width: 1024,
+      height: 512,
+      frameCount: CROP_GROWTH_FRAME_COUNT,
+      columns: 4,
+      rows: 2,
+      cellSize: 256,
+    };
   }
   if (input.sheetMode === "animation") {
-    return { width: input.frameCount * 256, height: 256, frameCount: input.frameCount };
+    const columns = input.frameCount === 4 ? 2 : 3;
+    const rows = Math.ceil(input.frameCount / columns);
+    const cellSize = 512;
+    return {
+      width: columns * cellSize,
+      height: rows * cellSize,
+      frameCount: input.frameCount,
+      columns,
+      rows,
+      cellSize,
+    };
   }
-  return { width: IMAGE_OUTPUT_SIZE, height: IMAGE_OUTPUT_SIZE, frameCount: 1 };
+  return {
+    width: IMAGE_OUTPUT_SIZE,
+    height: IMAGE_OUTPUT_SIZE,
+    frameCount: 1,
+    columns: 1,
+    rows: 1,
+    cellSize: IMAGE_OUTPUT_SIZE,
+  };
 }
 
 export function buildPixelPrompt(input) {
@@ -251,9 +275,9 @@ export function buildPixelPrompt(input) {
   ];
 
   if (input.sheetMode === "animation") {
-    parts.push("HORIZONTAL ANIMATION SPRITESHEET: exactly " + input.frameCount + " equal square frames in one single row, left to right; no gaps, labels or extras. Every frame contains the same exact asset, silhouette, proportions, scale, palette and ground pivot; change only pose. Canvas: " + dimensions.width + "x" + dimensions.height + ".");
+    parts.push("ANIMATION SPRITESHEET GRID: arrange exactly " + input.frameCount + " equal square frames in a " + dimensions.columns + " column by " + dimensions.rows + " row grid. Read frames left-to-right, top-to-bottom. Every cell contains the same exact asset with the same silhouette, proportions, scale, palette and ground pivot; change only pose. No gutters, labels or extra subjects. Canvas: " + dimensions.width + "x" + dimensions.height + ".");
   } else if (input.sheetMode === "crop-growth") {
-    parts.push("HORIZONTAL CROP GROWTH SHEET: exactly seven equal square cells in one row. Order: seed, sprout, young, mature, flowering, fruiting, harvest. The seed cell must contain only a seed; sprout has 2 cotyledons; young has 3-5 leaves; mature has full foliage; flowering has no fruit; fruiting has attached developing fruit; harvest has ripe attached produce. Keep same crop species, leaf/stem design, palette, scale and soil anchor. No extra plants, text or detached produce. Canvas: " + dimensions.width + "x" + dimensions.height + ".");
+    parts.push("CROP GROWTH SPRITESHEET GRID: make a precise 4-column by 2-row grid of eight equal square cells. Fill the first seven cells in row-major order: top row = seed, sprout, young, mature; bottom row = flowering, fruiting, harvest, then leave the bottom-right eighth cell empty with only the plain background. Each cell must show exactly one stage of the same corn plant. Seed = one corn kernel only, no sprout; sprout = small shoot with two cotyledon leaves; young = small plant with 3-5 leaves; mature = full leafy corn plant before flowering; flowering = tassel/silks, no ears; fruiting = attached developing corn ear; harvest = mature attached corn ear. Keep the same corn species identity, leaf shape, stalk design, palette, scale and soil anchor. No labels, extra plants or detached produce. Canvas: " + dimensions.width + "x" + dimensions.height + ".");
   } else {
     parts.push("Render one centered isolated sprite on a square 512x512 canvas.");
   }
@@ -416,18 +440,31 @@ export async function postFrezenAiGenerate(request, env) {
       crop_stage: input.cropStage,
       sheet_mode: input.sheetMode,
       frame_count: getOutputDimensions(input).frameCount,
+      sheet_columns: getOutputDimensions(input).columns,
+      sheet_rows: getOutputDimensions(input).rows,
       reference_used: Boolean(input.referenceImage),
       prompt,
     }, 200, requestId);
   } catch (error) {
+    const dimensions = getOutputDimensions(input);
     console.error("Frezen Pixel Lab image generation failed", {
       requestId,
       model: IMAGE_MODEL,
-      message: String(error?.message || error).slice(0, 180),
+      sheetMode: input.sheetMode,
+      category: input.category,
+      width: dimensions.width,
+      height: dimensions.height,
+      frameCount: dimensions.frameCount,
+      columns: dimensions.columns,
+      rows: dimensions.rows,
+      hasReferenceImage: Boolean(input.referenceImage),
+      errorName: String(error?.name || "Error").slice(0, 80),
+      errorMessage: String(error?.message || error).slice(0, 240),
+      upstreamStatus: Number.isInteger(error?.status) ? error.status : null,
     });
     return json({
       error: "AI_GENERATION_FAILED",
-      message: "Model gambar tidak dapat menyelesaikan permintaan. Periksa ketersediaan model FLUX.2 klein 9B pada akun Cloudflare atau coba lagi.",
+      message: "Workers AI gagal memproses gambar. Ini tidak berarti deskripsi asset kamu salah. Coba ulangi; bila tetap gagal, kirim Request ID ini agar error model dapat ditelusuri.",
     }, 502, requestId);
   }
 }
