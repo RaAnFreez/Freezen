@@ -244,6 +244,13 @@ export function normalizeGenerationInput(input) {
     return { error: "INVALID_MONOCHROME_COLOR" };
   }
 
+  const cropFruitColor = input.cropFruitColor === undefined
+    ? "#d95745"
+    : input.cropFruitColor;
+  if (typeof cropFruitColor !== "string" || !/^#[0-9a-fA-F]{6}$/.test(cropFruitColor)) {
+    return { error: "INVALID_CROP_FRUIT_COLOR" };
+  }
+
   const rawSeed = input.seed;
   let seed = null;
   if (rawSeed !== undefined && rawSeed !== null) {
@@ -268,6 +275,7 @@ export function normalizeGenerationInput(input) {
       avoid,
       outline,
       monochromeColor,
+      cropFruitColor,
       seed,
       cropStage,
       sheetMode,
@@ -323,7 +331,7 @@ export function buildPixelPrompt(input) {
     "Style: " + STYLE_GUIDANCE[input.style],
     "Crisp chunky pixels and clear silhouette; no blur, 3D, gradients, text, shadows or extra props.",
     input.category === "crop"
-      ? "CROP COLOR RULE: selected hue " + input.monochromeColor + " applies to leaves and green foliage only. Keep fruit and flowers in natural crop-specific colors; ripe produce must contrast clearly with foliage. Use a darker muted earthy olive-brown for mature stems."
+      ? "CROP COLORS: leaves use " + input.monochromeColor + "; fruit/vegetables use " + input.cropFruitColor + ". Produce must contrast clearly with foliage. Flowers stay natural; stems stay dark earthy brown."
       : "MONOCHROME: base " + input.monochromeColor + "; five brightness steps of this hue only, no hue shifts or accents.",
     "Outline: add a 1px black edge only when enabled.",
     "Background: " + BACKGROUND_GUIDANCE[input.background],
@@ -332,7 +340,7 @@ export function buildPixelPrompt(input) {
   if (input.sheetMode === "animation") {
     parts.push("ANIMATION GRID: exactly " + input.frameCount + " equal square frames in " + dimensions.columns + " columns by " + dimensions.rows + " rows. Read left-to-right, top-to-bottom. Keep the same exact asset, silhouette, size, palette and ground anchor; change pose only. No labels or extra subjects. Canvas: " + dimensions.width + "x" + dimensions.height + ".");
   } else if (input.sheetMode === "crop-growth") {
-    parts.push("CROP GRID: 4 columns x 2 rows of equal square cells. Row 1: seed, sprout, young plant, mature plant. Row 2: flowering plant, fruiting plant, harvest-ready plant, blank. Same crop species named by the user in all 7 nonblank cells. Progress: seed; sprout; young; mature; flowering; fruiting; ripe. Selected hue is for leaves only. Final fruiting/harvest: visibly ripe species-specific produce, darker muted earthy olive-brown mature stems. Keep scale and soil anchor. Canvas: " + dimensions.width + "x" + dimensions.height + ".");
+    parts.push("CROP GRID: 4 columns x 2 rows of equal square cells. Row 1: seed, sprout, young plant, mature plant. Row 2: flowering plant, fruiting plant, harvest-ready plant, blank. Same crop species named by the user in all 7 nonblank cells. Progress seed to ripe. Selected hue is for leaves only; fruit/vegetables use " + input.cropFruitColor + " in fruiting and harvest cells. Final fruiting/harvest cells need visibly ripe species-specific produce and darker muted earthy olive-brown mature stems. Keep scale and soil anchor. Canvas: " + dimensions.width + "x" + dimensions.height + ".");
   } else {
     parts.push("One centered sprite on a square 512x512 canvas.");
   }
