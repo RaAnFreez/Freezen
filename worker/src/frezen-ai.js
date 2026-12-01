@@ -226,12 +226,36 @@ export function normalizeGenerationInput(input) {
 
 export function getOutputDimensions(input) {
   if (input.sheetMode === "crop-growth") {
-    return { width: CROP_GROWTH_FRAME_COUNT * 256, height: 256, frameCount: CROP_GROWTH_FRAME_COUNT };
+    return {
+      width: 1024,
+      height: 512,
+      frameCount: CROP_GROWTH_FRAME_COUNT,
+      columns: 4,
+      rows: 2,
+      cellSize: 256,
+    };
   }
   if (input.sheetMode === "animation") {
-    return { width: input.frameCount * 256, height: 256, frameCount: input.frameCount };
+    const columns = input.frameCount === 4 ? 2 : 3;
+    const rows = Math.ceil(input.frameCount / columns);
+    const cellSize = 512;
+    return {
+      width: columns * cellSize,
+      height: rows * cellSize,
+      frameCount: input.frameCount,
+      columns,
+      rows,
+      cellSize,
+    };
   }
-  return { width: IMAGE_OUTPUT_SIZE, height: IMAGE_OUTPUT_SIZE, frameCount: 1 };
+  return {
+    width: IMAGE_OUTPUT_SIZE,
+    height: IMAGE_OUTPUT_SIZE,
+    frameCount: 1,
+    columns: 1,
+    rows: 1,
+    cellSize: IMAGE_OUTPUT_SIZE,
+  };
 }
 
 export function buildPixelPrompt(input) {
@@ -240,28 +264,28 @@ export function buildPixelPrompt(input) {
     ? "one consistent game tile subject repeated across the selected frame layout"
     : CATEGORY_GUIDANCE[input.category];
   const parts = [
-    "Create one handcrafted 2D game pixel sprite.",
+    "Handcrafted 2D game pixel sprite.",
     "Asset: " + input.prompt,
     "Category: " + category,
     "Style: " + STYLE_GUIDANCE[input.style],
-    "Sprite: crisp clusters, clear silhouette and even scale; no blur, 3D, gradients, text, watermark, shadows or extra props.",
-    "MONOCHROME ONLY: base " + input.monochromeColor + "; five lightness steps of this hue only. No hue shift or accent colors.",
-    "Outline: no built-in outline; add one-pixel black edge when enabled.",
+    "Crisp chunky pixels and clear silhouette; no blur, 3D, gradients, text, shadows or extra props.",
+    "MONOCHROME: base " + input.monochromeColor + "; five brightness steps of this hue only, no hue shifts or accents.",
+    "Outline: add a 1px black edge only when enabled.",
     "Background: " + BACKGROUND_GUIDANCE[input.background],
   ];
 
   if (input.sheetMode === "animation") {
-    parts.push("HORIZONTAL ANIMATION SPRITESHEET: exactly " + input.frameCount + " equal square frames in one single row, left to right; no gaps, labels or extras. Every frame contains the same exact asset, silhouette, proportions, scale, palette and ground pivot; change only pose. Canvas: " + dimensions.width + "x" + dimensions.height + ".");
+    parts.push("ANIMATION GRID: exactly " + input.frameCount + " equal square frames in " + dimensions.columns + " columns by " + dimensions.rows + " rows. Read left-to-right, top-to-bottom. Keep the same exact asset, silhouette, size, palette and ground anchor; change pose only. No labels or extra subjects. Canvas: " + dimensions.width + "x" + dimensions.height + ".");
   } else if (input.sheetMode === "crop-growth") {
-    parts.push("HORIZONTAL CROP GROWTH SHEET: exactly seven equal square cells in one row. Order: seed, sprout, young, mature, flowering, fruiting, harvest. The seed cell must contain only a seed; sprout has 2 cotyledons; young has 3-5 leaves; mature has full foliage; flowering has no fruit; fruiting has attached developing fruit; harvest has ripe attached produce. Keep same crop species, leaf/stem design, palette, scale and soil anchor. No extra plants, text or detached produce. Canvas: " + dimensions.width + "x" + dimensions.height + ".");
+    parts.push("CROP GRID: 4 columns x 2 rows of equal square cells. Row 1: seed, sprout, young plant, mature plant. Row 2: flowering plant, fruiting plant, harvest-ready plant, blank. Same crop species named by the user in all 7 nonblank cells. Show progression: one seed only; tiny shoot; 3-5 leaves; full pre-flowering plant; flowers; attached crop-specific produce; ripe attached produce. Preserve species, leaf/stem design, palette, scale and soil anchor. No text or extra props. Canvas: " + dimensions.width + "x" + dimensions.height + ".");
   } else {
-    parts.push("Render one centered isolated sprite on a square 512x512 canvas.");
+    parts.push("One centered sprite on a square 512x512 canvas.");
   }
 
   if (input.category === "crop" && input.sheetMode !== "crop-growth") {
     const stage = CROP_STAGE_GUIDANCE[input.cropStage];
     parts.push("STRICT STAGE LOCK [" + input.cropStage.toUpperCase() + "]: " + stage.description + ".");
-    parts.push("FORBIDDEN: " + stage.forbid + ". Never show another stage or a comparison sheet.");
+    parts.push("FORBIDDEN: " + stage.forbid + ".");
   }
 
   if (input.category === "tileset" && input.sheetMode === "static") {
@@ -269,7 +293,7 @@ export function buildPixelPrompt(input) {
   }
 
   if (input.referenceImage) {
-    parts.push("Reference image 0 is the canonical source asset. Preserve its identity, silhouette, proportions, pixel scale and design. For sheets, repeat the same design in every frame; change only the requested pose or growth stage.");
+    parts.push("Reference image 0 defines the subject identity and silhouette. Preserve key shapes and proportions in every frame.");
   }
 
   if (input.avoid) parts.push("Avoid: " + input.avoid + ".");
@@ -416,18 +440,31 @@ export async function postFrezenAiGenerate(request, env) {
       crop_stage: input.cropStage,
       sheet_mode: input.sheetMode,
       frame_count: getOutputDimensions(input).frameCount,
+      sheet_columns: getOutputDimensions(input).columns,
+      sheet_rows: getOutputDimensions(input).rows,
       reference_used: Boolean(input.referenceImage),
       prompt,
     }, 200, requestId);
   } catch (error) {
+    const dimensions = getOutputDimensions(input);
     console.error("Frezen Pixel Lab image generation failed", {
       requestId,
       model: IMAGE_MODEL,
-      message: String(error?.message || error).slice(0, 180),
+      sheetMode: input.sheetMode,
+      category: input.category,
+      width: dimensions.width,
+      height: dimensions.height,
+      frameCount: dimensions.frameCount,
+      columns: dimensions.columns,
+      rows: dimensions.rows,
+      hasReferenceImage: Boolean(input.referenceImage),
+      errorName: String(error?.name || "Error").slice(0, 80),
+      errorMessage: String(error?.message || error).slice(0, 240),
+      upstreamStatus: Number.isInteger(error?.status) ? error.status : null,
     });
     return json({
       error: "AI_GENERATION_FAILED",
-      message: "Model gambar tidak dapat menyelesaikan permintaan. Periksa ketersediaan model FLUX.2 klein 9B pada akun Cloudflare atau coba lagi.",
+      message: "Workers AI gagal memproses gambar. Ini tidak berarti deskripsi asset kamu salah. Coba ulangi; bila tetap gagal, kirim Request ID ini agar error model dapat ditelusuri.",
     }, 502, requestId);
   }
 }

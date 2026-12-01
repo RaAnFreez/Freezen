@@ -181,8 +181,8 @@ describe("Pixel prompt construction", () => {
       pixelSize: 32,
       referenceImage: PNG_SIGNATURE_DATA_URL,
     });
-    expect(buildPixelPrompt(result.input)).toContain("Reference image 0 is the canonical source asset");
-    expect(buildPixelPrompt(result.input)).toContain("same design in every frame");
+    expect(buildPixelPrompt(result.input)).toContain("Reference image 0 defines the subject identity and silhouette");
+    expect(buildPixelPrompt(result.input)).toContain("Preserve key shapes and proportions");
   });
 
   it("keeps the largest assembled prompt within the 2048-character model budget", () => {
@@ -229,9 +229,9 @@ describe("reference-led sprite sheet contracts", () => {
     expect(result.input.monochromeColor).toBe("#b76e45");
     expect(result.input.referenceImage).toBe(PNG_SIGNATURE_DATA_URL);
     const prompt = buildPixelPrompt(result.input);
-    expect(prompt).toContain("MONOCHROME ONLY");
-    expect(prompt).toContain("five lightness steps of this hue only");
-    expect(prompt).toContain("No hue shift or accent colors");
+    expect(prompt).toContain("MONOCHROME:");
+    expect(prompt).toContain("five brightness steps of this hue only");
+    expect(prompt).toContain("no hue shifts or accents");
   });
 
   it("builds a horizontal animation strip with exact frame count", () => {
@@ -243,10 +243,26 @@ describe("reference-led sprite sheet contracts", () => {
       frameCount: 6,
     });
     expect(result.error).toBeUndefined();
-    expect(getOutputDimensions(result.input)).toEqual({ width: 1536, height: 256, frameCount: 6 });
+    expect(getOutputDimensions(result.input)).toEqual({
+      width: 1536, height: 1024, frameCount: 6, columns: 3, rows: 2, cellSize: 512,
+    });
     const prompt = buildPixelPrompt(result.input);
-    expect(prompt).toContain("exactly 6 equal square frames in one single row");
+    expect(prompt).toContain("3 columns by 2 rows");
+    expect(prompt).toContain("left-to-right, top-to-bottom");
     expect(prompt).toContain("same exact asset");
+  });
+
+  it("keeps four-frame animation output in a square model canvas", () => {
+    const input = normalizeGenerationInput({
+      prompt: "farmer idle cycle",
+      category: "character",
+      pixelSize: 32,
+      sheetMode: "animation",
+      frameCount: 4,
+    }).input;
+    expect(getOutputDimensions(input)).toEqual({
+      width: 1024, height: 1024, frameCount: 4, columns: 2, rows: 2, cellSize: 512,
+    });
   });
 
   it("builds all seven crop stages from one horizontal sheet", () => {
@@ -258,11 +274,49 @@ describe("reference-led sprite sheet contracts", () => {
     });
     expect(result.error).toBeUndefined();
     expect(result.input.cropStage).toBeNull();
-    expect(getOutputDimensions(result.input)).toEqual({ width: 1792, height: 256, frameCount: 7 });
+    expect(getOutputDimensions(result.input)).toEqual({
+      width: 1024, height: 512, frameCount: 7, columns: 4, rows: 2, cellSize: 256,
+    });
     const prompt = buildPixelPrompt(result.input);
-    expect(prompt).toContain("exactly seven equal square cells in one row");
-    expect(prompt).toContain("seed, sprout, young, mature, flowering, fruiting, harvest");
-    expect(prompt).toContain("The seed cell must contain only a seed");
+    expect(prompt).toContain("4 columns x 2 rows of equal square cells");
+    expect(prompt).toContain("Row 1: seed, sprout, young plant, mature plant");
+    expect(prompt).toContain("Row 2: flowering plant, fruiting plant, harvest-ready plant, blank");
+    expect(prompt).toContain("crop species named by the user");
+  });
+
+  it("keeps generated sheet dimensions inside Workers AI bounds", () => {
+    const inputs = [
+      normalizeGenerationInput({
+        prompt: "corn",
+        category: "crop",
+        pixelSize: 32,
+        sheetMode: "crop-growth",
+      }).input,
+      normalizeGenerationInput({
+        prompt: "farmer walk cycle",
+        category: "character",
+        pixelSize: 32,
+        sheetMode: "animation",
+        frameCount: 4,
+      }).input,
+      normalizeGenerationInput({
+        prompt: "farmer walk cycle",
+        category: "character",
+        pixelSize: 32,
+        sheetMode: "animation",
+        frameCount: 6,
+      }).input,
+    ];
+    for (const input of inputs) {
+      const dimensions = getOutputDimensions(input);
+      expect(dimensions.width).toBeGreaterThanOrEqual(256);
+      expect(dimensions.height).toBeGreaterThanOrEqual(256);
+      expect(dimensions.width).toBeLessThanOrEqual(1920);
+      expect(dimensions.height).toBeLessThanOrEqual(1920);
+      expect(dimensions.width % 16).toBe(0);
+      expect(dimensions.height % 16).toBe(0);
+      expect(dimensions.columns * dimensions.rows).toBeGreaterThanOrEqual(dimensions.frameCount);
+    }
   });
 
   it("defaults to one static image and one-hue palette", () => {
@@ -273,7 +327,9 @@ describe("reference-led sprite sheet contracts", () => {
     }).input;
     expect(input.sheetMode).toBe("static");
     expect(input.monochromeColor).toBe("#6b9f55");
-    expect(getOutputDimensions(input)).toEqual({ width: 512, height: 512, frameCount: 1 });
+    expect(getOutputDimensions(input)).toEqual({
+      width: 512, height: 512, frameCount: 1, columns: 1, rows: 1, cellSize: 512,
+    });
   });
 
   it("keeps the longest seven-stage crop sheet prompt within 2048 characters", () => {
@@ -354,7 +410,7 @@ describe("FLUX.2 multipart contract", () => {
       headers: { "content-type": animationMultipart.contentType },
     }).formData();
     expect(animationForm.get("width")).toBe("1024");
-    expect(animationForm.get("height")).toBe("256");
+    expect(animationForm.get("height")).toBe("1024");
 
     const crop = normalizeGenerationInput({
       prompt: "tomato",
@@ -366,8 +422,8 @@ describe("FLUX.2 multipart contract", () => {
     const cropForm = await new Response(cropMultipart.body, {
       headers: { "content-type": cropMultipart.contentType },
     }).formData();
-    expect(cropForm.get("width")).toBe("1792");
-    expect(cropForm.get("height")).toBe("256");
+    expect(cropForm.get("width")).toBe("1024");
+    expect(cropForm.get("height")).toBe("512");
   });
 
 });
@@ -391,7 +447,11 @@ describe("Frezen Pixel Lab UI", () => {
     expect(html).toContain('id="referenceImageFile"');
     expect(html).toContain('id="monochromeColor"');
     expect(html).toContain("function imageToPixelStripPng");
+    expect(html).toContain("frameColumns");
+    expect(html).toContain("frameRows");
     expect(html).toContain("function applyMonochromePalette");
+    expect(html).toContain("Request ID:");
+    expect(html).not.toContain("Coba prompt yang lebih sederhana.");
     expect(html).toContain("FLUX.2 KLEIN 9B");
     expect(html).toContain("/api/v1/ai/generate");
     expect(html).not.toContain('id="chatHistory"');
