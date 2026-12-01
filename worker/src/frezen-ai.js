@@ -264,28 +264,28 @@ export function buildPixelPrompt(input) {
     ? "one consistent game tile subject repeated across the selected frame layout"
     : CATEGORY_GUIDANCE[input.category];
   const parts = [
-    "Create one handcrafted 2D game pixel sprite.",
+    "Handcrafted 2D game pixel sprite.",
     "Asset: " + input.prompt,
     "Category: " + category,
     "Style: " + STYLE_GUIDANCE[input.style],
-    "Sprite: crisp clusters, clear silhouette and even scale; no blur, 3D, gradients, text, watermark, shadows or extra props.",
-    "MONOCHROME ONLY: base " + input.monochromeColor + "; five lightness steps of this hue only. No hue shift or accent colors.",
-    "Outline: no built-in outline; add one-pixel black edge when enabled.",
+    "Crisp chunky pixels and clear silhouette; no blur, 3D, gradients, text, shadows or extra props.",
+    "MONOCHROME: base " + input.monochromeColor + "; five brightness steps of this hue only, no hue shifts or accents.",
+    "Outline: add a 1px black edge only when enabled.",
     "Background: " + BACKGROUND_GUIDANCE[input.background],
   ];
 
   if (input.sheetMode === "animation") {
-    parts.push("ANIMATION SPRITESHEET GRID: arrange exactly " + input.frameCount + " equal square frames in a " + dimensions.columns + " column by " + dimensions.rows + " row grid. Read frames left-to-right, top-to-bottom. Every cell contains the same exact asset with the same silhouette, proportions, scale, palette and ground pivot; change only pose. No gutters, labels or extra subjects. Canvas: " + dimensions.width + "x" + dimensions.height + ".");
+    parts.push("ANIMATION GRID: exactly " + input.frameCount + " equal square frames in " + dimensions.columns + " columns by " + dimensions.rows + " rows. Read left-to-right, top-to-bottom. Keep identical subject, silhouette, size, palette and ground anchor; change pose only. No labels or extra subjects. Canvas: " + dimensions.width + "x" + dimensions.height + ".");
   } else if (input.sheetMode === "crop-growth") {
-    parts.push("CROP GROWTH SPRITESHEET GRID: make a precise 4-column by 2-row grid of eight equal square cells. Fill the first seven cells in row-major order: top row = seed, sprout, young, mature; bottom row = flowering, fruiting, harvest, then leave the bottom-right eighth cell empty with only the plain background. Each cell shows one stage of the exact crop species named by the user. Seed = one seed/kernel/tuber appropriate to that crop, with no shoot; sprout = newly germinated shoot with two cotyledons; young = small plant with 3-5 leaves; mature = full-grown plant before reproductive growth; flowering = the crop's flowers or reproductive structures, before produce develops; fruiting = the crop-specific produce visibly attached or growing; harvest = the crop at harvest maturity with its produce attached. Preserve the species' distinctive leaf, stem, and produce shape, palette, scale and soil anchor across cells. Never turn one crop species into another. No labels, extra plants or detached produce. Canvas: " + dimensions.width + "x" + dimensions.height + ".");
+    parts.push("CROP GRID: 4 columns x 2 rows of equal square cells. Row 1: seed, sprout, young plant, mature plant. Row 2: flowering plant, fruiting plant, harvest-ready plant, blank. Same crop species named by the user in all 7 nonblank cells. Show progression: one seed only; tiny shoot; 3-5 leaves; full pre-flowering plant; flowers; attached crop-specific produce; ripe attached produce. Preserve species, leaf/stem design, palette, scale and soil anchor. No text or extra props. Canvas: " + dimensions.width + "x" + dimensions.height + ".");
   } else {
-    parts.push("Render one centered isolated sprite on a square 512x512 canvas.");
+    parts.push("One centered sprite on a square 512x512 canvas.");
   }
 
   if (input.category === "crop" && input.sheetMode !== "crop-growth") {
     const stage = CROP_STAGE_GUIDANCE[input.cropStage];
     parts.push("STRICT STAGE LOCK [" + input.cropStage.toUpperCase() + "]: " + stage.description + ".");
-    parts.push("FORBIDDEN: " + stage.forbid + ". Never show another stage or a comparison sheet.");
+    parts.push("FORBIDDEN: " + stage.forbid + ".");
   }
 
   if (input.category === "tileset" && input.sheetMode === "static") {
@@ -293,7 +293,7 @@ export function buildPixelPrompt(input) {
   }
 
   if (input.referenceImage) {
-    parts.push("Reference image 0 is the canonical source asset. Preserve its identity, silhouette, proportions, pixel scale and design. For sheets, repeat the same design in every frame; change only the requested pose or growth stage.");
+    parts.push("Reference image 0 defines the subject identity and silhouette. Preserve key shapes and proportions in every frame.");
   }
 
   if (input.avoid) parts.push("Avoid: " + input.avoid + ".");
