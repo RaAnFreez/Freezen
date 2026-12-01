@@ -293,7 +293,9 @@ describe("reference-led sprite sheet contracts", () => {
     }).input;
     expect(input.sheetMode).toBe("static");
     expect(input.monochromeColor).toBe("#6b9f55");
-    expect(getOutputDimensions(input)).toEqual({ width: 512, height: 512, frameCount: 1 });
+    expect(getOutputDimensions(input)).toEqual({
+      width: 512, height: 512, frameCount: 1, columns: 1, rows: 1, cellSize: 512,
+    });
   });
 
   it("keeps the longest seven-stage crop sheet prompt within 2048 characters", () => {
