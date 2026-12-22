@@ -3,599 +3,253 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#080b14">
+  <meta name="theme-color" content="#111a20">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="description" content="Frezen — satu ekosistem untuk mengelola script, lisensi, dan aset game dalam workspace yang terstruktur.">
-  <title>Frezen — Build. Protect. Create.</title>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
-
-    :root {
-      color-scheme: dark;
-      --bg: #080b14;
-      --bg-soft: #0c1120;
-      --panel: rgba(15, 22, 39, .78);
-      --panel-solid: #10182a;
-      --line: rgba(163, 180, 218, .14);
-      --line-strong: rgba(163, 180, 218, .25);
-      --text: #f3f6ff;
-      --muted: #929cb4;
-      --purple: #9b7cff;
-      --purple-light: #c2adff;
-      --cyan: #68e4ed;
-      --green: #8be2bf;
-      --radius: 24px;
-      --max: 1160px;
-      font-family: 'DM Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      font-synthesis: none;
-      text-rendering: optimizeLegibility;
-      -webkit-font-smoothing: antialiased;
-      scroll-behavior: smooth;
+  <meta name="description" content="Masuk ke ruang Frezen melalui tur 3D interaktif.">
+  <title>Frezen — Room Tour</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://dl.polyhaven.org" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/immersive-tour.css?v=frezen-room-v2">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+      }
     }
-
-    *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; min-width: 320px; overflow-x: hidden; background: var(--bg); }
-    body::before {
-      content: ""; position: fixed; inset: 0; z-index: -3; pointer-events: none;
-      background:
-        radial-gradient(ellipse at 78% 8%, rgba(103, 74, 203, .20), transparent 34%),
-        radial-gradient(ellipse at 6% 47%, rgba(27, 163, 179, .11), transparent 30%),
-        radial-gradient(ellipse at 70% 92%, rgba(85, 62, 166, .15), transparent 36%),
-        linear-gradient(180deg, #080b14 0%, #0b1020 52%, #080b14 100%);
-    }
-    body::after {
-      content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none; opacity: .24;
-      background-image: linear-gradient(rgba(148, 163, 184, .045) 1px, transparent 1px), linear-gradient(90deg, rgba(148, 163, 184, .045) 1px, transparent 1px);
-      background-size: 64px 64px; mask-image: linear-gradient(to bottom, black, transparent 78%);
-    }
-    a { color: inherit; text-decoration: none; }
-    button { font: inherit; }
-    .container { width: min(var(--max), calc(100% - 48px)); margin: 0 auto; }
-
-    .topbar { position: sticky; top: 0; z-index: 30; border-bottom: 1px solid transparent; transition: background .25s, border-color .25s; }
-    .topbar.scrolled { background: rgba(8, 11, 20, .76); border-color: var(--line); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
-    .nav { min-height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 22px; }
-    .brand { display: inline-flex; align-items: center; gap: 12px; font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 700; letter-spacing: .18em; }
-    .brand-mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; color: #fff; font-size: 19px; letter-spacing: 0; background: linear-gradient(145deg, #9a7dff, #5542a5 58%, #1b9aa5); border: 1px solid rgba(221, 213, 255, .42); box-shadow: 0 8px 28px rgba(111, 83, 226, .26), inset 0 1px 0 rgba(255,255,255,.24); }
-    .nav-links { display: flex; align-items: center; gap: 30px; color: #aeb7cb; font-size: 13px; font-weight: 600; }
-    .nav-links a { transition: color .2s; }
-    .nav-links a:hover { color: #fff; }
-    .nav-actions { display: flex; align-items: center; gap: 11px; }
-    .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 0 17px; border: 1px solid var(--line-strong); border-radius: 13px; color: #e8edff; font-size: 13px; font-weight: 700; cursor: pointer; transition: transform .2s, border-color .2s, box-shadow .2s, background .2s; }
-    .btn:hover { transform: translateY(-2px); border-color: rgba(181, 163, 255, .55); }
-    .btn:active { transform: translateY(1px) scale(.98); }
-    .btn-quiet { background: rgba(255,255,255,.035); }
-    .btn-primary { color: #0b0d18; border-color: transparent; background: linear-gradient(110deg, #c7b8ff, #91e9ea); box-shadow: 0 10px 28px rgba(126, 111, 234, .24); }
-    .btn-primary:hover { box-shadow: 0 14px 34px rgba(126, 111, 234, .38); }
-    .btn svg { width: 16px; height: 16px; }
-    .menu-toggle { display: none; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 13px; color: white; background: rgba(255,255,255,.04); cursor: pointer; }
-    .mobile-menu { display: none; }
-
-    .hero { position: relative; min-height: 650px; display: grid; grid-template-columns: 1.02fr .98fr; align-items: center; gap: 38px; padding-top: 64px; padding-bottom: 76px; }
-    .hero-copy { position: relative; z-index: 2; }
-    .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: #b7a6ff; font-size: 11px; font-weight: 800; letter-spacing: .19em; text-transform: uppercase; }
-    .eyebrow::before { content: ""; width: 22px; height: 1px; background: linear-gradient(90deg, var(--purple), var(--cyan)); }
-    h1, h2, h3, p { margin-top: 0; }
-    h1 { max-width: 630px; margin: 20px 0 22px; font-family: 'Space Grotesk', sans-serif; font-size: clamp(48px, 6.5vw, 76px); line-height: .99; letter-spacing: -.065em; font-weight: 700; }
-    .gradient-text { color: transparent; background: linear-gradient(100deg, #fff 0%, #c7b8ff 45%, #82e5ed 100%); -webkit-background-clip: text; background-clip: text; }
-    .hero-lead { max-width: 525px; color: var(--muted); font-size: 16px; line-height: 1.8; }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
-    .hero-note { display: flex; align-items: center; gap: 10px; margin-top: 27px; color: #7f8ba6; font-size: 11px; }
-    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 14px rgba(139,226,191,.7); }
-
-    .hero-visual { position: relative; min-height: 500px; display: grid; place-items: center; perspective: 1100px; isolation: isolate; --rx: -7deg; --ry: 12deg; }
-    .visual-glow { position: absolute; width: 390px; height: 390px; border-radius: 50%; background: radial-gradient(circle, rgba(121, 90, 234, .25), rgba(43, 184, 195, .08) 45%, transparent 70%); filter: blur(17px); }
-    .orbit { position: absolute; width: 420px; height: 170px; border: 1px solid rgba(144, 160, 221, .18); border-radius: 50%; transform: rotate(-27deg) rotateX(66deg); box-shadow: 0 0 30px rgba(121, 90, 234, .07); }
-    .orbit.orbit-two { width: 490px; height: 205px; transform: rotate(55deg) rotateX(66deg); border-color: rgba(91, 218, 222, .14); }
-    .orbit-dot { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 20px rgba(104,228,237,.9); top: 24%; left: 17%; }
-    .core-wrap { position: relative; z-index: 3; transform-style: preserve-3d; transform: rotateX(var(--rx)) rotateY(var(--ry)); transition: transform .8s cubic-bezier(.2,.8,.2,1); }
-    .core-wrap.is-spinning { transform: rotateX(19deg) rotateY(372deg) scale(1.04); }
-    .core { position: relative; width: 214px; height: 214px; transform-style: preserve-3d; animation: float-core 7s ease-in-out infinite; }
-    .cube-face { position: absolute; inset: 0; display: grid; place-items: center; border: 1px solid rgba(201, 190, 255, .56); background: linear-gradient(145deg, rgba(152, 129, 255, .32), rgba(26, 40, 73, .78) 58%, rgba(68, 200, 211, .2)); box-shadow: inset 0 0 38px rgba(153, 137, 255, .14), 0 0 32px rgba(114, 93, 226, .17); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); }
-    .cube-face::before { content: ""; position: absolute; inset: 13px; border: 1px solid rgba(220, 225, 255, .2); border-radius: 8px; }
-    .cube-face.front { transform: translateZ(107px); }
-    .cube-face.back { transform: rotateY(180deg) translateZ(107px); }
-    .cube-face.right { transform: rotateY(90deg) translateZ(107px); }
-    .cube-face.left { transform: rotateY(-90deg) translateZ(107px); }
-    .cube-face.top { transform: rotateX(90deg) translateZ(107px); }
-    .cube-face.bottom { transform: rotateX(-90deg) translateZ(107px); }
-    .cube-logo { position: relative; z-index: 1; display: grid; place-items: center; width: 86px; height: 86px; border: 1px solid rgba(255,255,255,.36); border-radius: 24px; color: white; font-family: 'Space Grotesk', sans-serif; font-size: 47px; font-weight: 700; background: linear-gradient(145deg, rgba(198,183,255,.26), rgba(22,32,57,.25)); box-shadow: 0 10px 32px rgba(6,10,25,.35), inset 0 1px 1px rgba(255,255,255,.25); text-shadow: 0 0 24px rgba(202,188,255,.65); }
-    .cube-code { color: rgba(230,237,255,.9); font: 700 13px 'Space Grotesk', sans-serif; letter-spacing: .15em; }
-    .visual-chip { position: absolute; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid rgba(153, 171, 219, .2); border-radius: 14px; background: rgba(12, 19, 35, .78); box-shadow: 0 16px 45px rgba(0,0,0,.25); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
-    .visual-chip.top { top: 67px; right: -5px; animation: drift 6s ease-in-out infinite; }
-    .visual-chip.bottom { bottom: 74px; left: -8px; animation: drift 7s ease-in-out infinite reverse; }
-    .chip-icon { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 10px; color: var(--cyan); background: rgba(71, 202, 211, .12); }
-    .chip-icon.purple { color: var(--purple-light); background: rgba(153,124,255,.14); }
-    .chip-copy b { display: block; color: #eaf0ff; font-size: 11px; }
-    .chip-copy span { color: #7f8ba6; font-size: 10px; }
-    .spin-button { position: absolute; z-index: 6; bottom: 14px; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid rgba(158, 175, 220, .24); border-radius: 999px; color: #b9c4dd; background: rgba(15, 23, 42, .75); font-size: 11px; font-weight: 700; cursor: pointer; transition: .2s; backdrop-filter: blur(12px); }
-    .spin-button:hover { color: white; border-color: rgba(185, 164, 255, .65); }
-    .spin-button svg { width: 14px; height: 14px; color: var(--cyan); }
-
-    .signal-row { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 23px 0; gap: 18px; }
-    .signal { display: flex; align-items: center; gap: 12px; color: #a6b1c9; font-size: 12px; font-weight: 600; }
-    .signal-mark { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 9px; color: var(--cyan); background: rgba(91, 218, 222, .06); }
-    .signal-mark svg { width: 14px; height: 14px; }
-
-    .section { padding: 112px 0; }
-    .section-head { max-width: 640px; margin-bottom: 42px; }
-    .section-kicker { color: var(--cyan); font-size: 10px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
-    h2 { margin: 14px 0 14px; font-family: 'Space Grotesk', sans-serif; font-size: clamp(34px, 4vw, 49px); line-height: 1.06; letter-spacing: -.05em; }
-    .section-head p { max-width: 570px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.8; }
-    .workspace-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
-    .workspace-card { position: relative; min-height: 330px; overflow: hidden; border: 1px solid var(--line); border-radius: 26px; padding: 29px; background: linear-gradient(145deg, rgba(20, 29, 50, .9), rgba(10, 16, 29, .92)); box-shadow: 0 20px 60px rgba(0,0,0,.16); transform-style: preserve-3d; transition: transform .25s, border-color .25s, box-shadow .25s; }
-    .workspace-card:hover { transform: perspective(900px) rotateX(2deg) rotateY(-2deg) translateY(-5px); border-color: rgba(168, 145, 255, .4); box-shadow: 0 28px 70px rgba(0,0,0,.28); }
-    .workspace-card:active { transform: perspective(900px) rotateX(5deg) scale(.99) translateY(1px); }
-    .workspace-card::after { content: ""; position: absolute; width: 250px; height: 250px; right: -80px; top: -110px; border-radius: 50%; background: rgba(145, 116, 255, .14); filter: blur(6px); pointer-events: none; }
-    .workspace-card.pixel::after { background: rgba(77, 218, 220, .11); }
-    .workspace-card > * { position: relative; z-index: 1; }
-    .workspace-icon { width: 52px; height: 52px; display: grid; place-items: center; border: 1px solid rgba(169, 143, 255, .28); border-radius: 16px; color: var(--purple-light); background: rgba(150, 123, 255, .11); }
-    .pixel .workspace-icon { color: var(--cyan); border-color: rgba(104,228,237,.25); background: rgba(104,228,237,.08); }
-    .workspace-icon svg { width: 24px; height: 24px; }
-    .workspace-card h3 { margin: 26px 0 11px; font-family: 'Space Grotesk', sans-serif; font-size: 25px; letter-spacing: -.04em; }
-    .workspace-card p { max-width: 440px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.75; }
-    .card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 26px; padding-top: 17px; border-top: 1px solid var(--line); color: #d9e2f8; font-size: 12px; font-weight: 700; }
-    .arrow-circle { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line-strong); color: var(--cyan); transition: transform .2s, background .2s; }
-    .workspace-card:hover .arrow-circle { transform: translateX(4px); background: rgba(104,228,237,.08); }
-    .availability { display: inline-flex; align-items: center; gap: 7px; margin-top: 15px; color: #8793ad; font-size: 10px; }
-    .availability::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #b9a0ff; }
-
-    .feature-layout { display: grid; grid-template-columns: .9fr 1.1fr; gap: 60px; align-items: center; }
-    .feature-visual { position: relative; min-height: 390px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 28px; background: radial-gradient(circle at 52% 43%, rgba(94, 78, 184, .19), transparent 44%), linear-gradient(145deg, rgba(14, 22, 39, .95), rgba(9, 14, 25, .9)); overflow: hidden; }
-    .feature-visual::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(156, 173, 220, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(156, 173, 220, .05) 1px, transparent 1px); background-size: 36px 36px; mask-image: radial-gradient(ellipse, black, transparent 73%); }
-    .stack-card { position: absolute; width: 210px; height: 250px; border: 1px solid rgba(177, 161, 255, .36); border-radius: 20px; background: linear-gradient(150deg, rgba(111, 87, 192, .3), rgba(18, 28, 48, .94) 65%); box-shadow: 0 25px 70px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.15); transform: rotate(-11deg) translateX(-36px) translateY(4px); }
-    .stack-card.back { transform: rotate(12deg) translateX(46px) translateY(9px); background: linear-gradient(150deg, rgba(72, 167, 185, .2), rgba(16, 28, 42, .95) 70%); border-color: rgba(104,228,237,.3); }
-    .stack-card.front { z-index: 2; display: flex; flex-direction: column; padding: 18px; }
-    .stack-top { display: flex; align-items: center; justify-content: space-between; color: #b7c2d9; font-size: 9px; letter-spacing: .13em; }
-    .stack-logo { display: grid; place-items: center; width: 39px; height: 39px; margin-top: 22px; border: 1px solid rgba(194,173,255,.4); border-radius: 12px; color: #e9e0ff; font: 700 22px 'Space Grotesk',sans-serif; }
-    .stack-lines { display: grid; gap: 8px; margin-top: 22px; }
-    .stack-lines span { display: block; height: 5px; border-radius: 5px; background: rgba(194, 207, 238, .17); }
-    .stack-lines span:nth-child(1) { width: 90%; background: rgba(194,173,255,.52); }
-    .stack-lines span:nth-child(2) { width: 70%; }
-    .stack-lines span:nth-child(3) { width: 82%; }
-    .stack-status { display: flex; align-items: center; gap: 7px; margin-top: auto; color: #a7e5d0; font-size: 9px; }
-    .stack-status::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--green); }
-    .feature-list { display: grid; gap: 23px; margin-top: 30px; }
-    .feature-item { display: grid; grid-template-columns: 42px 1fr; gap: 15px; align-items: start; }
-    .feature-number { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 12px; color: var(--cyan); background: rgba(104,228,237,.05); font: 700 12px 'Space Grotesk',sans-serif; }
-    .feature-item h3 { margin: 1px 0 6px; color: #eaf0ff; font-size: 14px; }
-    .feature-item p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
-
-    .process { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
-    .process-card { position: relative; min-height: 210px; padding: 24px; border: 1px solid var(--line); border-radius: 20px; background: rgba(14, 21, 37, .67); }
-    .process-card::after { content: ""; position: absolute; top: 37px; right: 25px; width: 36px; height: 1px; background: linear-gradient(90deg, var(--purple), transparent); }
-    .process-index { color: #a995ff; font: 700 12px 'Space Grotesk',sans-serif; letter-spacing: .14em; }
-    .process-card h3 { margin: 28px 0 9px; font-family: 'Space Grotesk',sans-serif; font-size: 19px; letter-spacing: -.025em; }
-    .process-card p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.75; }
-
-    .cta-panel { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 28px; overflow: hidden; padding: 44px; border: 1px solid rgba(159, 140, 255, .27); border-radius: 28px; background: linear-gradient(110deg, rgba(38, 33, 73, .82), rgba(15, 29, 46, .9)); box-shadow: 0 24px 80px rgba(0,0,0,.2); }
-    .cta-panel::before { content: ""; position: absolute; width: 360px; height: 360px; right: 8%; top: -245px; border-radius: 50%; background: rgba(142, 119, 255, .26); filter: blur(15px); }
-    .cta-panel > * { position: relative; z-index: 1; }
-    .cta-panel h2 { max-width: 590px; margin: 0 0 10px; font-size: clamp(29px, 4vw, 43px); }
-    .cta-panel p { max-width: 540px; margin: 0; color: #a7b1c8; font-size: 13px; line-height: 1.7; }
-    .cta-panel .btn { flex: 0 0 auto; }
-
-    .faq { display: grid; grid-template-columns: .7fr 1.3fr; gap: 60px; }
-    .faq-list { display: grid; gap: 10px; }
-    details { border: 1px solid var(--line); border-radius: 16px; background: rgba(14, 21, 37, .62); }
-    summary { position: relative; padding: 18px 48px 18px 19px; color: #e6ecfb; font-size: 13px; font-weight: 700; cursor: pointer; list-style: none; }
-    summary::-webkit-details-marker { display: none; }
-    summary::after { content: "+"; position: absolute; right: 19px; top: 50%; transform: translateY(-50%); color: var(--cyan); font-size: 20px; font-weight: 400; }
-    details[open] summary::after { content: "−"; }
-    details p { margin: 0; padding: 0 19px 18px; color: var(--muted); font-size: 12px; line-height: 1.75; }
-
-    footer { margin-top: 80px; border-top: 1px solid var(--line); }
-    .footer-inner { min-height: 108px; display: flex; align-items: center; justify-content: space-between; gap: 20px; color: #75819b; font-size: 11px; }
-    .footer-links { display: flex; gap: 20px; }
-    .footer-links a:hover { color: #dbe5ff; }
-    .reveal { opacity: 0; transform: translateY(22px); transition: opacity .65s ease, transform .65s cubic-bezier(.2,.7,.2,1); }
-    .reveal.visible { opacity: 1; transform: translateY(0); }
-    :focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
-
-    @keyframes float-core { 0%,100% { transform: translateY(0) rotateZ(-2deg); } 50% { transform: translateY(-11px) rotateZ(2deg); } }
-    @keyframes drift { 0%,100% { translate: 0 0; } 50% { translate: 0 -10px; } }
-    @media (max-width: 960px) {
-      .nav-links { gap: 18px; }
-      .hero { grid-template-columns: 1fr .86fr; gap: 12px; }
-      .hero-visual { transform: scale(.88); margin: -12px -24px; }
-      .feature-layout { gap: 35px; }
-    }
-    @media (max-width: 760px) {
-      .container { width: min(100% - 36px, var(--max)); }
-      .nav { min-height: 68px; }
-      .nav-links, .nav-actions .btn-quiet { display: none; }
-      .menu-toggle { display: grid; place-items: center; }
-      .mobile-menu { position: absolute; left: 18px; right: 18px; top: 73px; padding: 12px; border: 1px solid var(--line-strong); border-radius: 18px; background: rgba(10, 15, 28, .96); box-shadow: 0 24px 70px rgba(0,0,0,.42); backdrop-filter: blur(18px); }
-      .mobile-menu.open { display: grid; }
-      .mobile-menu a { padding: 13px 12px; border-radius: 10px; color: #c2cbe0; font-size: 13px; font-weight: 600; }
-      .mobile-menu a:hover { background: rgba(255,255,255,.05); }
-      .hero { min-height: 0; grid-template-columns: 1fr; padding-top: 54px; padding-bottom: 44px; gap: 0; }
-      h1 { max-width: 570px; font-size: clamp(48px, 11vw, 67px); }
-      .hero-lead { font-size: 14px; }
-      .hero-visual { min-height: 405px; transform: none; margin: -4px 0 0; }
-      .visual-chip.top { top: 31px; right: 1px; }
-      .visual-chip.bottom { bottom: 47px; left: 0; }
-      .spin-button { bottom: 0; }
-      .signal-row { grid-template-columns: repeat(2,1fr); padding: 18px 0; }
-      .section { padding: 78px 0; }
-      .workspace-grid { grid-template-columns: 1fr; }
-      .workspace-card { min-height: 295px; }
-      .feature-layout { grid-template-columns: 1fr; }
-      .feature-visual { min-height: 330px; order: 2; }
-      .process { grid-template-columns: 1fr; }
-      .process-card { min-height: 175px; }
-      .cta-panel { align-items: flex-start; flex-direction: column; padding: 29px; }
-      .faq { grid-template-columns: 1fr; gap: 24px; }
-      .footer-inner { align-items: flex-start; flex-direction: column; justify-content: center; padding: 28px 0; }
-    }
-    @media (max-width: 420px) {
-      .container { width: calc(100% - 30px); }
-      .brand { font-size: 13px; }
-      .brand-mark { width: 35px; height: 35px; }
-      .nav-actions .btn-primary { min-height: 40px; padding: 0 12px; font-size: 11px; }
-      .hero-actions .btn { flex: 1 1 100%; }
-      .hero-visual { min-height: 365px; transform: scale(.91); margin: -10px -18px; }
-      .core { width: 180px; height: 180px; }
-      .cube-face.front { transform: translateZ(90px); }
-      .cube-face.back { transform: rotateY(180deg) translateZ(90px); }
-      .cube-face.right { transform: rotateY(90deg) translateZ(90px); }
-      .cube-face.left { transform: rotateY(-90deg) translateZ(90px); }
-      .cube-face.top { transform: rotateX(90deg) translateZ(90px); }
-      .cube-face.bottom { transform: rotateX(-90deg) translateZ(90px); }
-      .visual-chip { padding: 9px 10px; }
-      .chip-copy b { font-size: 10px; }
-      .chip-copy span { font-size: 9px; }
-      .visual-chip.top { right: -8px; }
-      .visual-chip.bottom { left: -8px; }
-      .signal { font-size: 10px; }
-      .workspace-card { padding: 23px; }
-      .footer-links { flex-wrap: wrap; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-      .reveal { opacity: 1; transform: none; }
-    }
-  </style>
-  <link rel="stylesheet" href="/frezen-soft-ui.css?v=frezen-ui-v4">
-  <link rel="stylesheet" href="/room-tour.css?v=frezen-room-v1">
+  </script>
 </head>
-<body>
-  <header class="topbar" id="topbar">
-    <div class="container nav">
-      <a class="brand" href="/" aria-label="Frezen beranda"><span class="brand-mark">F</span><span>FREZEN</span></a>
-      <nav class="nav-links" aria-label="Navigasi utama">
-        <a href="#platform">Platform</a>
-        <a href="#workflow">Cara kerja</a>
-        <a href="#security">Keamanan</a>
-        <a href="#faq">FAQ</a>
-      </nav>
-      <div class="nav-actions">
-        <a class="btn btn-quiet" href="/ai">Pixel Lab</a>
-        <a class="btn btn-primary" href="/login?next=%2Fdashboard%2F">Masuk Workspace <svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
-        <button class="menu-toggle" id="menuToggle" aria-label="Buka menu" aria-expanded="false" aria-controls="mobileMenu">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-        </button>
-      </div>
+<body class="frezen-tour-page">
+  <header class="tour-header" id="tourHeader">
+    <a class="tour-brand" href="/" aria-label="Frezen beranda">
+      <span class="tour-brand-mark">F</span>
+      <span class="tour-brand-name">FREZEN</span>
+      <span class="tour-brand-divider"></span>
+      <span class="tour-brand-sub">CONTROL SYSTEM V3</span>
+    </a>
+
+    <nav class="tour-nav" aria-label="Navigasi tur">
+      <a href="#chapter-entry">Ruangan</a>
+      <a href="#chapter-wardrobe">Lemari</a>
+      <a href="#chapter-bed">Ruang ide</a>
+      <a href="#chapter-desk">Workspace</a>
+    </nav>
+
+    <div class="tour-header-actions">
+      <button class="tour-replay" id="tourReplay" type="button" aria-label="Putar ulang intro denah">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        <span>Ulangi intro</span>
+      </button>
+      <a class="tour-login" href="/login?next=%2Fdashboard%2F">Masuk Script <span aria-hidden="true">↗</span></a>
+      <button class="tour-menu-toggle" id="tourMenuToggle" type="button" aria-label="Buka navigasi" aria-expanded="false" aria-controls="tourMobileMenu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
     </div>
-    <nav class="mobile-menu" id="mobileMenu" aria-label="Navigasi mobile">
-      <a href="#platform">Platform</a><a href="#workflow">Cara kerja</a><a href="#security">Keamanan</a><a href="#faq">FAQ</a>
-      <a href="/ai">Buka Pixel Lab</a><a href="/login?next=%2Fdashboard%2F">Masuk Script</a>
+
+    <nav class="tour-mobile-menu" id="tourMobileMenu" aria-label="Navigasi mobile">
+      <a href="#chapter-entry">Ruangan</a>
+      <a href="#chapter-wardrobe">Lemari</a>
+      <a href="#chapter-bed">Ruang ide</a>
+      <a href="#chapter-desk">Workspace</a>
+      <a href="/ai">Pixel Lab</a>
+      <a href="/login?next=%2Fdashboard%2F">Masuk Script</a>
     </nav>
   </header>
 
-  <main>
-    <section class="frezen-room-tour" id="roomTour" aria-label="Tur ruang kerja Frezen">
-      <div class="frezen-room-stage" id="roomStage">
-        <div class="fr-stage-glow" aria-hidden="true"></div>
-        <div class="fr-room-world" id="roomWorld">
-          <div class="fr-plane fr-floor" aria-hidden="true"></div>
-          <div class="fr-plane fr-ceiling" aria-hidden="true"></div>
-          <div class="fr-plane fr-wall fr-wall-back" aria-hidden="true"></div>
-          <div class="fr-plane fr-wall fr-wall-left" aria-hidden="true"></div>
-          <div class="fr-plane fr-wall fr-wall-right" aria-hidden="true"></div>
-          <div class="fr-wall-window" aria-hidden="true"><span></span><i></i><b></b></div>
-          <div class="fr-wall-picture" aria-hidden="true"><span></span></div>
-          <div class="fr-wall-shelf" aria-hidden="true"><i></i><i></i><i></i></div>
-          <div class="fr-entry-frame" aria-hidden="true"><span></span><i></i></div>
-          <div class="fr-entry-mat" aria-hidden="true"></div>
+  <div class="tour-canvas-wrap" id="tourCanvasWrap">
+    <canvas id="tourScene" aria-label="Ruang Frezen tiga dimensi"></canvas>
+    <div class="tour-canvas-fallback" id="tourCanvasFallback" hidden>
+      <div class="fallback-mark">F</div>
+      <strong>Tur 3D tidak dapat dimuat di perangkat ini.</strong>
+      <span>Gunakan browser terbaru dengan akselerasi grafis aktif.</span>
+    </div>
+    <div class="tour-vignette" aria-hidden="true"></div>
+    <div class="tour-grain" aria-hidden="true"></div>
+  </div>
 
-          <div class="fr-plant fr-plant-left" aria-hidden="true"><span></span><i></i><i></i><i></i><b></b></div>
-          <div class="fr-plant fr-plant-back" aria-hidden="true"><span></span><i></i><i></i><i></i><b></b></div>
+  <div class="tour-scene-meta" aria-hidden="true">
+    <span class="scene-live-dot"></span>
+    <span>FREZEN / INTERIOR STUDY</span>
+    <i></i>
+    <span>3.00 × 4.00 M</span>
+  </div>
 
-          <div class="fr-wardrobe" aria-hidden="true">
-            <div class="fr-box" style="--w:178px;--h:350px;--d:112px;transform:translate3d(330px,220px,-410px) translate(-50%,-50%) rotateY(-90deg)">
-              <span class="fr-box__face fr-box__front"></span><span class="fr-box__face fr-box__back"></span>
-              <span class="fr-box__face fr-box__left"></span><span class="fr-box__face fr-box__right"></span>
-              <span class="fr-box__face fr-box__top"></span><span class="fr-box__face fr-box__bottom"></span>
-              <i class="fr-wardrobe-split"></i><i class="fr-wardrobe-handle one"></i><i class="fr-wardrobe-handle two"></i>
-            </div>
-          </div>
-
-          <div class="fr-bed" aria-hidden="true">
-            <div class="fr-box" style="--w:352px;--h:68px;--d:520px;transform:translate3d(-184px,395px,-625px) translate(-50%,-50%)">
-              <span class="fr-box__face fr-box__front"></span><span class="fr-box__face fr-box__back"></span>
-              <span class="fr-box__face fr-box__left"></span><span class="fr-box__face fr-box__right"></span>
-              <span class="fr-box__face fr-box__top"></span><span class="fr-box__face fr-box__bottom"></span>
-            </div>
-            <div class="fr-box fr-mattress" style="--w:334px;--h:42px;--d:500px;transform:translate3d(-184px,348px,-625px) translate(-50%,-50%)">
-              <span class="fr-box__face fr-box__front"></span><span class="fr-box__face fr-box__back"></span>
-              <span class="fr-box__face fr-box__left"></span><span class="fr-box__face fr-box__right"></span>
-              <span class="fr-box__face fr-box__top"></span><span class="fr-box__face fr-box__bottom"></span>
-            </div>
-            <div class="fr-box fr-bed-cover" style="--w:320px;--h:20px;--d:310px;transform:translate3d(-184px,319px,-550px) translate(-50%,-50%)">
-              <span class="fr-box__face fr-box__front"></span><span class="fr-box__face fr-box__back"></span>
-              <span class="fr-box__face fr-box__left"></span><span class="fr-box__face fr-box__right"></span>
-              <span class="fr-box__face fr-box__top"></span><span class="fr-box__face fr-box__bottom"></span>
-            </div>
-            <div class="fr-box fr-headboard" style="--w:358px;--h:145px;--d:24px;transform:translate3d(-184px,278px,-895px) translate(-50%,-50%)">
-              <span class="fr-box__face fr-box__front"></span><span class="fr-box__face fr-box__back"></span>
-              <span class="fr-box__face fr-box__left"></span><span class="fr-box__face fr-box__right"></span>
-              <span class="fr-box__face fr-box__top"></span><span class="fr-box__face fr-box__bottom"></span>
-            </div>
-            <div class="fr-pillow left"></div><div class="fr-pillow right"></div>
-            <div class="fr-bed-label">RUANG IDE</div>
-          </div>
-
-          <div class="fr-desk" aria-hidden="true">
-            <div class="fr-box fr-desk-top" style="--w:338px;--h:24px;--d:148px;transform:translate3d(188px,342px,-1005px) translate(-50%,-50%)">
-              <span class="fr-box__face fr-box__front"></span><span class="fr-box__face fr-box__back"></span>
-              <span class="fr-box__face fr-box__left"></span><span class="fr-box__face fr-box__right"></span>
-              <span class="fr-box__face fr-box__top"></span><span class="fr-box__face fr-box__bottom"></span>
-            </div>
-            <div class="fr-box fr-desk-leg" style="--w:22px;--h:158px;--d:22px;transform:translate3d(48px,385px,-950px) translate(-50%,-50%)">
-              <span class="fr-box__face fr-box__front"></span><span class="fr-box__face fr-box__back"></span><span class="fr-box__face fr-box__left"></span><span class="fr-box__face fr-box__right"></span><span class="fr-box__face fr-box__top"></span><span class="fr-box__face fr-box__bottom"></span>
-            </div>
-            <div class="fr-box fr-desk-leg" style="--w:22px;--h:158px;--d:22px;transform:translate3d(328px,385px,-950px) translate(-50%,-50%)">
-              <span class="fr-box__face fr-box__front"></span><span class="fr-box__face fr-box__back"></span><span class="fr-box__face fr-box__left"></span><span class="fr-box__face fr-box__right"></span><span class="fr-box__face fr-box__top"></span><span class="fr-box__face fr-box__bottom"></span>
-            </div>
-            <div class="fr-desk-drawer"></div>
-          </div>
-
-          <div class="fr-laptop" aria-label="Laptop workspace Frezen">
-            <div class="fr-box fr-laptop-base" style="--w:202px;--h:13px;--d:142px;transform:translate3d(188px,320px,-1002px) translate(-50%,-50%)">
-              <span class="fr-box__face fr-box__front"></span><span class="fr-box__face fr-box__back"></span><span class="fr-box__face fr-box__left"></span><span class="fr-box__face fr-box__right"></span><span class="fr-box__face fr-box__top"></span><span class="fr-box__face fr-box__bottom"></span>
-            </div>
-            <div class="fr-keyboard" aria-hidden="true"></div>
-            <div class="fr-trackpad" aria-hidden="true"></div>
-            <div class="fr-box fr-laptop-lid" style="--w:190px;--h:132px;--d:10px;transform:translate3d(188px,245px,-1072px) translate(-50%,-50%)">
-              <span class="fr-box__face fr-box__front"></span><span class="fr-box__face fr-box__back"></span><span class="fr-box__face fr-box__left"></span><span class="fr-box__face fr-box__right"></span><span class="fr-box__face fr-box__top"></span><span class="fr-box__face fr-box__bottom"></span>
-            </div>
-            <div class="fr-laptop-display" id="frLaptopDisplay">
-              <div class="fr-screen-off" id="frScreenOff">
-                <span class="fr-screen-brand">FREZEN</span>
-                <span class="fr-screen-caption">CONTROL SYSTEM · V3</span>
-                <button type="button" id="frLaptopPower" class="fr-screen-power">Nyalakan laptop</button>
-              </div>
-              <div class="fr-screen-on" id="frScreenOn" hidden>
-                <div class="fr-screen-top"><b>FREZEN</b><span>WORKSPACE</span></div>
-                <p>Selamat datang.</p>
-                <small>Pilih ruang kerja untuk melanjutkan.</small>
-                <a href="/login?next=%2Fdashboard%2F" class="fr-screen-link script"><span>01</span><b>Script</b><i>↗</i></a>
-                <a href="/ai" class="fr-screen-link pixel"><span>02</span><b>Pixel Lab</b><i>↗</i></a>
-              </div>
-            </div>
-          </div>
-
-          <div class="fr-room-plantpot" aria-hidden="true"><i></i><i></i><i></i><span></span></div>
+  <main class="tour-story" id="tourStory">
+    <section class="tour-intro" id="tourIntro" aria-label="Intro denah ruang Frezen">
+      <div class="intro-copy">
+        <div class="tour-eyebrow"><span></span> A ROOM, BUILT AROUND IDEAS</div>
+        <h1>Ruang kecil.<br><em>Ide tanpa batas.</em></h1>
+        <p>Kenali ruang kerja Frezen melalui satu perjalanan. Mulai dari denah, masuk ke ruangan, lalu temukan workspace di meja kerja.</p>
+        <div class="intro-dimensions">
+          <div><strong>03.00 m</strong><span>LEBAR RUANG</span></div>
+          <i></i>
+          <div><strong>04.00 m</strong><span>PANJANG RUANG</span></div>
         </div>
+        <button class="intro-start" id="introStart" type="button">
+          <span>Masuk ke ruangan</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </div>
 
-        <div class="fr-room-topline">
-          <div class="fr-room-brand"><span>F</span><b>FREZEN</b><small>CONTROL SYSTEM V3</small></div>
-          <div class="fr-room-size">RUANG 3.00 × 4.00 M</div>
-        </div>
-
-        <div class="fr-room-copy" aria-live="polite">
-          <span class="fr-room-kicker" id="frStationLabel">01 / PINTU MASUK</span>
-          <h1 id="frStationTitle">Selamat datang di ruang Frezen.</h1>
-          <p id="frStationDescription">Masuk dari pintu. Kamera akan bergerak mengikuti jalur ruangan sampai ke meja kerja.</p>
-        </div>
-
-        <div class="fr-room-scroll-hint" id="frScrollHint">
-          <span class="fr-scroll-wheel"></span>
-          <span>Gulir untuk mengikuti pergerakan kamera</span>
-          <span class="fr-scroll-line"></span>
-        </div>
-
-        <div class="fr-room-progress" aria-label="Posisi kamera">
-          <span class="fr-progress-count" id="frProgressCount">01 <i>/</i> 04</span>
-          <div class="fr-progress-track"><span id="frProgressFill"></span></div>
-        </div>
-
-        <div class="fr-room-stations" aria-label="Titik tur ruangan">
-          <button type="button" data-room-stop="0" aria-label="Pintu masuk" aria-current="step"><span>01</span></button>
-          <button type="button" data-room-stop="1" aria-label="Lemari pakaian"><span>02</span></button>
-          <button type="button" data-room-stop="2" aria-label="Kasur"><span>03</span></button>
-          <button type="button" data-room-stop="3" aria-label="Meja kerja"><span>04</span></button>
-        </div>
-
-        <div class="fr-room-actions" aria-label="Interaksi furnitur">
-          <button type="button" data-room-action="wardrobe"><span class="fr-action-index">02</span><span>Lemari</span></button>
-          <button type="button" data-room-action="bed"><span class="fr-action-index">03</span><span>Kasur</span></button>
-          <button type="button" data-room-action="desk"><span class="fr-action-index">04</span><span>Meja kerja</span></button>
-        </div>
-
-        <div class="fr-mobile-camera-controls" aria-label="Kontrol kamera">
-          <button type="button" id="frCameraPrevious" aria-label="Posisi kamera sebelumnya">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-          </button>
-          <span id="frMobileStation">PINTU MASUK</span>
-          <button type="button" id="frCameraNext" aria-label="Posisi kamera berikutnya">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-          </button>
-        </div>
-
-        <aside class="fr-room-detail" id="frRoomDetail" hidden aria-live="polite" aria-label="Informasi ruangan">
-          <button type="button" class="fr-detail-close" id="frDetailClose" aria-label="Tutup informasi">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
-          </button>
-          <div data-room-panel="wardrobe" hidden>
-            <span class="fr-detail-kicker">LEMARI · INFORMASI FREZEN</span>
-            <h2>Semua tersimpan di satu tempat.</h2>
-            <p>Frezen menyatukan pengelolaan script, lisensi, dan aset game dalam satu ruang kerja privat.</p>
-            <div class="fr-detail-list">
-              <div><b>01</b><span><strong>Script</strong><small>Versi, source, distribusi, dan proteksi.</small></span></div>
-              <div><b>02</b><span><strong>Lisensi</strong><small>Akses, masa aktif, dan pengelolaan pengguna.</small></span></div>
-              <div><b>03</b><span><strong>Security</strong><small>Kontrol akses dan aktivitas sistem.</small></span></div>
-            </div>
-          </div>
-          <div data-room-panel="bed" hidden>
-            <span class="fr-detail-kicker">KASUR · RUANG IDE</span>
-            <h2>Ambil jeda. Lanjutkan dengan ide baru.</h2>
-            <p>Ruang kecil untuk merapikan pikiran sebelum kembali membangun sesuatu.</p>
-            <div class="fr-idea-tags"><span>Eksplorasi</span><span>Eksperimen</span><span>Kreasi</span></div>
-            <blockquote>“Setiap proyek besar dimulai dari satu ide yang diberi ruang untuk tumbuh.”</blockquote>
-          </div>
-        </aside>
+      <div class="intro-index" aria-hidden="true">
+        <span>01</span>
+        <i></i>
+        <span>05</span>
       </div>
     </section>
 
-    <section class="container signal-row" aria-label="Komponen ekosistem Frezen">
-      <div class="signal"><span class="signal-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg></span>Script management</div>
-      <div class="signal"><span class="signal-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>License & access</div>
-      <div class="signal"><span class="signal-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 2.4 5.2L20 11l-5.6 2.8L12 19l-2.4-5.2L4 11l5.6-2.8L12 3Z"/></svg></span>Pixel Lab</div>
-      <div class="signal"><span class="signal-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v14H4zM8 9h8M8 13h8M8 17h4"/></svg></span>Activity & control</div>
-    </section>
-
-    <section class="container section" id="platform">
-      <div class="section-head reveal">
-        <span class="section-kicker">Choose your workspace</span>
-        <h2>Dua ruang kerja.<br><span class="gradient-text">Satu identitas Frezen.</span></h2>
-        <p>Masuk ke ruang yang sesuai dengan pekerjaanmu. Setiap workspace punya fungsi yang jelas dan tetap berada dalam ekosistem Frezen.</p>
-      </div>
-      <div class="workspace-grid">
-        <a class="workspace-card script reveal" href="/login?next=%2Fdashboard%2F">
-          <div class="workspace-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></div>
-          <h3>Script</h3>
-          <p>Ruang kontrol untuk mengelola produk, script, versi, lisensi, HWID, dan aktivitas sistem melalui dashboard privat.</p>
-          <div class="card-bottom"><span>Masuk ke dashboard</span><span class="arrow-circle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></div>
-        </a>
-        <a class="workspace-card pixel reveal" href="/ai">
-          <div class="workspace-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="5"/></svg></div>
-          <h3>Pixel Lab</h3>
-          <p>Workspace generasi aset pixel game untuk karakter, creature, props, item, tanaman, tileset, dan elemen visual lainnya.</p>
-          <span class="availability">Aktivasi mengikuti konfigurasi Owner</span>
-          <div class="card-bottom"><span>Buka Pixel Lab</span><span class="arrow-circle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></div>
-        </a>
+    <section class="sw-chapter" id="chapter-entry" data-chapter="0">
+      <div class="chapter-card align-bl">
+        <span class="chapter-kicker"><i>01</i> / ENTRY</span>
+        <h2>Masuk ke ruang<br><em>Frezen.</em></h2>
+        <p>Kamera bergerak dari pintu masuk dan memperlihatkan tata ruang 3 × 4 meter. Semua sudut mengikuti denah yang menjadi dasar tur ini.</p>
+        <div class="chapter-meta"><span>01 — 05</span><i></i><span>THE ROOM</span></div>
       </div>
     </section>
 
-    <section class="container section" id="security">
-      <div class="feature-layout">
-        <div class="feature-visual reveal" aria-label="Ilustrasi lapisan kontrol Frezen">
-          <div class="stack-card back"></div>
-          <div class="stack-card front">
-            <div class="stack-top"><span>FREZEN / CONTROL</span><span>V3</span></div>
-            <div class="stack-logo">F</div>
-            <div class="stack-lines"><span></span><span></span><span></span></div>
-            <div class="stack-status">Workspace terkelola</div>
-          </div>
+    <section class="sw-chapter" id="chapter-wardrobe" data-chapter="1">
+      <div class="chapter-card align-tr">
+        <span class="chapter-kicker"><i>02</i> / STORAGE</span>
+        <h2>Semua kontrol<br><em>di satu tempat.</em></h2>
+        <p>Area lemari menjadi pengingat bahwa script, lisensi, dan pengaturan akses punya ruang pengelolaan masing-masing.</p>
+        <button class="chapter-action" type="button" data-open-panel="wardrobe">
+          Jelajahi informasi <span aria-hidden="true">↗</span>
+        </button>
+        <div class="chapter-meta"><span>02 — 05</span><i></i><span>STORAGE & CONTROL</span></div>
+      </div>
+    </section>
+
+    <section class="sw-chapter" id="chapter-bed" data-chapter="2">
+      <div class="chapter-card align-bl">
+        <span class="chapter-kicker"><i>03</i> / THE BED</span>
+        <h2>Beri ruang<br><em>untuk ide.</em></h2>
+        <p>Berhenti sejenak di area kasur. Bagian ini adalah ruang bebas untuk inspirasi dan eksperimen sebelum kembali bekerja.</p>
+        <button class="chapter-action" type="button" data-open-panel="bed">
+          Buka ruang ide <span aria-hidden="true">↗</span>
+        </button>
+        <div class="chapter-meta"><span>03 — 05</span><i></i><span>ROOM TO THINK</span></div>
+      </div>
+    </section>
+
+    <section class="sw-chapter" id="chapter-desk" data-chapter="3">
+      <div class="chapter-card align-tl">
+        <span class="chapter-kicker"><i>04</i> / THE DESK</span>
+        <h2>Tempat semua<br><em>mulai dibuat.</em></h2>
+        <p>Meja kerja menempatkan laptop sebagai pusat aktivitas. Nyalakan layarnya untuk melihat pilihan workspace Frezen.</p>
+        <button class="chapter-action" id="deskPowerAction" type="button">
+          Nyalakan laptop <span aria-hidden="true">↗</span>
+        </button>
+        <div class="chapter-meta"><span>04 — 05</span><i></i><span>THE WORKSPACE</span></div>
+      </div>
+    </section>
+
+    <section class="sw-chapter" id="chapter-laptop" data-chapter="4">
+      <div class="chapter-card align-br chapter-finale">
+        <span class="chapter-kicker"><i>05</i> / FREZEN WORKSPACE</span>
+        <h2>One room.<br><em>Two workspaces.</em></h2>
+        <p>Pilih ruang kerja yang ingin kamu buka. Script untuk pengelolaan sistem, atau Pixel Lab untuk kebutuhan aset visual game.</p>
+        <div class="finale-actions">
+          <a href="/login?next=%2Fdashboard%2F" class="finale-script">Buka Script <span aria-hidden="true">↗</span></a>
+          <a href="/ai" class="finale-pixel">Buka Pixel Lab <span aria-hidden="true">↗</span></a>
         </div>
-        <div class="reveal">
-          <span class="section-kicker">Designed around control</span>
-          <h2>Lebih tertata.<br><span class="gradient-text">Lebih mudah dikendalikan.</span></h2>
-          <p style="color:var(--muted);font-size:14px;line-height:1.8;margin:0;">Frezen dirancang sebagai sistem terpusat. Pengelolaan akses dan alur kerja tidak perlu tersebar di banyak tempat.</p>
-          <div class="feature-list">
-            <div class="feature-item"><span class="feature-number">01</span><div><h3>Private access</h3><p>Dashboard menggunakan akses privat. Pendaftaran anggota tidak dibuka secara publik.</p></div></div>
-            <div class="feature-item"><span class="feature-number">02</span><div><h3>License-aware workflow</h3><p>Pengelolaan lisensi, status, masa berlaku, dan perangkat dirancang terhubung dengan sistem Frezen.</p></div></div>
-            <div class="feature-item"><span class="feature-number">03</span><div><h3>Centralized visibility</h3><p>Aktivitas dan pengaturan sistem diarahkan ke satu ruang kontrol untuk memudahkan pemantauan.</p></div></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="container section" id="workflow">
-      <div class="section-head reveal">
-        <span class="section-kicker">A clear workflow</span>
-        <h2>Dari membuat hingga<br><span class="gradient-text">mengelola semuanya.</span></h2>
-        <p>Alur kerja dibuat mudah dipahami agar setiap pekerjaan punya tempat dan proses yang jelas.</p>
-      </div>
-      <div class="process">
-        <article class="process-card reveal"><span class="process-index">STEP / 01</span><h3>Pilih workspace</h3><p>Buka Script untuk kontrol sistem atau Pixel Lab untuk kebutuhan aset visual game.</p></article>
-        <article class="process-card reveal"><span class="process-index">STEP / 02</span><h3>Kelola pekerjaan</h3><p>Atur produk, versi script, lisensi, atau susun aset sesuai kebutuhan workspace.</p></article>
-        <article class="process-card reveal"><span class="process-index">STEP / 03</span><h3>Pantau dan lanjutkan</h3><p>Gunakan ruang kontrol yang tersedia untuk melanjutkan aktivitas secara lebih terorganisir.</p></article>
-      </div>
-    </section>
-
-    <section class="container section" style="padding-top:0;">
-      <div class="cta-panel reveal">
-        <div><span class="section-kicker">Your workspace is ready</span><h2>Make your next move<br><span class="gradient-text">with Frezen.</span></h2><p>Pilih workspace yang kamu butuhkan dan lanjutkan pekerjaan dari satu ekosistem.</p></div>
-        <a class="btn btn-primary" href="/login?next=%2Fdashboard%2F">Masuk Frezen <svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
-      </div>
-    </section>
-
-    <section class="container section" id="faq">
-      <div class="faq">
-        <div class="section-head reveal"><span class="section-kicker">Need to know</span><h2>Frequently asked<br><span class="gradient-text">questions.</span></h2><p>Informasi singkat tentang akses dan workspace Frezen.</p></div>
-        <div class="faq-list reveal">
-          <details><summary>Apa itu Frezen?</summary><p>Frezen adalah ekosistem workspace untuk pengelolaan script dan lisensi, serta kebutuhan pembuatan aset pixel game melalui Pixel Lab.</p></details>
-          <details><summary>Apakah dashboard Frezen bisa didaftarkan secara publik?</summary><p>Tidak. Dashboard Frezen bersifat privat. Akses anggota dikelola melalui mekanisme undangan dan peran yang ditetapkan oleh Owner.</p></details>
-          <details><summary>Apa fungsi Pixel Lab?</summary><p>Pixel Lab digunakan untuk kebutuhan generasi aset visual game seperti karakter, props, item, tanaman, dan tileset. Ketersediaan akses mengikuti konfigurasi Owner.</p></details>
-          <details><summary>Bagaimana cara masuk ke Script?</summary><p>Tekan tombol “Masuk Workspace” atau “Masuk Script”. Kamu akan diarahkan ke halaman login dashboard.</p></details>
-        </div>
+        <div class="chapter-meta"><span>05 — 05</span><i></i><span>MAKE SOMETHING</span></div>
       </div>
     </section>
   </main>
 
-  <footer>
-    <div class="container footer-inner">
-      <a class="brand" href="/" aria-label="Frezen beranda"><span class="brand-mark">F</span><span>FREZEN</span></a>
-      <span>© <span id="year"></span> Frezen Control System V3</span>
-      <div class="footer-links"><a href="/ai">Pixel Lab</a><a href="/login?next=%2Fdashboard%2F">Script</a><a href="#topbar">Kembali ke atas</a></div>
+  <aside class="chapter-rail" id="chapterRail" aria-label="Posisi tur">
+    <button type="button" data-goto-chapter="0" aria-label="Pintu masuk" aria-current="step"><span>01</span><i></i></button>
+    <button type="button" data-goto-chapter="1" aria-label="Lemari"><span>02</span><i></i></button>
+    <button type="button" data-goto-chapter="2" aria-label="Kasur"><span>03</span><i></i></button>
+    <button type="button" data-goto-chapter="3" aria-label="Meja kerja"><span>04</span><i></i></button>
+    <button type="button" data-goto-chapter="4" aria-label="Workspace"><span>05</span><i></i></button>
+  </aside>
+
+  <div class="scene-hotspots" id="sceneHotspots" aria-label="Interaksi furnitur">
+    <button type="button" data-hotspot="wardrobe"><span>02</span> Lemari</button>
+    <button type="button" data-hotspot="bed"><span>03</span> Kasur</button>
+    <button type="button" data-hotspot="desk"><span>04</span> Meja kerja</button>
+    <button type="button" data-hotspot="laptop"><span>↗</span> Laptop</button>
+  </div>
+
+  <div class="tour-bottom-controls">
+    <div class="tour-progress-pill" id="tourProgressPill">
+      <span class="tour-progress-index" id="tourProgressIndex">01 <i>/</i> 05</span>
+      <span class="tour-progress-label" id="tourProgressLabel">ENTRY</span>
+      <span class="tour-progress-track"><i id="tourProgressFill"></i></span>
     </div>
+    <div class="tour-camera-controls" id="tourCameraControls">
+      <button type="button" id="tourPrevious" aria-label="Bab sebelumnya" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <button type="button" id="tourNext" aria-label="Bab berikutnya">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+    </div>
+    <div class="tour-mode-controls">
+      <button type="button" id="tourFreeOrbit" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9M12 3v4m0-4 4 1M21 12h-4"/></svg>
+        <span>Free Orbit</span>
+      </button>
+      <button type="button" id="tourReturn" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+        <span>Kembali ke tur</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="intro-progress" id="introProgress" aria-live="polite">
+    <div class="intro-progress-copy"><span id="introPhase">01 / ARCHIVAL PLAN</span><b id="introPercent">00%</b></div>
+    <div class="intro-progress-track"><i id="introProgressFill"></i></div>
+    <button type="button" id="introSkip">Lewati intro</button>
+  </div>
+
+  <div class="asset-loader" id="assetLoader" role="status" aria-live="polite">
+    <span class="asset-loader-mark"></span>
+    <span><b id="assetLoaderTitle">Menyiapkan ruang 3D</b><small id="assetLoaderDetail">Memuat model dan material</small></span>
+    <span class="asset-loader-count" id="assetLoaderCount">0 / 6</span>
+  </div>
+
+  <aside class="tour-detail-panel" id="tourDetailPanel" hidden aria-modal="true" role="dialog" aria-labelledby="detailPanelTitle">
+    <button class="detail-panel-close" id="detailPanelClose" type="button" aria-label="Tutup panel">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+    <div class="detail-panel-content" data-panel-content="wardrobe" hidden>
+      <span class="detail-panel-kicker">02 / FREZEN CONTROL</span>
+      <h2 id="detailPanelTitle">Satu tempat untuk semua kontrol.</h2>
+      <p>Ruang kerja privat untuk mengelola komponen utama Frezen dengan alur yang terstruktur.</p>
+      <div class="detail-panel-list">
+        <div><b>01</b><span><strong>Script</strong><small>Source, versi, distribusi, dan proteksi.</small></span></div>
+        <div><b>02</b><span><strong>Lisensi</strong><small>Kelola akses, masa aktif, dan pengguna.</small></span></div>
+        <div><b>03</b><span><strong>Security</strong><small>Kontrol akses dan aktivitas sistem.</small></span></div>
+      </div>
+    </div>
+    <div class="detail-panel-content" data-panel-content="bed" hidden>
+      <span class="detail-panel-kicker">03 / ROOM TO THINK</span>
+      <h2>Ruang untuk menyusun ide.</h2>
+      <p>Tidak semua hal harus dimulai dari layar. Berhenti sejenak, susun gagasan, lalu kembali dengan arah yang lebih jelas.</p>
+      <blockquote>“Ruang yang baik memberi tempat untuk berpikir, mencoba, dan berkembang.”</blockquote>
+      <div class="idea-tags"><span>Eksplorasi</span><span>Eksperimen</span><span>Kreasi</span></div>
+    </div>
+    <div class="detail-panel-content" data-panel-content="desk" hidden>
+      <span class="detail-panel-kicker">04 / THE WORKSPACE</span>
+      <h2>Workspace Frezen.</h2>
+      <p>Laptop di meja menjadi titik masuk menuju dua ruang kerja Frezen.</p>
+      <div class="detail-panel-actions">
+        <a href="/login?next=%2Fdashboard%2F">Masuk Script <span>↗</span></a>
+        <a href="/ai">Buka Pixel Lab <span>↗</span></a>
+      </div>
+    </div>
+  </aside>
+
+  <footer class="tour-footer">
+    <span>© <span id="tourYear"></span> FREZEN CONTROL SYSTEM V3</span>
+    <span>3D MODELS & MATERIALS FROM POLY HAVEN · CC0</span>
   </footer>
 
-  <script src="/room-tour.js?v=frezen-room-v1"></script>
-  <script>
-    (() => {
-      const topbar = document.getElementById('topbar');
-      const menuToggle = document.getElementById('menuToggle');
-      const mobileMenu = document.getElementById('mobileMenu');
-
-      document.getElementById('year').textContent = new Date().getFullYear();
-
-      const updateTopbar = () => topbar.classList.toggle('scrolled', window.scrollY > 12);
-      updateTopbar();
-      window.addEventListener('scroll', updateTopbar, { passive: true });
-
-      menuToggle.addEventListener('click', () => {
-        const isOpen = mobileMenu.classList.toggle('open');
-        menuToggle.setAttribute('aria-expanded', String(isOpen));
-        menuToggle.setAttribute('aria-label', isOpen ? 'Tutup menu' : 'Buka menu');
-      });
-      mobileMenu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
-        mobileMenu.classList.remove('open');
-        menuToggle.setAttribute('aria-expanded', 'false');
-        menuToggle.setAttribute('aria-label', 'Buka menu');
-      }));
-
-
-      const workspaceLinks = document.querySelectorAll('a[href="/ai"], a[href^="/login?next=%2Fdashboard%2F"]');
-      workspaceLinks.forEach((link) => link.addEventListener('click', (event) => {
-        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        event.preventDefault();
-        const destination = link.href;
-        document.body.classList.add('page-exit');
-        window.setTimeout(() => { window.location.assign(destination); }, 190);
-      }));
-
-      const revealItems = document.querySelectorAll('.reveal');
-      if ('IntersectionObserver' in window) {
-        const observer = new IntersectionObserver((entries) => {
-          entries.forEach(entry => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('visible');
-              observer.unobserve(entry.target);
-            }
-          });
-        }, { threshold: .12 });
-        revealItems.forEach(item => observer.observe(item));
-      } else {
-        revealItems.forEach(item => item.classList.add('visible'));
-      }
-    })();
-  </script>
+  <script type="module" src="/immersive-tour.js?v=frezen-room-v2"></script>
 </body>
 </html>
