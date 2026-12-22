@@ -550,10 +550,6 @@
   <script>
     (() => {
       const topbar = document.getElementById('topbar');
-      const heroVisual = document.getElementById('heroVisual');
-      const powerButton = document.getElementById('powerButton');
-      const screenUi = document.getElementById('screenUi');
-      const powerLabel = document.getElementById('powerLabel');
       const menuToggle = document.getElementById('menuToggle');
       const mobileMenu = document.getElementById('mobileMenu');
 
@@ -562,14 +558,6 @@
       const updateTopbar = () => topbar.classList.toggle('scrolled', window.scrollY > 12);
       updateTopbar();
       window.addEventListener('scroll', updateTopbar, { passive: true });
-
-      powerButton.addEventListener('click', () => {
-        const isOn = heroVisual.classList.toggle('is-on');
-        powerButton.setAttribute('aria-pressed', String(isOn));
-        powerButton.setAttribute('aria-label', isOn ? 'Matikan laptop' : 'Nyalakan laptop');
-        powerLabel.textContent = isOn ? 'Matikan laptop' : 'Nyalakan laptop';
-        screenUi.setAttribute('aria-hidden', String(!isOn));
-      });
 
       menuToggle.addEventListener('click', () => {
         const isOpen = mobileMenu.classList.toggle('open');

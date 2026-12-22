@@ -13,6 +13,8 @@ describe('Frezen immersive room landing page', () => {
     expect(html).toContain('/room-tour.css');
     expect(html).toContain('/room-tour.js');
     expect(html).toContain('id="roomTour"');
+    expect(html).not.toContain('powerButton.addEventListener');
+    expect(html).not.toContain("getElementById('heroVisual')");
     expect(html).toContain('href="/login?next=%2Fdashboard%2F"');
     expect(html).toContain('href="/ai"');
   });

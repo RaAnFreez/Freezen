@@ -153,11 +153,11 @@
   .fr-room-copy p{font-size:10px;line-height:1.5;max-width:370px}
   .fr-room-kicker{font-size:8px}
   .fr-room-scroll-hint{display:none}
-  .fr-room-progress{left:15px;right:auto;bottom:86px;width:80px}
+  .fr-room-progress{left:15px;right:auto;bottom:101px;width:80px}
   .fr-progress-count{font-size:9px;margin-bottom:6px}
-  .fr-room-stations{right:14px;top:auto;bottom:85px;display:flex;gap:5px;transform:none}
+  .fr-room-stations{right:14px;top:auto;bottom:100px;display:flex;gap:5px;transform:none}
   .fr-room-stations button{width:27px;height:27px;font-size:8px}
-  .fr-room-actions{left:15px;right:15px;top:auto;bottom:15px;display:flex;flex-direction:row;gap:6px;transform:none}
+  .fr-room-actions{left:15px;right:15px;top:auto;bottom:62px;display:flex;flex-direction:row;gap:6px;transform:none}
   .fr-room-actions button{min-width:0;flex:1;justify-content:center;gap:6px;padding:9px 7px;font-size:9px}
   .fr-action-index{font-size:8px}
   .fr-mobile-camera-controls{position:absolute;z-index:7;right:15px;bottom:15px;display:flex;align-items:center;gap:6px}
