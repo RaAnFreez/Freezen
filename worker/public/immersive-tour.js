@@ -327,7 +327,6 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
     ceiling.visible = false;
     roomRoot.add(ceiling);
 
-    // Skirting, door trim, window frame and room details are architectural geometry.
     const trim = new THREE.MeshStandardMaterial({ color: "#5d4735", roughness: .68 });
     addBox(wallRoot, [2.9, .08, .04], [0, .055, -1.925], trim, "Back skirting");
     addBox(wallRoot, [.04, .08, 3.9], [-1.425, .055, 0], trim, "Left skirting");
@@ -438,7 +437,6 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
     ctx.lineWidth = 20;
     ctx.strokeRect(x, y, rw, rh);
 
-    // Window on lower left and the entry gap on lower right.
     ctx.strokeStyle = "#5a7378";
     ctx.lineWidth = 8;
     ctx.beginPath();
@@ -457,7 +455,6 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
     ctx.arc(x + rw * .78, y + rh, rw * .21, Math.PI, Math.PI * 1.5);
     ctx.stroke();
 
-    // Bed, cabinet, and work desk follow the submitted 3x4 room plan.
     ctx.strokeStyle = "#29383b";
     ctx.lineWidth = 8;
     roundRect(ctx, x + rw * .12, y + rh * .22, rw * .45, rh * .52, 30);
@@ -885,6 +882,9 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
       + (t3 - t2) * m1;
   }
 
+  const SCROLL_POSITION_CURVE = new THREE.CatmullRomCurve3(SCROLL_KEYFRAMES.map(frame => new THREE.Vector3(...frame.pos)), false, "centripetal", .5);
+  const SCROLL_TARGET_CURVE = new THREE.CatmullRomCurve3(SCROLL_KEYFRAMES.map(frame => new THREE.Vector3(...frame.target)), false, "centripetal", .5);
+
   function interpolateKeyframes(progress) {
     const count = SCROLL_KEYFRAMES.length;
     const scaled = clamp(progress, 0, 1) * (count - 1);
@@ -895,12 +895,15 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
     const prev = SCROLL_KEYFRAMES[Math.max(0, index - 1)];
     const next = SCROLL_KEYFRAMES[Math.min(count - 1, index + 2)];
     const arcWeight = Math.sin(t * Math.PI) * .65;
+    const curvePos = SCROLL_POSITION_CURVE.getPoint(clamp(progress, 0, 1));
+    const curveTarget = SCROLL_TARGET_CURVE.getPoint(clamp(progress, 0, 1));
     const vector = (key) => {
       const out = new THREE.Vector3();
+      const catmull = key === "pos" ? curvePos : curveTarget;
       for (const axis of [0, 1, 2]) {
-        const curve = hermite(a[key][axis], b[key][axis], prev[key][axis], next[key][axis], t);
-        const linear = lerp(a[key][axis], b[key][axis], t);
-        out.setComponent(axis, lerp(curve, linear, .08) + (key === "pos" && axis === 1 ? arcWeight * .16 : 0));
+        const hermiteValue = hermite(a[key][axis], b[key][axis], prev[key][axis], next[key][axis], t);
+        const blended = lerp(hermiteValue, catmull.getComponent(axis), arcWeight);
+        out.setComponent(axis, blended + (key === "pos" && axis === 1 ? arcWeight * .12 : 0));
       }
       return out;
     };
@@ -910,7 +913,9 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
       fov:lerp(a.fov, b.fov, t),
       focus:lerp(a.focus, b.focus, t),
       aperture:lerp(a.aperture, b.aperture, t),
-      mood:a.mood === b.mood ? a.mood : (t < .5 ? a.mood : b.mood)
+      moodA:a.mood,
+      moodB:b.mood,
+      moodBlend:smoothstep(0, 1, t)
     };
   }
 
@@ -936,7 +941,7 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
       bokehPass.materialBokeh.uniforms.focus.value = pose.focus;
       bokehPass.materialBokeh.uniforms.aperture.value = pose.aperture;
     }
-    applyMoodBlend(scrollProgress, pose.mood);
+    applyMoodBlend(pose.moodA, pose.moodB, pose.moodBlend);
   }
 
   const MOODS = {
@@ -947,18 +952,22 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
     night: { hemi:"#8095a9", ambient:"#52677b", sun:"#8ca6c4", sunPower:.3, fill:.34, window:.18, desk:1.4, fog:"#3d505b" }
   };
 
-  function applyMoodBlend(progress, moodName) {
-    if (!moodName || !moodLights) return;
-    const target = MOODS[moodName] || MOODS.afternoon;
+  function applyMoodBlend(moodA, moodB, blend) {
+    if (!moodA || !moodB || !moodLights) return;
+    const a = MOODS[moodA] || MOODS.afternoon;
+    const b = MOODS[moodB] || MOODS.afternoon;
+    const t = clamp(blend || 0, 0, 1);
+    const colorAt = key => new THREE.Color(a[key]).lerp(new THREE.Color(b[key]), t);
+    const numberAt = key => lerp(a[key], b[key], t);
     const { hemi, ambient, sun, windowLight, deskLamp } = moodLights;
-    hemi.color.lerp(new THREE.Color(target.hemi), .055);
-    ambient.color.lerp(new THREE.Color(target.ambient), .055);
-    sun.color.lerp(new THREE.Color(target.sun), .055);
-    sun.intensity = lerp(sun.intensity, target.sunPower, .055);
-    hemi.intensity = lerp(hemi.intensity, target.fill, .055);
-    windowLight.intensity = lerp(windowLight.intensity, target.window, .055);
-    deskLamp.intensity = lerp(deskLamp.intensity, target.desk, .055);
-    scene.fog.color.lerp(new THREE.Color(target.fog), .055);
+    hemi.color.lerp(colorAt("hemi"), .12);
+    ambient.color.lerp(colorAt("ambient"), .12);
+    sun.color.lerp(colorAt("sun"), .12);
+    sun.intensity = lerp(sun.intensity, numberAt("sunPower"), .12);
+    hemi.intensity = lerp(hemi.intensity, numberAt("fill"), .12);
+    windowLight.intensity = lerp(windowLight.intensity, numberAt("window"), .12);
+    deskLamp.intensity = lerp(deskLamp.intensity, numberAt("desk"), .12);
+    scene.fog.color.lerp(colorAt("fog"), .12);
   }
 
   function updateScrollCamera() {
@@ -1126,7 +1135,6 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
     }
 
     updateHotspots();
-    renderer.shadowMap.needsUpdate = false;
     if (useComposer && composer && !freeOrbit) composer.render(dt);
     else renderer.render(scene, camera);
   }
