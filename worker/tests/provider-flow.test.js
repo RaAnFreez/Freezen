@@ -13,7 +13,7 @@ describe('Provider SafeLinkU checkpoint test flow', () => {
     expect(provider).toContain('window.open');
     expect(provider).toContain('data.service.slug');
     expect(provider).toContain('checkpoint dari backend');
-    expect(service).toContain('Configured Link');
+    expect(service).toContain('Tautan publik dikelola oleh Layanan');
   });
 
   it('treats SafeLinkU checkpoints as backend-owned definitions', () => {
