@@ -14,7 +14,7 @@ describe('Provider UI scope', () => {
     expect(main).toContain("['services','Layanan'");
     expect(main).toContain("['provider','Penyedia'");
     expect(provider).toContain('Buat penyedia');
-    expect(provider).toContain('Service');
+    expect(provider).toContain('Layanan');
     expect(provider).toContain('Jenis penyedia');
     expect(provider).toContain('Integrasi SafeLinkU');
     expect(provider).not.toContain('Custom slug');
