@@ -280,7 +280,8 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
     hinge.name = name;
     hinge.position.set(position[0], position[1], position[2]);
     const wallMaterial = createRoomMaterial("#c9c2b2", .95);
-    const panel = new THREE.Mesh(new THREE.BoxGeometry(length, height, thickness), wallMaterial);
+    const geometry = axis === "x" ? new THREE.BoxGeometry(length, height, thickness) : new THREE.BoxGeometry(thickness, height, length);
+    const panel = new THREE.Mesh(geometry, wallMaterial);
     panel.position.set(0, height * .5, 0);
     panel.castShadow = true;
     panel.receiveShadow = true;
@@ -305,16 +306,12 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
     const back = makeOrigamiPivot("BackWallHinge", "x", 3, 2.65, .12, [0, 0, -2], Math.PI / 2);
     const left = makeOrigamiPivot("LeftWallHinge", "z", 4, 2.65, .12, [-1.5, 0, 0], -Math.PI / 2);
     const right = makeOrigamiPivot("RightWallHinge", "z", 4, 2.65, .12, [1.5, 0, 0], Math.PI / 2);
-    const frontLeft = makeOrigamiPivot("FrontWallLeftHinge", "x", .78, 2.65, .12, [-1.11, 0, 2], Math.PI / 2);
-    const frontRight = makeOrigamiPivot("FrontWallRightHinge", "x", .92, 2.65, .12, [1.04, 0, 2], Math.PI / 2);
-    wallPivots.push({ hinge: back, axis: "x", startAngle: Math.PI / 2 });
-    wallPivots.push({ hinge: left, axis: "z", startAngle: -Math.PI / 2 });
-    wallPivots.push({ hinge: right, axis: "z", startAngle: Math.PI / 2 });
-    wallPivots.push({ hinge: frontLeft, axis: "x", startAngle: Math.PI / 2 });
-    wallPivots.push({ hinge: frontRight, axis: "x", startAngle: Math.PI / 2 });
+    makeOrigamiPivot("FrontWallLeftHinge", "x", 2.08, 2.65, .12, [-.46, 0, 2], -Math.PI / 2);
+    makeOrigamiPivot("FrontWallRightHinge", "x", .1, 2.65, .12, [1.44, 0, 2], -Math.PI / 2);
 
     wallRoot = new THREE.Group();
     wallRoot.name = "WallDetails";
+    wallRoot.visible = false;
     roomRoot.add(wallRoot);
 
     ceiling = new THREE.Mesh(new THREE.PlaneGeometry(3, 4), createRoomMaterial("#d5d1c7", .98));
@@ -779,6 +776,7 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
     const positionProgress = smoothstep(0, INTRO_DURATION, introTime);
 
     createBlueprintReveal(introTime);
+    if (wallRoot) wallRoot.visible = introTime > 2.65;
     wallPivots.forEach((entry) => {
       const targetAngle = entry.axis === "x"
         ? (entry.startAngle > 0 ? 0 : 0)
