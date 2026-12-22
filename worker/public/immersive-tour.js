@@ -78,6 +78,9 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
   let screenIsOn = false;
   let introStarted = false;
   let resizeObserver = null;
+  let introPositionCurve = null;
+  let introTargetCurve = null;
+  let furnitureReady = false;
   let savedOrbitScroll = 0;
   const loader = new GLTFLoader();
   const textureLoader = new THREE.TextureLoader();
@@ -208,6 +211,7 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
     renderer.shadowMap.enabled = true;
+    renderer.shadowMap.autoUpdate = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.info.autoReset = true;
   }
@@ -219,6 +223,8 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
     camera = new THREE.PerspectiveCamera(39, window.innerWidth / window.innerHeight, .05, 40);
     camera.position.set(0, 7.4, .4);
     camera.lookAt(0, 0, 0);
+    introPositionCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(0,7.4,.4),new THREE.Vector3(-.25,5.25,1.25),new THREE.Vector3(.12,3.25,2),new THREE.Vector3(1.08,1.62,2.88)],false,"centripetal",.5);
+    introTargetCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,0),new THREE.Vector3(0,.1,-.35),new THREE.Vector3(.1,.55,-.7),new THREE.Vector3(.05,.95,-.6)],false,"centripetal",.5);
 
     roomRoot = new THREE.Group();
     roomRoot.name = "FrezenRoom";
@@ -666,10 +672,6 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
       });
       target.material = Array.isArray(target.material) ? laptopScreenMaterials : laptopScreenMaterials[0];
     }
-    const powerButton = document.getElementById("deskPowerAction");
-    if (powerButton) {
-      powerButton.addEventListener("click", () => setLaptopPower(true), { once: false });
-    }
   }
 
   function loadFurniture() {
@@ -677,7 +679,7 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
       { id:"bed", url:ASSETS.bed, position:[-.78,0,.08], rotation:Math.PI / 2, scale:.88, focusY:.56 },
       { id:"wardrobe", url:ASSETS.wardrobe, position:[1.12,0,-.12], rotation:-Math.PI / 2, scale:.92, focusY:1.0 },
       { id:"desk", url:ASSETS.desk, position:[.47,0,-1.42], rotation:Math.PI, scale:.78, focusY:.62 },
-      { id:"laptop", url:ASSETS.laptop, position:[.47,.79,-1.47], rotation:Math.PI, scale:.6, focusY:.25 },
+      { id:"laptop", url:ASSETS.laptop, position:[.47,.62,-1.47], rotation:Math.PI, scale:.6, focusY:.25 },
       { id:"plant", url:ASSETS.plant, position:[-1.12,0,1.36], rotation:0, scale:.72, focusY:.9 },
       { id:"chair", url:ASSETS.chair, position:[.58,0,-.67], rotation:Math.PI, scale:.78, focusY:.62 }
     ];
@@ -693,7 +695,8 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
         assetGroups.plantBack = clone;
         focusPoints.plantBack = new THREE.Vector3(1.13, .6, -1.72);
       }
-      assetsLoaded = groups.filter(Boolean).length + (assetGroups.plantBack ? 1 : 0);
+      assetsLoaded = groups.filter(Boolean).length;
+      furnitureReady = true;
       loaderCount.textContent = assetsLoaded + " / 6";
       if (assetFailures === 0) {
         loaderTitle.textContent = "Ruang 3D siap";
@@ -803,12 +806,8 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
       group.scale.setScalar(scaleValue);
     });
 
-    const cameraFrom = new THREE.Vector3(0, 7.4, .4);
-    const cameraTo = new THREE.Vector3(1.08, 1.62, 2.88);
-    const cameraTargetFrom = new THREE.Vector3(0, 0, 0);
-    const cameraTargetTo = new THREE.Vector3(.05, .95, -.6);
-    camera.position.lerpVectors(cameraFrom, cameraTo, smoothstep(0, 1, positionProgress));
-    camera.lookAt(cameraTargetFrom.clone().lerp(cameraTargetTo, smoothstep(0, 1, positionProgress)));
+    camera.position.copy(introPositionCurve.getPoint(positionProgress));
+    camera.lookAt(introTargetCurve.getPoint(positionProgress));
     camera.fov = lerp(38, 46, smoothstep(2.7, 6.7, introTime));
     camera.updateProjectionMatrix();
 
