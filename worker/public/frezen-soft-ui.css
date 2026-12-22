@@ -368,3 +368,20 @@ body:has(.room-scene) details[open] summary::after{content:"";width:10px;height:
 #frezen-script-obfuscation-status strong{color:#f0f5fa!important}
 #frezen-script-obfuscation-status .pill{background:rgba(120,173,255,.10)!important;border-color:rgba(120,173,255,.24)!important;color:#c8ddf5!important}
 @media(max-width:650px){.frezen-source-editor-backdrop,.frezen-obf-viewer-backdrop{padding:8px!important;align-items:flex-end!important}.frezen-source-editor,.frezen-obf-viewer{height:min(94svh,920px)!important;border-radius:16px!important}.frezen-source-head,.frezen-obf-head{padding:13px!important}.frezen-source-editor textarea,.frezen-obf-code{font-size:11px!important;padding:12px!important}.frezen-source-foot,.frezen-obf-foot{padding:10px!important;gap:6px!important}.frezen-source-foot button,.frezen-obf-foot button{min-width:0;padding:0 8px!important;font-size:11px!important}.frezen-source-tabs{padding:9px!important}.frezen-source-tab{padding:8px 10px!important;font-size:11px!important}}
+
+/* Final accent alignment for the embedded Pixel Lab theme and room scene. */
+body:has(.room-scene)::before{background:radial-gradient(ellipse at 78% 8%,rgba(120,173,255,.14),transparent 36%),radial-gradient(ellipse at 8% 48%,rgba(105,201,157,.10),transparent 34%),radial-gradient(ellipse at 65% 92%,rgba(242,200,91,.07),transparent 38%),linear-gradient(180deg,#091321 0%,#0b1725 52%,#091321 100%)!important}
+body:has(.room-scene)::after{background-image:linear-gradient(rgba(148,176,203,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(148,176,203,.045) 1px,transparent 1px)!important}
+.app .step{background:rgba(242,200,91,.08)!important;border-color:rgba(242,200,91,.24)!important;color:var(--fz-yellow)!important}
+.app .eyebrow-mark{background:rgba(242,200,91,.10)!important;border-color:rgba(242,200,91,.24)!important;color:var(--fz-yellow)!important}
+.app .field-label{color:#dce7f1!important}
+.app .option label{color:#b8c9d8!important}
+.app .check-row input{accent-color:var(--fz-yellow)!important}
+.app .generate-note{color:#95a9bd!important}
+.app .loading-spinner{border-color:rgba(120,173,255,.18)!important;border-top-color:var(--fz-yellow)!important}
+.app .pixel-mark{background:rgba(120,173,255,.12)!important}
+.app .pixel-mark:before{background:linear-gradient(90deg,var(--fz-blue) 25%,transparent 25% 50%,var(--fz-green) 50% 75%,transparent 75%),linear-gradient(var(--fz-green) 25%,transparent 25% 50%,var(--fz-yellow) 50% 75%,transparent 75%)!important;box-shadow:0 0 30px rgba(120,173,255,.20)!important}
+.app .download.primary{background:linear-gradient(110deg,var(--fz-yellow),#f7dc8b)!important;border-color:transparent!important;color:#1b2634!important}
+.app .panel-head{border-bottom-color:var(--fz-line)!important}
+.app .model-tag{background:rgba(105,201,157,.08)!important;border-color:rgba(105,201,157,.23)!important;color:#a7e0c0!important}
+.app .top-link:hover{background:rgba(120,173,255,.08)!important;color:var(--fz-yellow)!important}
