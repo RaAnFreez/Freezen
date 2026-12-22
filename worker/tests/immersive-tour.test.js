@@ -49,6 +49,7 @@ describe("Frezen realistic scroll-driven room tour", () => {
     expect(js).toContain("setFreeOrbit(true)");
     expect(js).toContain("setFreeOrbit(false)");
     expect(css).toContain("@media(prefers-reduced-motion:reduce)");
-    expect(js).toContain("window.matchMedia("(prefers-reduced-motion: reduce)")");
+    expect(js).toContain('window.matchMedia("(prefers-reduced-motion: reduce)")');
+    expect(js).toContain('window.matchMedia("(pointer: coarse)")');
   });
 });
