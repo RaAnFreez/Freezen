@@ -315,3 +315,5 @@ body:has(.room-scene) summary::after{content:"";width:10px;height:2px;border-rad
 body:has(.room-scene) details:not([open]) summary::before{content:"";position:absolute;right:23px;top:50%;width:2px;height:10px;border-radius:99px;background:var(--fz-yellow);transform:translateY(-50%)}
 body:has(.room-scene) .screen-workspace:active{transform:scale(.98)}
 @media(prefers-reduced-motion:reduce){body:has(.room-scene),body:has(.room-scene).page-exit{transition:none!important;transform:none!important;filter:none!important;opacity:1!important}}
+
+body:has(.room-scene) details[open] summary::after{content:"";width:10px;height:2px;border-radius:99px;background:var(--fz-yellow)}
