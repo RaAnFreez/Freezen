@@ -120,7 +120,7 @@
 
     const filterProviders = () => {
       const sid = service.value;
-      [...provider.options].forEach((option) => { const ownerLayanan = option.dataset.service || ''; option.hidden = Boolean(sid && ownerLayanan && ownerLayanan !== sid); });
+      [...provider.options].forEach((option) => { const ownerService = option.dataset.service || ''; option.hidden = Boolean(sid && ownerService && ownerService !== sid); });
       if (provider.selectedOptions[0]?.hidden) provider.selectedIndex = [...provider.options].findIndex((option) => !option.hidden);
     };
     service.onchange = filterProviders;
@@ -140,7 +140,7 @@
       const input = modal.querySelector('#new-folder-name');
       const name = input.value.trim();
       if (!name) return;
-      try { const data = await api('/api/v1/key-control/folders', { method:'POST', body: JSON.stringify({ name }) }); await loadOptions(); folder.innerHTML = `<option value="">None</option>${state.options.folders.map((f) => `<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('')}`; folder.value = data.folder.id; input.value = ''; showMessage('Folder berhasil dibuat.', 'ok'); } catch (error) { showError(error); }
+      try { const data = await api('/api/v1/key-control/folders', { method:'POST', body: JSON.stringify({ name }) }); await loadOptions(); folder.innerHTML = `<option value="">Tidak ada</option>${state.options.folders.map((f) => `<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('')}`; folder.value = data.folder.id; input.value = ''; showMessage('Folder berhasil dibuat.', 'ok'); } catch (error) { showError(error); }
     };
 
     modal.querySelector('#create-key-form').onsubmit = async (event) => {

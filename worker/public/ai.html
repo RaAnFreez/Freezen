@@ -34,15 +34,15 @@
 <body>
   <div class="app">
     <aside class="sidebar">
-      <a class="brand" href="/" aria-label="Pixel Lab home">
+      <a class="brand" href="/" aria-label="Beranda Pixel Lab">
         <span class="brand-mark">F</span>
         <span><span class="brand-name">FREZEN</span><span class="brand-sub">PIXEL LAB</span></span>
       </a>
-      <div class="side-kicker">Workspace</div>
+      <div class="side-kicker">RUANG KERJA</div>
       <a class="side-link active" href="/ai"><span class="glyph"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></g></svg></span>Generator aset</a>
       <a class="side-link" href="#library"><span class="glyph"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 5.5V21M8 7h8M8 11h8"/></g></svg></span>Koleksi lokal</a>
       <div class="side-divider"></div>
-      <div class="side-kicker">Categories</div>
+      <div class="side-kicker">KATEGORI</div>
       <a class="side-link" href="#generator" data-side-category="character"><span class="glyph"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/></g></svg></span>Karakter</a>
       <a class="side-link" href="#generator" data-side-category="prop"><span class="glyph"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="M3 8v9l9 5 9-5V8M12 13v9"/></g></svg></span>Properti & item</a>
       <a class="side-link" href="#generator" data-side-category="nature"><span class="glyph"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4C10 4 4 8 4 15a5 5 0 0 0 5 5c7 0 11-7 11-16Z"/><path d="M4 20c3-5 7-8 12-11"/></g></svg></span>Alam & tanaman</a>
@@ -77,7 +77,7 @@
       <section class="workspace" id="generator">
         <section class="panel">
           <div class="panel-head">
-            <div><div class="panel-title">Buat aset baru</div><div class="panel-desc">Atur jenis asset dan art direction</div></div>
+            <div><div class="panel-title">Buat aset baru</div><div class="panel-desc">Atur kategori aset dan arah visual</div></div>
             <span class="step">01 / BUAT</span>
           </div>
           <form class="form-body" id="generateForm">
@@ -102,7 +102,7 @@
                 <option value="fal">fal.ai · FLUX.3 Klein</option>
                 <option value="puter">Puter.js · akun pengguna (opsional)</option>
               </select>
-              <div class="field-hint" id="providerUsage">Memeriksa provider dan kuota...</div>
+              <div class="field-hint" id="providerUsage">Memeriksa penyedia dan kuota…</div>
               <label class="check-row" id="paidConsentWrap" hidden>
                 <input type="checkbox" id="paidUsageConsent">
                 <span>Request ini dapat memakai saldo berbayar fal.ai. Penggunaan memerlukan persetujuan pemilik akun dan orang tua/wali.</span>
@@ -138,12 +138,12 @@
             </div>
 
             <div class="field-label"><label for="prompt">Deskripsikan aset</label><span class="field-hint">Jelaskan dengan detail</span></div>
-            <textarea id="prompt" maxlength="550" required placeholder="Contoh: farmer kecil bertopi jerami dengan warna alami yang saling serasi..."></textarea>
+            <textarea id="prompt" maxlength="550" required placeholder="Contoh: petani kecil bertopi jerami dengan palet warna alami…"></textarea>
             <div class="counter"><span id="promptCount">0</span> / 550</div>
 
             <div class="avoid">
               <div class="field-label"><label for="avoid">Hindari (opsional)</label><span class="field-hint">Detail yang dihindari</span></div>
-              <input id="avoid" maxlength="100" placeholder="Contoh: realistic texture, extra limbs, text, blurry edges">
+              <input id="avoid" maxlength="100" placeholder="Contoh: tekstur realistis, anggota tubuh tambahan, teks, tepi buram">
             </div>
 
             <div class="options">
@@ -185,13 +185,13 @@
               <div class="option">
                 <label for="style">Gaya visual</label>
                 <select id="style">
-                  <option value="handcrafted">Handcrafted 16-bit</option>
-                  <option value="cozy-farm">Cozy farm RPG</option>
-                  <option value="classic-rpg">Classic RPG</option>
-                  <option value="fantasy">Fantasy adventure</option>
-                  <option value="dark-dungeon">Dark dungeon</option>
-                  <option value="sci-fi">Retro sci-fi</option>
-                  <option value="cute">Cute & colorful</option>
+                  <option value="handcrafted">Pixel art 16-bit buatan tangan</option>
+                  <option value="cozy-farm">RPG pertanian yang hangat</option>
+                  <option value="classic-rpg">RPG klasik</option>
+                  <option value="fantasy">Petualangan fantasi</option>
+                  <option value="dark-dungeon">Ruang bawah tanah gelap</option>
+                  <option value="sci-fi">Fiksi ilmiah retro</option>
+                  <option value="cute">Imut dan penuh warna</option>
                 </select>
               </div>
               <div class="option">
@@ -209,9 +209,9 @@
               <div class="option">
                 <label for="background">Latar aset</label>
                 <select id="background">
-                  <option value="dark" selected>Dark charcoal</option>
-                  <option value="solid">Warm light</option>
-                  <option value="transparent-key">Transparent</option>
+                  <option value="dark" selected>Arang gelap</option>
+                  <option value="solid">Terang hangat</option>
+                  <option value="transparent-key">Transparan</option>
                 </select>
               </div>
               <div class="option">
@@ -257,10 +257,10 @@
             <div class="suggestions">
               <div class="field-label"><span>Prompt cepat</span><span class="field-hint">Pilih untuk memakai</span></div>
               <div class="suggestion-row" id="suggestions">
-                <button class="suggestion" type="button" data-prompt="a small farmer character wearing a straw hat, carrying a wooden hoe, front view">Farmer</button>
-                <button class="suggestion" type="button" data-prompt="a tiny oak tree with a thick trunk and leafy green crown, isolated sprite">Oak tree</button>
-                <button class="suggestion" type="button" data-prompt="a golden harvest basket filled with red apples and wheat">Harvest basket</button>
-                <button class="suggestion" type="button" data-prompt="a blue magical potion bottle with a cork stopper and bright highlight">Potion</button>
+                <button class="suggestion" type="button" data-prompt="a small farmer character wearing a straw hat, carrying a wooden hoe, front view">Petani</button>
+                <button class="suggestion" type="button" data-prompt="a tiny oak tree with a thick trunk and leafy green crown, isolated sprite">Pohon oak</button>
+                <button class="suggestion" type="button" data-prompt="a golden harvest basket filled with red apples and wheat">Keranjang panen</button>
+                <button class="suggestion" type="button" data-prompt="a blue magical potion bottle with a cork stopper and bright highlight">Ramuan</button>
               </div>
             </div>
           </div>
@@ -869,9 +869,9 @@
 
       function styleLabel(style) {
         const labels = {
-          handcrafted: "Handcrafted 16-bit", "cozy-farm": "Cozy farm RPG",
-          "classic-rpg": "Classic RPG", fantasy: "Fantasy", "dark-dungeon": "Dark dungeon",
-          "sci-fi": "Retro sci-fi", cute: "Cute & colorful"
+          handcrafted: "Pixel art 16-bit buatan tangan", "cozy-farm": "RPG pertanian yang hangat",
+          "classic-rpg": "RPG klasik", fantasy: "Fantasy", "dark-dungeon": "Ruang bawah tanah gelap",
+          "sci-fi": "Fiksi ilmiah retro", cute: "Imut dan penuh warna"
         };
         return labels[style] || "Pixel art";
       }
@@ -1086,7 +1086,7 @@
         clearNotice();
         loadingOverlay.classList.add("show");
         $("#generateIcon").innerHTML = '<span class="spinner"></span>';
-        $("#generateLabel").textContent = "Generating...";
+        $("#generateLabel").textContent = "Sedang membuat…";
         try {
           if (body.referenceImage) {
             body.referenceImage = await resizeReferenceSource(
