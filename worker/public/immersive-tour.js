@@ -706,6 +706,7 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
         loaderDetail.textContent = assetFailures + " model tidak tersedia";
       }
       renderer.shadowMap.needsUpdate = true;
+      maybeFreezeShadowMap();
       window.setTimeout(() => loaderPanel.classList.add("is-ready"), 900);
     });
   }
@@ -810,6 +811,7 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
     camera.lookAt(introTargetCurve.getPoint(positionProgress));
     camera.fov = lerp(38, 46, smoothstep(2.7, 6.7, introTime));
     camera.updateProjectionMatrix();
+    applyMoodBlend("afternoon", "golden", positionProgress);
 
     updateIntroUI(introTime);
     if (introTime >= INTRO_DURATION) finishIntro();
@@ -826,13 +828,21 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
     introPhase.textContent = phase;
   }
 
+  function maybeFreezeShadowMap() {
+    if (!introFinished || !furnitureReady || !renderer) return;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
+  }
+
   function finishIntro() {
     if (introFinished) return;
     introFinished = true;
     introTime = INTRO_DURATION;
+    applyIntro(INTRO_DURATION);
     introProgress.classList.add("is-done");
     const first = getChapterPose(0);
     if (first) applyCameraPose(first, true);
+    maybeFreezeShadowMap();
   }
 
   function startIntro() {
@@ -1189,9 +1199,9 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
 
     const introParam = SKIP_INTRO || REDUCED_MOTION;
     if (introParam) {
-      introFinished = true;
-      introTime = INTRO_DURATION;
-      applyIntro(INTRO_DURATION);
+      introFinished = false;
+      introTime = 0;
+      startIntro();
       finishIntro();
     } else {
       startIntro();
