@@ -11,17 +11,17 @@ describe('Provider UI scope', () => {
     const services = read('public/dashboard/service-panel.js');
     const safe = read('public/dashboard/safelinku-panel.js');
 
-    expect(main).toContain("['services','Services'");
-    expect(main).toContain("['provider','Provider'");
-    expect(provider).toContain('New Provider');
-    expect(provider).toContain('Service');
-    expect(provider).toContain('Provider type');
-    expect(provider).toContain('SafeLinkU integration');
+    expect(main).toContain("['services','Layanan'");
+    expect(main).toContain("['provider','Penyedia'");
+    expect(provider).toContain('Buat penyedia');
+    expect(provider).toContain('Layanan');
+    expect(provider).toContain('Jenis penyedia');
+    expect(provider).toContain('Integrasi SafeLinkU');
     expect(provider).not.toContain('Custom slug');
     expect(provider).not.toContain('Generated key link');
     expect(provider).not.toContain('/get-key/');
-    expect(services).toContain('Configured Link');
-    expect(services).toContain('Service Slug');
+    expect(services).toContain('Tautan yang dikonfigurasi');
+    expect(services).toContain('Slug layanan');
     expect(services).toContain('/get-key/');
     expect(safe).not.toContain('Partner Programs');
   });

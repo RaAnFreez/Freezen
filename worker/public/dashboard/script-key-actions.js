@@ -45,13 +45,13 @@
     const keyButton = document.createElement('button');
     keyButton.type = 'button';
     keyButton.className = 'lua-btn primary';
-    keyButton.textContent = 'Generate Key';
+    keyButton.textContent = 'Buat kunci';
     keyButton.dataset.frezenKeyAction = scriptId;
 
     const deleteButton = document.createElement('button');
     deleteButton.type = 'button';
     deleteButton.className = 'lua-btn';
-    deleteButton.textContent = 'Delete';
+    deleteButton.textContent = 'Hapus';
     deleteButton.style.color = '#ffb4b4';
     deleteButton.dataset.frezenDeleteAction = scriptId;
 
@@ -70,32 +70,32 @@
         const created = await window.FrezenIntegration.generateKeyForScript(scriptId, { days: 30, hours: 0, minutes: 0 });
         const key = created?.license_key;
         const scriptName = created?.binding?.script?.name || 'script';
-        if (!key) throw new Error('Key creation succeeded but no key was returned.');
+        if (!key) throw new Error('Kunci berhasil dibuat, tetapi server tidak mengembalikan nilai kunci.');
         try {
           await navigator.clipboard?.writeText(key);
-          setStatus(`Key created for ${scriptName} and copied to clipboard:\n${key}`);
+          setStatus(`Kunci untuk ${scriptName} berhasil dibuat dan disalin:\n${key}`);
         } catch {
-          setStatus(`Key created for ${scriptName}:\n${key}`);
+          setStatus(`Kunci untuk ${scriptName} berhasil dibuat:\n${key}`);
         }
         return;
       }
 
       // Compatibility fallback if the integration hub has not loaded yet.
       const scriptData = await api(`/api/v1/scripts/${encodeURIComponent(scriptId)}`);
-      if (!scriptData?.script) throw new Error('Script not found.');
+      if (!scriptData?.script) throw new Error('Script tidak ditemukan.');
       const script = scriptData.script;
       const options = await api('/api/v1/key-control/options');
       const provider = (options?.providers || []).find((item) => String(item.service_id || '') === String(script.service_id || ''));
-      if (!provider) throw new Error('No active provider is linked to this script service.');
+      if (!provider) throw new Error('Belum ada penyedia aktif yang terhubung dengan layanan Script ini.');
       const created = await api('/api/v1/key-control/keys', {
         method: 'POST',
         body: JSON.stringify({ provider_id: provider.id, service_id: script.service_id, key_name: `${script.name} key`, days: 30, hours: 0, minutes: 0, max_devices: Math.max(1, Number(provider.max_hwids_per_key || 1)), forever: false }),
       });
       const key = created?.license_key;
-      if (!key) throw new Error('Key creation succeeded but no key was returned.');
-      setStatus(`Key created for ${script.name}:\n${key}`);
+      if (!key) throw new Error('Kunci berhasil dibuat, tetapi server tidak mengembalikan nilai kunci.');
+      setStatus(`Kunci untuk ${script.name} berhasil dibuat:\n${key}`);
     } catch (error) {
-      setStatus(error.message || 'Unable to generate key.', true);
+      setStatus(error.message || 'Kunci tidak dapat dibuat.', true);
     } finally {
       button.disabled = false;
     }
@@ -103,15 +103,15 @@
 
   async function deleteScript(scriptId, button) {
     if (button.disabled) return;
-    if (!window.confirm('Delete this script and all stored versions? This cannot be undone.')) return;
+    if (!window.confirm('Hapus Script ini beserta seluruh versinya? Tindakan ini tidak dapat dibatalkan.')) return;
     button.disabled = true;
     try {
       await api(`/api/v1/scripts/${encodeURIComponent(scriptId)}`, { method: 'DELETE' });
-      setStatus('Script deleted.');
+      setStatus('Script berhasil dihapus.');
       const card = button.closest('.lua-card');
       card?.remove();
     } catch (error) {
-      setStatus(error.message || 'Unable to delete script.', true);
+      setStatus(error.message || 'Script tidak dapat dihapus.', true);
       button.disabled = false;
     }
   }

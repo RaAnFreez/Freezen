@@ -9,11 +9,11 @@ describe('SafeLinkU integration delete UI', () => {
     const panel = read('public/dashboard/safelinku-panel.js');
     const html = read('public/dashboard/index.html');
 
-    expect(panel).toContain('Delete Integration');
+    expect(panel).toContain('Hapus integrasi');
     expect(panel).toContain('localStorage.removeItem(META_KEY)');
     expect(panel).toContain('localStorage.removeItem(CHECKPOINTS_KEY)');
     expect(panel).toContain('/api/v1/safelinku/checkpoints/');
-    expect(panel).toContain('The Cloudflare Worker secret is not deleted');
+    expect(panel).toContain('Secret Cloudflare Worker tidak ikut dihapus');
     expect(panel).toContain('Worker Secret');
     expect(html).toMatch(/safelinku-panel\.js\?v=(?:provider-getkey-v|key-control-v)\d+/);
   });

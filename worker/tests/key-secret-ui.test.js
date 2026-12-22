@@ -10,9 +10,9 @@ describe('key secret dashboard controls', () => {
     const bridge = read('public/dashboard/key-secret-ui.js');
     expect(html).toContain('/dashboard/key-secret-ui.js?v=key-secret-v1');
     expect(bridge).toContain('/secret`');
-    expect(bridge).toContain('View Key');
-    expect(bridge).toContain('Copy Key');
-    expect(bridge).toContain('Delete');
+    expect(bridge).toContain('Lihat kunci');
+    expect(bridge).toContain('Salin kunci');
+    expect(bridge).toContain('Hapus');
     expect(bridge).not.toContain('Copy ID');
   });
 });

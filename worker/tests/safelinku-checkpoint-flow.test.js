@@ -36,11 +36,11 @@ describe('SafeLinkU checkpoint link flow', () => {
     const panel = read('public/dashboard/safelinku-panel.js');
     const provider = read('public/dashboard/provider-flow-enhancer.js');
     expect(panel).toContain('/api/v1/safelinku/checkpoints/create');
-    expect(panel).toContain('Generated at GetKey launch');
-    expect(panel).toContain('Delete Integration');
+    expect(panel).toContain('Dibuat saat alur Get Key dimulai');
+    expect(panel).toContain('Hapus integrasi');
     expect(provider).toContain('/api/v1/safelinku/checkpoints');
     expect(provider).toContain('data.service.slug');
-    expect(provider).toContain('backend SafeLinkU checkpoints');
+    expect(provider).toContain('checkpoint dari backend');
   });
 
   it('requires the server-side one-time verification token before advancing a checkpoint', () => {

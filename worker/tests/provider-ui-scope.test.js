@@ -15,18 +15,18 @@ describe('Provider, Services and SafeLinkU dashboard scope', () => {
 
     expect(hasDashboardAsset(html, 'provider-panel.js')).toBe(true);
     expect(hasDashboardAsset(html, 'service-panel.js')).toBe(true);
-    expect(main).toContain("['provider','Provider'");
-    expect(main).toContain("['services','Services'");
+    expect(main).toContain("['provider','Penyedia'");
+    expect(main).toContain("['services','Layanan'");
     expect(provider).not.toContain('Custom slug');
     expect(provider).not.toContain('Generated key link');
     expect(provider).not.toContain('/get-key/');
-    expect(provider).toContain('SafeLinkU integration');
+    expect(provider).toContain('Integrasi SafeLinkU');
     expect(provider).toContain('service_id');
-    expect(services).toContain('Configured Link');
+    expect(services).toContain('Tautan yang dikonfigurasi');
     expect(services).toContain('/get-key/');
-    expect(services).toContain('Service Slug');
-    expect(services).toContain('Premium Service');
-    expect(services).toContain('Keyless Mode');
+    expect(services).toContain('Slug layanan');
+    expect(services).toContain('Layanan premium');
+    expect(services).toContain('Mode tanpa kunci');
     expect(safe).not.toContain('Partner Programs');
   });
 });

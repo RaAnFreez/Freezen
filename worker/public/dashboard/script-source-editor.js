@@ -93,7 +93,7 @@
         if (!meta?.id) return;
         const actions = card.querySelector('.lua-actions');
         addButton(actions, 'lua-btn', 'Edit Source', () => openEditor('scripts', scriptId, meta.id), `lua-edit-${meta.id}`);
-        addButton(actions, 'lua-btn', 'Delete Version', () => deleteVersion('scripts', scriptId, meta.id, version), `lua-delete-${meta.id}`);
+        addButton(actions, 'lua-btn', 'Hapus versi', () => deleteVersion('scripts', scriptId, meta.id, version), `lua-delete-${meta.id}`);
       });
 
       const deliveryId = state.lastDeliveryId;
@@ -125,14 +125,14 @@
     const bg = document.createElement('div');
     bg.className = 'frezen-source-editor-backdrop';
     bg.innerHTML = `<section class="frezen-source-editor">
-      <header class="frezen-source-head"><div><h3>${esc(title)}</h3><p>${esc(subtitle)}</p></div><button type="button" data-close>×</button></header>
-      <div class="frezen-source-tabs"><button type="button" class="frezen-source-tab active" data-tab="source">Source Code</button><button type="button" class="frezen-source-tab" data-tab="obfuscated">Obfuscated Result</button></div>
+      <header class="frezen-source-head"><div><h3>${esc(title)}</h3><p>${esc(subtitle)}</p></div><button type="button" data-close aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18"/></g></svg></button></header>
+      <div class="frezen-source-tabs"><button type="button" class="frezen-source-tab active" data-tab="source">Kode sumber</button><button type="button" class="frezen-source-tab" data-tab="obfuscated">Hasil obfuscation</button></div>
       <div class="frezen-source-meta" data-meta></div>
-      <div class="frezen-source-import" data-source-import hidden><button type="button" data-import-source>Import Source .lua</button><input type="file" data-source-file accept=".lua,text/plain" hidden><span data-source-import-status>Choose the original/plain Lua source.</span></div>
+      <div class="frezen-source-import" data-source-import hidden><button type="button" data-import-source>Impor sumber .lua</button><input type="file" data-source-file accept=".lua,text/plain" hidden><span data-source-import-status>Pilih file sumber Lua asli yang belum di-obfuscate.</span></div>
       <textarea data-source spellcheck="false"></textarea>
       <textarea data-obfuscated spellcheck="false" readonly hidden></textarea>
-      <div class="frezen-source-note">Save always regenerates the obfuscated payload from the Source Code and keeps the same version number. The generated obfuscated result is read-only in this editor.</div>
-      <footer class="frezen-source-foot"><button type="button" data-close>Cancel</button><button type="button" class="danger" data-delete>Delete Version</button><button type="button" class="primary" data-save>Save & Re-obfuscate</button></footer>
+      <div class="frezen-source-note">Simpan akan membuat ulang hasil obfuscation dari kode sumber dan mempertahankan nomor versi yang sama. Hasil obfuscation hanya dapat dibaca dari editor ini.</div>
+      <footer class="frezen-source-foot"><button type="button" data-close>Tutup</button><button type="button" class="danger" data-delete>Hapus versi</button><button type="button" class="primary" data-save>Simpan & obfuscate ulang</button></footer>
     </section>`;
     document.body.appendChild(bg);
     return bg;
@@ -147,18 +147,18 @@
       if (!data) return;
       remember(type, data);
       const version = data.version || {};
-      const bg = modal(type === 'scripts' ? 'Lua Script Editor' : 'Script Delivery Editor', `${version.version || 'Version'} · original + generated obfuscation`);
+      const bg = modal(type === 'scripts' ? 'Editor Script Lua' : 'Editor Distribusi Script', `${version.version || 'Versi'} · sumber asli + hasil obfuscation`);
       const source = bg.querySelector('[data-source]');
       const obfuscated = bg.querySelector('[data-obfuscated]');
       const meta = bg.querySelector('[data-meta]');
       source.value = data.source?.content || '';
       obfuscated.value = data.payload?.content || '';
-      meta.innerHTML = `<span class="frezen-source-pill">${esc(version.version || 'unknown version')}</span><span class="frezen-source-pill">${esc(data.source?.size_bytes || 0)} B source</span><span class="frezen-source-pill">${esc(data.payload?.size_bytes || 0)} B output</span><span class="frezen-source-pill ok">${data.payload?.obfuscation_verified ? 'Advanced v1.1 · Very High · 100%' : 'Legacy payload · save to regenerate'}</span>`;
+      meta.innerHTML = `<span class="frezen-source-pill">${esc(version.version || 'versi tidak diketahui')}</span><span class="frezen-source-pill">${esc(data.source?.size_bytes || 0)} B sumber</span><span class="frezen-source-pill">${esc(data.payload?.size_bytes || 0)} B hasil</span><span class="frezen-source-pill ok">${data.payload?.obfuscation_verified ? 'Advanced v1.1 · Sangat tinggi · 100%' : 'Payload lama · simpan untuk membuat ulang'}</span>`;
       if (!data.source?.available) {
         source.value = '';
         source.placeholder = data.source?.reason === 'SOURCE_CONTENT_IS_OBFUSCATED'
           ? 'Source Code is unavailable for this old version because the stored source was already obfuscated. Import or paste the original Lua source to repair this version.'
-          : 'Original source is unavailable for this version. Import or paste the original Lua source to repair this version.';
+          : 'Sumber asli tidak tersedia untuk versi ini. Impor atau tempel kode Lua asli untuk memperbaikinya.';
         const importBox = bg.querySelector('[data-source-import]');
         const importButton = bg.querySelector('[data-import-source]');
         const importFile = bg.querySelector('[data-source-file]');
@@ -171,11 +171,11 @@
           const text = await file.text();
           const normalizedText = text.replace(/^\uFEFF/, '').trimStart();
           if (normalizedText.startsWith('-- This file obfuscation with Frezen Obfuscation') || normalizedText.startsWith('-- FREZEN_OBFUSCATION: ADVANCED_V11|VERY_HIGH|100|XOR')) {
-            importStatus.textContent = 'Rejected: this file is already obfuscated. Choose the original Lua source.';
+            importStatus.textContent = 'Ditolak: file ini sudah di-obfuscate. Pilih sumber Lua asli.';
             return;
           }
           source.value = text;
-          importStatus.textContent = `${file.name} loaded as Source Code.`;
+          importStatus.textContent = `${file.name} dimuat sebagai kode sumber.`;
         };
       }
 
@@ -190,9 +190,9 @@
       bg.querySelectorAll('[data-close]').forEach((button) => button.addEventListener('click', close));
 
       bg.querySelector('[data-save]').onclick = async () => {
-        if (!source.value.trim()) return alert('Original source is required.');
+        if (!source.value.trim()) return alert('Kode sumber asli wajib diisi.');
         const button = bg.querySelector('[data-save]');
-        button.disabled = true; button.textContent = 'Obfuscating…';
+        button.disabled = true; button.textContent = 'Sedang melakukan obfuscation…';
         try {
           const endpoint = type === 'scripts'
             ? `/api/v1/scripts/${encodeURIComponent(scriptId)}/versions/${encodeURIComponent(versionId)}`
@@ -201,8 +201,8 @@
           close();
           refreshPanel(type);
         } catch (error) {
-          alert(`Save failed: ${error.message}`);
-          button.disabled = false; button.textContent = 'Save & Re-obfuscate';
+          alert(`Gagal menyimpan: ${error.message}`);
+          button.disabled = false; button.textContent = 'Simpan & obfuscate ulang';
         }
       };
 
@@ -210,12 +210,12 @@
         await deleteVersion(type, scriptId, versionId, version.version, bg);
       };
     } catch (error) {
-      alert(`Editor failed: ${error.message}`);
+      alert(`Editor gagal dibuka: ${error.message}`);
     }
   }
 
   async function deleteVersion(type, scriptId, versionId, version, bg = null) {
-    if (!confirm(`Delete version ${version || versionId}? This permanently removes its stored source and obfuscated payload.`)) return;
+    if (!confirm(`Hapus versi ${version || versionId}? Sumber dan hasil obfuscation yang tersimpan akan dihapus permanen.`)) return;
     try {
       const endpoint = type === 'scripts'
         ? `/api/v1/scripts/${encodeURIComponent(scriptId)}/versions/${encodeURIComponent(versionId)}`
@@ -224,7 +224,7 @@
       if (bg) bg.remove();
       refreshPanel(type);
     } catch (error) {
-      alert(`Delete failed: ${error.message}`);
+      alert(`Gagal menghapus versi: ${error.message}`);
     }
   }
 

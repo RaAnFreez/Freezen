@@ -26,7 +26,7 @@
         replaying = true;
         target.click();
       } catch {
-        alert('Unable to save the current dashboard state. Please refresh and try again.');
+        alert('Perubahan workspace tidak dapat disimpan. Muat ulang halaman lalu coba lagi.');
       } finally {
         replaying = false;
       }

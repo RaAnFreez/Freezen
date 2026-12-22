@@ -19,7 +19,7 @@ describe('Script loader UI integration', () => {
     expect(bridge).toMatch(/Frezen (?:uses its own keyed loader|keyed loader uses|server-file|compact loader)/i);
     expect(bridge.toLowerCase()).not.toContain('luarmor');
     expect(keyActions).toContain('FrezenIntegration.generateKeyForScript');
-    expect(keyActions).toContain('Generate Key');
+    expect(keyActions).toContain('Buat kunci');
     expect(hub).toContain('/api/v1/dashboard/state');
     expect(hub).toContain('/api/v1/key-system/sync');
     expect(hub).toContain('ensureScriptBinding');
