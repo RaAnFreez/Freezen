@@ -39,10 +39,10 @@ function primaryName(device) {
 function shell() {
   root.innerHTML = `
     <section class="hwid-page">
-      <div class="hwid-head"><div class="hwid-heading"><div class="hwid-shield">HW</div><div><p class="eyebrow">DEVICE SECURITY</p><h2>HWID blacklist</h2><p>HWIDs are recorded automatically when a valid key is used.</p></div></div><button class="hwid-ban" id="hwid-ban">Ban</button></div>
+      <div class="hwid-head"><div class="hwid-heading"><div class="hwid-shield">HW</div><div><p class="eyebrow">KEAMANAN PERANGKAT</p><h2>Daftar blokir HWID</h2><p>HWID dicatat otomatis saat kunci yang valid digunakan.</p></div></div><button class="hwid-ban" id="hwid-ban">Blokir</button></div>
       <div class="hwid-stats" id="hwid-stats"></div>
       <section class="hwid-card">
-        <div class="hwid-toolbar"><div class="hwid-tabs"><button class="hwid-tab active" data-filter="all">All</button><button class="hwid-tab" data-filter="active">Active</button><button class="hwid-tab" data-filter="blocked">Blocked</button></div><div class="hwid-search"><span>Search</span><input id="hwid-search" placeholder="Search username, User ID, HWID, key…" autocomplete="off"><button id="hwid-refresh" title="Refresh">Refresh</button></div></div>
+        <div class="hwid-toolbar"><div class="hwid-tabs"><button class="hwid-tab active" data-filter="all">Semua</button><button class="hwid-tab" data-filter="active">Aktif</button><button class="hwid-tab" data-filter="blocked">Diblokir</button></div><div class="hwid-search"><span>Cari</span><input id="hwid-search" placeholder="Cari nama pengguna, ID, HWID, atau kunci…" autocomplete="off"><button id="hwid-refresh" title="Muat ulang">Muat ulang</button></div></div>
         <div id="hwid-list"></div>
         <div id="hwid-empty" class="hwid-empty" hidden><div class="hwid-empty-icon">HW</div><b>No HWIDs recorded yet</b><span>Use a valid key through the loader to record a device.</span></div>
       </section>
@@ -59,7 +59,7 @@ function renderStats(data) {
   const complete = Number(data?.stats?.identity?.complete ?? devices.filter((d) => String(d.identity_status).toUpperCase() === 'COMPLETE').length);
   const partial = Number(data?.stats?.identity?.partial ?? devices.filter((d) => String(d.identity_status).toUpperCase() === 'PARTIAL').length);
   const missing = Number(data?.stats?.identity?.not_received ?? devices.filter((d) => !String(d.identity_status || '').trim() || String(d.identity_status).toUpperCase() === 'NOT_RECEIVED').length);
-  root.querySelector('#hwid-stats').innerHTML = `<div><span>Recorded</span><strong>${devices.length}</strong><small>devices seen</small></div><div><span>Active</span><strong>${active}</strong><small>allowed devices</small></div><div><span>Blocked</span><strong>${blocked}</strong><small>blacklisted devices</small></div><div><span>Identity ready</span><strong>${complete}</strong><small>${partial} partial · ${missing} missing</small></div>`;
+  root.querySelector('#hwid-stats').innerHTML = `<div><span>Tercatat</span><strong>${devices.length}</strong><small>perangkat terdeteksi</small></div><div><span>Aktif</span><strong>${active}</strong><small>perangkat diizinkan</small></div><div><span>Diblokir</span><strong>${blocked}</strong><small>perangkat diblokir</small></div><div><span>Identitas lengkap</span><strong>${complete}</strong><small>${partial} sebagian · ${missing} missing</small></div>`;
 }
 
 function render(data) {
@@ -73,7 +73,7 @@ function render(data) {
     return `${device.game_username || ''} ${device.game_user_id || ''} ${device.fingerprint || ''} ${device.id || ''} ${device.license_id || ''} ${device.key_name || ''} ${device.service_name || ''}`.toLowerCase().includes(query);
   });
   empty.hidden = devices.length !== 0;
-  if (!items.length && devices.length) { list.innerHTML = '<div class="hwid-no-match">No HWID matches the current filter.</div>'; return; }
+  if (!items.length && devices.length) { list.innerHTML = '<div class="hwid-no-match">Tidak ada HWID yang cocok dengan filter ini.</div>'; return; }
   list.innerHTML = items.map((device) => {
     const status = String(device.status || 'unknown').toLowerCase();
     const action = status === 'blocked' ? 'Unblock' : 'Block';
@@ -87,11 +87,11 @@ function render(data) {
         <b>${escapeHtml(primary)}</b>
         <small>${escapeHtml(username ? `User ID: ${userId || 'Not reported'}` : userId ? `User ID: ${userId}` : 'Username not received')}</small>
         <small>HWID-${escapeHtml(fingerprint || 'UNKNOWN')} · ${escapeHtml(device.key_name || device.license_id || 'Key')}</small>
-        <small>${escapeHtml(device.service_name || 'Service')} · Last seen: ${escapeHtml(device.last_seen || '—')}</small>
+        <small>${escapeHtml(device.service_name || 'Service')} · Terakhir terlihat: ${escapeHtml(device.last_seen || '—')}</small>
       </div></div>
       <div><span class="hwid-status ${identityClass(device)}">${escapeHtml(identity)}</span></div>
       <div><span class="hwid-status ${escapeHtml(status)}">${escapeHtml(status)}</span></div>
-      <div class="hwid-actions"><button class="hwid-action ${status === 'blocked' ? 'unblock' : 'block'}" data-action="${action.toLowerCase()}" data-id="${escapeHtml(device.id)}">${action}</button><button class="hwid-action reset" data-action="reset" data-license="${escapeHtml(device.license_id)}">Reset</button></div>
+      <div class="hwid-actions"><button class="hwid-action ${status === 'blocked' ? 'unblock' : 'block'}" data-action="${action.toLowerCase()}" data-id="${escapeHtml(device.id)}">${action}</button><button class="hwid-action reset" data-action="reset" data-license="${escapeHtml(device.license_id)}">Atur ulang</button></div>
     </article>`;
   }).join('');
   list.querySelectorAll('.hwid-action').forEach((button) => button.onclick = () => performAction(button.dataset.action, button.dataset.id, button.dataset.license));
@@ -100,13 +100,13 @@ function render(data) {
 async function load() {
   shell();
   const list = root.querySelector('#hwid-list');
-  list.innerHTML = '<div class="hwid-loading"><div class="spinner"></div><b>Loading HWIDs…</b></div>';
+  list.innerHTML = '<div class="hwid-loading"><div class="spinner"></div><b>Memuat daftar HWID…</b></div>';
   try {
     const data = await request('/api/v1/hwid/all');
     devices = Array.isArray(data.devices) ? data.devices : [];
     render(data);
   } catch (error) {
-    list.innerHTML = `<div class="hwid-error"><b>Unable to load HWID data</b><span>${escapeHtml(error.message)}</span></div>`;
+    list.innerHTML = `<div class="hwid-error"><b>Data HWID tidak dapat dimuat</b><span>${escapeHtml(error.message)}</span></div>`;
   }
 }
 
