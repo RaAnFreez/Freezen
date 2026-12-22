@@ -346,3 +346,25 @@ body:has(.room-scene) details[open] summary::after{content:"";width:10px;height:
 .provider-option input[type="checkbox"]:checked{background:var(--fz-green)!important;border-color:var(--fz-green)!important;box-shadow:none!important}
 .provider-test-result{background:#0a1b2b!important;border:1px solid var(--fz-line)!important;border-radius:12px!important;color:#d9e5ee!important}
 .provider-test-result.error{background:rgba(238,142,142,.08)!important;border-color:rgba(238,142,142,.26)!important;color:#f0b1b1!important}
+
+/* Script source editor and obfuscation viewer */
+.frezen-source-editor-backdrop,.frezen-obf-viewer-backdrop{background:rgba(2,9,17,.80)!important;backdrop-filter:blur(8px)!important;z-index:4600!important}
+.frezen-source-editor,.frezen-obf-viewer{background:linear-gradient(150deg,#15293d,#0d1d2d)!important;border:1px solid var(--fz-line-strong)!important;border-radius:19px!important;color:var(--fz-text)!important;box-shadow:0 26px 80px rgba(0,0,0,.52)!important}
+.frezen-source-head,.frezen-obf-head,.frezen-source-tabs,.frezen-source-meta,.frezen-source-foot,.frezen-obf-meta,.frezen-obf-foot,.frezen-source-note,.frezen-source-import{border-color:var(--fz-line)!important}
+.frezen-source-head h3,.frezen-obf-head h3{color:#f0f5fa!important}
+.frezen-source-head p,.frezen-obf-head p,.frezen-source-note,.frezen-source-import span{color:var(--fz-muted)!important}
+.frezen-source-head button,.frezen-obf-head button{display:grid!important;place-items:center!important;width:36px!important;height:36px!important;border:1px solid var(--fz-line)!important;border-radius:10px!important;background:rgba(255,255,255,.035)!important;color:#d7e3ee!important;font-size:0!important}
+.frezen-source-head button svg,.frezen-obf-head button svg{width:17px;height:17px}
+.frezen-source-tab{background:rgba(255,255,255,.045)!important;border:1px solid var(--fz-line)!important;color:#b6c7d7!important;border-radius:10px!important}
+.frezen-source-tab.active{background:rgba(120,173,255,.13)!important;border-color:rgba(120,173,255,.35)!important;color:#edf4fa!important}
+.frezen-source-pill,.frezen-obf-pill{background:rgba(255,255,255,.04)!important;border:1px solid var(--fz-line)!important;color:#bdcddd!important}
+.frezen-source-pill.ok,.frezen-obf-pill.ok{background:rgba(105,201,157,.10)!important;border-color:rgba(105,201,157,.25)!important;color:#a1e0bd!important}
+.frezen-source-pill.warn,.frezen-obf-pill.warn{background:rgba(242,200,91,.09)!important;border-color:rgba(242,200,91,.25)!important;color:#f2d47b!important}
+.frezen-source-editor textarea,.frezen-obf-code{background:#081522!important;color:#e8f0f6!important}
+.frezen-source-import button,.frezen-source-foot button,.frezen-obf-foot button{border:1px solid var(--fz-line)!important;border-radius:10px!important;background:rgba(255,255,255,.045)!important;color:#d9e4ed!important}
+.frezen-source-foot .primary,.frezen-obf-foot .primary{background:linear-gradient(110deg,var(--fz-yellow),#f7dc8b)!important;border-color:transparent!important;color:#1b2634!important}
+.frezen-source-foot .danger{background:rgba(238,142,142,.09)!important;border-color:rgba(238,142,142,.25)!important;color:#f0adad!important}
+#frezen-script-obfuscation-status{background:linear-gradient(120deg,rgba(120,173,255,.09),rgba(105,201,157,.06))!important;border:1px solid rgba(120,173,255,.24)!important;color:#dce8f2!important}
+#frezen-script-obfuscation-status strong{color:#f0f5fa!important}
+#frezen-script-obfuscation-status .pill{background:rgba(120,173,255,.10)!important;border-color:rgba(120,173,255,.24)!important;color:#c8ddf5!important}
+@media(max-width:650px){.frezen-source-editor-backdrop,.frezen-obf-viewer-backdrop{padding:8px!important;align-items:flex-end!important}.frezen-source-editor,.frezen-obf-viewer{height:min(94svh,920px)!important;border-radius:16px!important}.frezen-source-head,.frezen-obf-head{padding:13px!important}.frezen-source-editor textarea,.frezen-obf-code{font-size:11px!important;padding:12px!important}.frezen-source-foot,.frezen-obf-foot{padding:10px!important;gap:6px!important}.frezen-source-foot button,.frezen-obf-foot button{min-width:0;padding:0 8px!important;font-size:11px!important}.frezen-source-tabs{padding:9px!important}.frezen-source-tab{padding:8px 10px!important;font-size:11px!important}}
