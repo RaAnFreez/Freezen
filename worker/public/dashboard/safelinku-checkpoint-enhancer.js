@@ -8,7 +8,7 @@ function patchCheckpointEditor() {
   if (!nameInput || !refInput) return;
 
   const refLabel = refInput.closest('.safelinku-field')?.querySelector('.safelinku-label');
-  if (refLabel) refLabel.textContent = 'SafeLinkU checkpoint URL';
+  if (refLabel) refLabel.textContent = 'URL checkpoint SafeLinkU';
   refInput.placeholder = 'https://safelinku.com/...';
   refInput.type = 'url';
   refInput.setAttribute('inputmode', 'url');
@@ -16,7 +16,7 @@ function patchCheckpointEditor() {
 
   const note = modal.querySelector('.safelinku-note');
   if (note) {
-    note.textContent = 'Paste the real checkpoint URL produced by your SafeLinkU integration. Provider Test will open this exact website after validating the SafeLinkU connection.';
+    note.textContent = 'Masukkan URL checkpoint resmi dari integrasi SafeLinkU. Uji Penyedia akan membuka alamat ini setelah koneksi SafeLinkU berhasil divalidasi.';
   }
 
   const form = modal.querySelector('form');
@@ -26,7 +26,7 @@ function patchCheckpointEditor() {
       if (!/^https:\/\//i.test(value)) {
         event.preventDefault();
         event.stopImmediatePropagation();
-        refInput.setCustomValidity('Use the HTTPS SafeLinkU checkpoint URL.');
+        refInput.setCustomValidity('Gunakan URL checkpoint SafeLinkU dengan HTTPS.');
         refInput.reportValidity();
         setTimeout(() => refInput.setCustomValidity(''), 0);
       }

@@ -1,3 +1,4 @@
+const providerPlusIcon = "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 5v14M5 12h14\"/></g></svg>";
 const PROVIDERS_KEY = 'frezen.providers.v1';
 const CHECKPOINTS_KEY = 'frezen.safelinku.checkpoints.v1';
 
@@ -31,7 +32,7 @@ async function api(path, options = {}) {
 function updateSequenceCount(root) {
   const count = root.querySelector('.provider-sequence-head > span');
   if (!count) return;
-  count.textContent = `${root.querySelectorAll('.provider-checkpoint:checked').length} selected`;
+  count.textContent = `${root.querySelectorAll('.provider-checkpoint:checked').length} dipilih`;
 }
 
 function appendCheckpointRow(root, checkpoint) {
@@ -52,7 +53,7 @@ function appendCheckpointRow(root, checkpoint) {
   row.className = 'provider-checkpoint-row';
   row.dataset.name = `${checkpoint.name || ''} ${checkpoint.id}`.toLowerCase();
   row.innerHTML = `<input class="provider-checkpoint" type="checkbox" value="${checkpoint.id}" checked><span><b></b><small>SafeLinkU checkpoint · ${checkpoint.id}</small></span><strong>+</strong>`;
-  row.querySelector('b').textContent = checkpoint.name || 'GetKey checkpoint';
+  row.querySelector('b').textContent = checkpoint.name || 'Checkpoint Get Key';
   list.prepend(row);
   updateSequenceCount(root);
 }
@@ -61,16 +62,16 @@ async function addGetKeyCheckpoint(root, trigger) {
   if (trigger.dataset.busy === '1') return;
   trigger.dataset.busy = '1';
   const original = trigger.textContent;
-  trigger.textContent = '…';
+  trigger.textContent = 'Memproses…';
 
   try {
     const status = await api('/api/v1/safelinku/status');
     if (!status.configured || !status.api_key_configured) {
-      throw new Error('SafeLinkU API key is not configured on the Worker. Set SAFELINKU_API_KEY first.');
+      throw new Error('Kunci API SafeLinkU belum dikonfigurasi pada Worker. Atur SAFELINKU_API_KEY terlebih dahulu.');
     }
 
-    const defaultName = `GetKey Checkpoint ${new Date().toLocaleString('en-US', { month: 'short', day: 'numeric' })}`;
-    const name = window.prompt('Checkpoint name', defaultName);
+    const defaultName = `GetKey Checkpoint ${new Date().toLocaleString('id-ID', { month: 'short', day: 'numeric' })}`;
+    const name = window.prompt('Nama checkpoint', defaultName);
     if (!name?.trim()) return;
 
     const result = await api('/api/v1/safelinku/checkpoints/create', {
@@ -79,7 +80,7 @@ async function addGetKeyCheckpoint(root, trigger) {
     });
 
     if (result.status !== 'ok' || !result.checkpoint?.id) {
-      throw new Error(result.error || 'SafeLinkU checkpoint creation failed');
+      throw new Error(result.error || 'Pembuatan checkpoint SafeLinkU gagal');
     }
 
     const checkpointData = await api('/api/v1/safelinku/checkpoints');
@@ -98,7 +99,7 @@ async function addGetKeyCheckpoint(root, trigger) {
 
     appendCheckpointRow(root, result.checkpoint);
   } catch (error) {
-    alert(`Add Get-Key checkpoint failed: ${error.message}`);
+    alert(`Gagal menambahkan checkpoint Get Key: ${error.message}`);
   } finally {
     trigger.dataset.busy = '0';
     trigger.textContent = original;
@@ -111,7 +112,7 @@ function bindGetKeyButton(root) {
   button.dataset.getkeyBound = '1';
   button.setAttribute('role', 'button');
   button.setAttribute('tabindex', '0');
-  button.title = 'Add a SafeLinkU Get-Key checkpoint to the sequence';
+  button.title = 'Tambahkan checkpoint SafeLinkU Get Key ke urutan';
   button.addEventListener('click', () => addGetKeyCheckpoint(root, button));
   button.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' || event.key === ' ') {

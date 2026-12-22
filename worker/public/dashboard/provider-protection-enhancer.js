@@ -2,7 +2,7 @@ const ISO_COUNTRY_CODES = 'AF AX AL DZ AS AD AO AI AQ AG AR AM AW AU AT AZ BS BH
 const BROWSERS = [
   'Chrome','Firefox','Safari','Edge','Opera','Brave','Vivaldi','Samsung Internet','UC Browser','QQ Browser','Yandex Browser','DuckDuckGo','Arc','Chromium','Tor Browser','Android Browser','Firefox Focus','Internet Explorer','Facebook In-App Browser','Instagram In-App Browser','TikTok In-App Browser','LinkedIn In-App Browser','Pinterest In-App Browser','Snapchat In-App Browser','Google Search App','WebView','Other/Unknown'
 ];
-const readNames = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch { return null; } })();
+const readNames = (() => { try { return new Intl.DisplayNames(['id'], { type: 'region' }); } catch { return null; } })();
 const countryName = (code) => readNames?.of(code) || code;
 
 function injectStyles() {
@@ -24,7 +24,7 @@ function injectStyles() {
     .provider-protection-picker{margin-top:10px;border:1px solid #332a3d;border-radius:12px;background:#151018;overflow:hidden}
     .provider-protection-picker>summary{list-style:none;cursor:pointer;padding:12px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#eee7f2;font-size:12px;font-weight:700}
     .provider-protection-picker>summary::-webkit-details-marker{display:none}
-    .provider-protection-picker>summary:after{content:'⌄';color:#b56cff;transition:transform .18s}
+    .provider-protection-picker>summary:after{content:'';color:#b56cff;transition:transform .18s}
     .provider-protection-picker[open]>summary:after{transform:rotate(180deg)}
     .provider-protection-picker .count{font-size:10px;color:#b56cff;font-weight:800;margin-left:auto}
     .provider-protection-picker .body{padding:10px;border-top:1px solid #302638;background:#110d15}
@@ -49,7 +49,7 @@ function setupToggle(input) {
   input.insertAdjacentElement('afterend', state);
   const sync = () => {
     const on = Boolean(input.checked);
-    state.textContent = on ? 'ON' : 'OFF';
+    state.textContent = on ? 'Aktif' : 'Nonaktif';
     state.classList.toggle('on', on);
     option?.setAttribute('data-state', on ? 'on' : 'off');
   };
@@ -72,7 +72,7 @@ function addPicker(source, type) {
   picker.className = 'provider-protection-picker';
   const summary = document.createElement('summary');
   const title = document.createElement('span');
-  title.textContent = type === 'country' ? 'Choose blocked countries' : 'Choose blocked browsers';
+  title.textContent = type === 'country' ? 'Pilih negara yang diblokir' : 'Pilih browser yang diblokir';
   const count = document.createElement('span');
   count.className = 'count';
   summary.append(title, count);
@@ -81,12 +81,12 @@ function addPicker(source, type) {
   const search = document.createElement('input');
   search.className = 'search';
   search.type = 'search';
-  search.placeholder = type === 'country' ? 'Search country…' : 'Search browser…';
+  search.placeholder = type === 'country' ? 'Cari negara…' : 'Cari browser…';
   const list = document.createElement('div');
   list.className = 'list';
   const hint = document.createElement('div');
   hint.className = 'provider-protection-hint';
-  hint.textContent = type === 'country' ? 'Select ISO country codes to block. The full country list is available.' : 'Select every browser you want to block. Detection uses the visitor browser user-agent plus browser hints where available.';
+  hint.textContent = type === 'country' ? 'Pilih kode negara yang ingin diblokir. Daftar negara tersedia lengkap.' : 'Pilih browser yang ingin diblokir. Deteksi menggunakan user-agent dan petunjuk browser jika tersedia.';
   body.append(search, list, hint);
   picker.append(summary, body);
   source.insertAdjacentElement('afterend', picker);
@@ -110,7 +110,7 @@ function addPicker(source, type) {
         if (checkbox.checked) selected.add(value); else selected.delete(value);
         source.value = [...selected].join(', ');
         source.dispatchEvent(new Event('input', { bubbles: true }));
-        count.textContent = `${selected.size} selected`;
+        count.textContent = `${selected.size} dipilih`;
       });
       list.appendChild(label);
     });
