@@ -259,6 +259,7 @@
     }
   </style>
   <link rel="stylesheet" href="/frezen-soft-ui.css?v=frezen-ui-v4">
+  <link rel="stylesheet" href="/room-tour.css?v=frezen-room-v1">
 </head>
 <body>
   <header class="topbar" id="topbar">
@@ -285,57 +286,169 @@
   </header>
 
   <main>
-    <section class="container hero">
-      <div class="hero-copy">
-        <div class="eyebrow">Frezen Control System · V3</div>
-        <h1>Build with focus.<br><span class="gradient-text">Control with Frezen.</span></h1>
-        <p class="hero-lead">Satu ekosistem untuk mengelola script, lisensi, dan aset game. Bangun workflow yang rapi, kelola akses dari satu tempat, lalu lanjutkan pekerjaan tanpa berpindah-pindah ruang.</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="/login?next=%2Fdashboard%2F">Masuk Script <svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
-          <a class="btn btn-quiet" href="#platform">Jelajahi platform <svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
-        </div>
-        <div class="hero-note"><span class="live-dot"></span><span>Ruang kerja privat · Akses dikelola oleh Owner</span></div>
-      </div>
+    <section class="frezen-room-tour" id="roomTour" aria-label="Tur ruang kerja Frezen">
+      <div class="frezen-room-stage" id="roomStage">
+        <div class="fr-stage-glow" aria-hidden="true"></div>
+        <div class="fr-room-world" id="roomWorld">
+          <div class="fr-plane fr-floor" aria-hidden="true"></div>
+          <div class="fr-plane fr-ceiling" aria-hidden="true"></div>
+          <div class="fr-plane fr-wall fr-wall-back" aria-hidden="true"></div>
+          <div class="fr-plane fr-wall fr-wall-left" aria-hidden="true"></div>
+          <div class="fr-plane fr-wall fr-wall-right" aria-hidden="true"></div>
+          <div class="fr-wall-window" aria-hidden="true"><span></span><i></i><b></b></div>
+          <div class="fr-wall-picture" aria-hidden="true"><span></span></div>
+          <div class="fr-wall-shelf" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="fr-entry-frame" aria-hidden="true"><span></span><i></i></div>
+          <div class="fr-entry-mat" aria-hidden="true"></div>
 
-      <div class="hero-visual room-scene" id="heroVisual" aria-label="Ruang kerja Frezen dengan laptop interaktif">
-  <div class="room-window" aria-hidden="true"><span></span><span></span><span></span></div>
-  <div class="room-lamp" aria-hidden="true"></div>
-  <div class="room-shelf" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
-  <div class="room-plant" aria-hidden="true"><i></i><i></i><i></i><span></span></div>
-  <div class="room-desk" aria-hidden="true"></div>
-  <div class="laptop-wrap">
-    <div class="laptop-screen">
-      <div class="laptop-bezel">
-        <span class="laptop-camera" aria-hidden="true"></span>
-        <div class="screen-off" id="screenOff" aria-hidden="true"><span class="standby-light"></span></div>
-        <div class="screen-ui" id="screenUi" aria-hidden="true">
-          <div class="screen-topbar"><span class="screen-brand-mark">F</span><b>FREZEN</b><span class="screen-status"><i></i> Workspace</span></div>
-          <div class="screen-greeting"><small>RUANG KERJA</small><strong>Selamat datang di Frezen.</strong><span>Pilih workspace untuk melanjutkan.</span></div>
-          <div class="screen-workspaces">
-            <a class="screen-workspace script" href="/login?next=%2Fdashboard%2F">
-              <span class="screen-workspace-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></span>
-              <span><b>Script</b><small>Lisensi dan pengelolaan script</small></span>
-              <svg class="screen-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
-            </a>
-            <a class="screen-workspace pixel" href="/ai">
-              <span class="screen-workspace-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></span>
-              <span><b>Pixel Lab</b><small>Pembuatan aset pixel art</small></span>
-              <svg class="screen-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
-            </a>
+          <div class="fr-plant fr-plant-left" aria-hidden="true"><span></span><i></i><i></i><i></i><b></b></div>
+          <div class="fr-plant fr-plant-back" aria-hidden="true"><span></span><i></i><i></i><i></i><b></b></div>
+
+          <div class="fr-wardrobe" aria-hidden="true">
+            <div class="fr-box" style="--w:178px;--h:350px;--d:112px;transform:translate3d(330px,220px,-410px) translate(-50%,-50%) rotateY(-90deg)">
+              <span class="fr-box__face fr-box__front"></span><span class="fr-box__face fr-box__back"></span>
+              <span class="fr-box__face fr-box__left"></span><span class="fr-box__face fr-box__right"></span>
+              <span class="fr-box__face fr-box__top"></span><span class="fr-box__face fr-box__bottom"></span>
+              <i class="fr-wardrobe-split"></i><i class="fr-wardrobe-handle one"></i><i class="fr-wardrobe-handle two"></i>
+            </div>
           </div>
-          <div class="screen-footer"><span>FREZEN CONTROL SYSTEM</span><span>V3</span></div>
+
+          <div class="fr-bed" aria-hidden="true">
+            <div class="fr-box" style="--w:352px;--h:68px;--d:520px;transform:translate3d(-184px,395px,-625px) translate(-50%,-50%)">
+              <span class="fr-box__face fr-box__front"></span><span class="fr-box__face fr-box__back"></span>
+              <span class="fr-box__face fr-box__left"></span><span class="fr-box__face fr-box__right"></span>
+              <span class="fr-box__face fr-box__top"></span><span class="fr-box__face fr-box__bottom"></span>
+            </div>
+            <div class="fr-box fr-mattress" style="--w:334px;--h:42px;--d:500px;transform:translate3d(-184px,348px,-625px) translate(-50%,-50%)">
+              <span class="fr-box__face fr-box__front"></span><span class="fr-box__face fr-box__back"></span>
+              <span class="fr-box__face fr-box__left"></span><span class="fr-box__face fr-box__right"></span>
+              <span class="fr-box__face fr-box__top"></span><span class="fr-box__face fr-box__bottom"></span>
+            </div>
+            <div class="fr-box fr-bed-cover" style="--w:320px;--h:20px;--d:310px;transform:translate3d(-184px,319px,-550px) translate(-50%,-50%)">
+              <span class="fr-box__face fr-box__front"></span><span class="fr-box__face fr-box__back"></span>
+              <span class="fr-box__face fr-box__left"></span><span class="fr-box__face fr-box__right"></span>
+              <span class="fr-box__face fr-box__top"></span><span class="fr-box__face fr-box__bottom"></span>
+            </div>
+            <div class="fr-box fr-headboard" style="--w:358px;--h:145px;--d:24px;transform:translate3d(-184px,278px,-895px) translate(-50%,-50%)">
+              <span class="fr-box__face fr-box__front"></span><span class="fr-box__face fr-box__back"></span>
+              <span class="fr-box__face fr-box__left"></span><span class="fr-box__face fr-box__right"></span>
+              <span class="fr-box__face fr-box__top"></span><span class="fr-box__face fr-box__bottom"></span>
+            </div>
+            <div class="fr-pillow left"></div><div class="fr-pillow right"></div>
+            <div class="fr-bed-label">RUANG IDE</div>
+          </div>
+
+          <div class="fr-desk" aria-hidden="true">
+            <div class="fr-box fr-desk-top" style="--w:338px;--h:24px;--d:148px;transform:translate3d(188px,342px,-1005px) translate(-50%,-50%)">
+              <span class="fr-box__face fr-box__front"></span><span class="fr-box__face fr-box__back"></span>
+              <span class="fr-box__face fr-box__left"></span><span class="fr-box__face fr-box__right"></span>
+              <span class="fr-box__face fr-box__top"></span><span class="fr-box__face fr-box__bottom"></span>
+            </div>
+            <div class="fr-box fr-desk-leg" style="--w:22px;--h:158px;--d:22px;transform:translate3d(48px,385px,-950px) translate(-50%,-50%)">
+              <span class="fr-box__face fr-box__front"></span><span class="fr-box__face fr-box__back"></span><span class="fr-box__face fr-box__left"></span><span class="fr-box__face fr-box__right"></span><span class="fr-box__face fr-box__top"></span><span class="fr-box__face fr-box__bottom"></span>
+            </div>
+            <div class="fr-box fr-desk-leg" style="--w:22px;--h:158px;--d:22px;transform:translate3d(328px,385px,-950px) translate(-50%,-50%)">
+              <span class="fr-box__face fr-box__front"></span><span class="fr-box__face fr-box__back"></span><span class="fr-box__face fr-box__left"></span><span class="fr-box__face fr-box__right"></span><span class="fr-box__face fr-box__top"></span><span class="fr-box__face fr-box__bottom"></span>
+            </div>
+            <div class="fr-desk-drawer"></div>
+          </div>
+
+          <div class="fr-laptop" aria-label="Laptop workspace Frezen">
+            <div class="fr-box fr-laptop-base" style="--w:202px;--h:13px;--d:142px;transform:translate3d(188px,320px,-1002px) translate(-50%,-50%)">
+              <span class="fr-box__face fr-box__front"></span><span class="fr-box__face fr-box__back"></span><span class="fr-box__face fr-box__left"></span><span class="fr-box__face fr-box__right"></span><span class="fr-box__face fr-box__top"></span><span class="fr-box__face fr-box__bottom"></span>
+            </div>
+            <div class="fr-keyboard" aria-hidden="true"></div>
+            <div class="fr-trackpad" aria-hidden="true"></div>
+            <div class="fr-box fr-laptop-lid" style="--w:190px;--h:132px;--d:10px;transform:translate3d(188px,245px,-1072px) translate(-50%,-50%)">
+              <span class="fr-box__face fr-box__front"></span><span class="fr-box__face fr-box__back"></span><span class="fr-box__face fr-box__left"></span><span class="fr-box__face fr-box__right"></span><span class="fr-box__face fr-box__top"></span><span class="fr-box__face fr-box__bottom"></span>
+            </div>
+            <div class="fr-laptop-display" id="frLaptopDisplay">
+              <div class="fr-screen-off" id="frScreenOff">
+                <span class="fr-screen-brand">FREZEN</span>
+                <span class="fr-screen-caption">CONTROL SYSTEM · V3</span>
+                <button type="button" id="frLaptopPower" class="fr-screen-power">Nyalakan laptop</button>
+              </div>
+              <div class="fr-screen-on" id="frScreenOn" hidden>
+                <div class="fr-screen-top"><b>FREZEN</b><span>WORKSPACE</span></div>
+                <p>Selamat datang.</p>
+                <small>Pilih ruang kerja untuk melanjutkan.</small>
+                <a href="/login?next=%2Fdashboard%2F" class="fr-screen-link script"><span>01</span><b>Script</b><i>↗</i></a>
+                <a href="/ai" class="fr-screen-link pixel"><span>02</span><b>Pixel Lab</b><i>↗</i></a>
+              </div>
+            </div>
+          </div>
+
+          <div class="fr-room-plantpot" aria-hidden="true"><i></i><i></i><i></i><span></span></div>
         </div>
+
+        <div class="fr-room-topline">
+          <div class="fr-room-brand"><span>F</span><b>FREZEN</b><small>CONTROL SYSTEM V3</small></div>
+          <div class="fr-room-size">RUANG 3.00 × 4.00 M</div>
+        </div>
+
+        <div class="fr-room-copy" aria-live="polite">
+          <span class="fr-room-kicker" id="frStationLabel">01 / PINTU MASUK</span>
+          <h1 id="frStationTitle">Selamat datang di ruang Frezen.</h1>
+          <p id="frStationDescription">Masuk dari pintu. Kamera akan bergerak mengikuti jalur ruangan sampai ke meja kerja.</p>
+        </div>
+
+        <div class="fr-room-scroll-hint" id="frScrollHint">
+          <span class="fr-scroll-wheel"></span>
+          <span>Gulir untuk mengikuti pergerakan kamera</span>
+          <span class="fr-scroll-line"></span>
+        </div>
+
+        <div class="fr-room-progress" aria-label="Posisi kamera">
+          <span class="fr-progress-count" id="frProgressCount">01 <i>/</i> 04</span>
+          <div class="fr-progress-track"><span id="frProgressFill"></span></div>
+        </div>
+
+        <div class="fr-room-stations" aria-label="Titik tur ruangan">
+          <button type="button" data-room-stop="0" aria-label="Pintu masuk" aria-current="step"><span>01</span></button>
+          <button type="button" data-room-stop="1" aria-label="Lemari pakaian"><span>02</span></button>
+          <button type="button" data-room-stop="2" aria-label="Kasur"><span>03</span></button>
+          <button type="button" data-room-stop="3" aria-label="Meja kerja"><span>04</span></button>
+        </div>
+
+        <div class="fr-room-actions" aria-label="Interaksi furnitur">
+          <button type="button" data-room-action="wardrobe"><span class="fr-action-index">02</span><span>Lemari</span></button>
+          <button type="button" data-room-action="bed"><span class="fr-action-index">03</span><span>Kasur</span></button>
+          <button type="button" data-room-action="desk"><span class="fr-action-index">04</span><span>Meja kerja</span></button>
+        </div>
+
+        <div class="fr-mobile-camera-controls" aria-label="Kontrol kamera">
+          <button type="button" id="frCameraPrevious" aria-label="Posisi kamera sebelumnya">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <span id="frMobileStation">PINTU MASUK</span>
+          <button type="button" id="frCameraNext" aria-label="Posisi kamera berikutnya">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+
+        <aside class="fr-room-detail" id="frRoomDetail" hidden aria-live="polite" aria-label="Informasi ruangan">
+          <button type="button" class="fr-detail-close" id="frDetailClose" aria-label="Tutup informasi">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
+          <div data-room-panel="wardrobe" hidden>
+            <span class="fr-detail-kicker">LEMARI · INFORMASI FREZEN</span>
+            <h2>Semua tersimpan di satu tempat.</h2>
+            <p>Frezen menyatukan pengelolaan script, lisensi, dan aset game dalam satu ruang kerja privat.</p>
+            <div class="fr-detail-list">
+              <div><b>01</b><span><strong>Script</strong><small>Versi, source, distribusi, dan proteksi.</small></span></div>
+              <div><b>02</b><span><strong>Lisensi</strong><small>Akses, masa aktif, dan pengelolaan pengguna.</small></span></div>
+              <div><b>03</b><span><strong>Security</strong><small>Kontrol akses dan aktivitas sistem.</small></span></div>
+            </div>
+          </div>
+          <div data-room-panel="bed" hidden>
+            <span class="fr-detail-kicker">KASUR · RUANG IDE</span>
+            <h2>Ambil jeda. Lanjutkan dengan ide baru.</h2>
+            <p>Ruang kecil untuk merapikan pikiran sebelum kembali membangun sesuatu.</p>
+            <div class="fr-idea-tags"><span>Eksplorasi</span><span>Eksperimen</span><span>Kreasi</span></div>
+            <blockquote>“Setiap proyek besar dimulai dari satu ide yang diberi ruang untuk tumbuh.”</blockquote>
+          </div>
+        </aside>
       </div>
-    </div>
-    <div class="laptop-base"><span class="laptop-trackpad"></span></div>
-  </div>
-  <div class="room-reflection" aria-hidden="true"></div>
-  <div class="room-caption"><span class="room-caption-dot"></span><span>Workspace Frezen dalam satu perangkat</span></div>
-  <button class="power-button" id="powerButton" type="button" aria-label="Nyalakan laptop" aria-pressed="false">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M6.2 5.8a8 8 0 1 0 11.6 0"/></svg>
-    <span id="powerLabel">Nyalakan laptop</span>
-  </button>
-</div>
     </section>
 
     <section class="container signal-row" aria-label="Komponen ekosistem Frezen">
@@ -433,13 +546,10 @@
     </div>
   </footer>
 
+  <script src="/room-tour.js?v=frezen-room-v1"></script>
   <script>
     (() => {
       const topbar = document.getElementById('topbar');
-      const heroVisual = document.getElementById('heroVisual');
-      const powerButton = document.getElementById('powerButton');
-      const screenUi = document.getElementById('screenUi');
-      const powerLabel = document.getElementById('powerLabel');
       const menuToggle = document.getElementById('menuToggle');
       const mobileMenu = document.getElementById('mobileMenu');
 
@@ -448,14 +558,6 @@
       const updateTopbar = () => topbar.classList.toggle('scrolled', window.scrollY > 12);
       updateTopbar();
       window.addEventListener('scroll', updateTopbar, { passive: true });
-
-      powerButton.addEventListener('click', () => {
-        const isOn = heroVisual.classList.toggle('is-on');
-        powerButton.setAttribute('aria-pressed', String(isOn));
-        powerButton.setAttribute('aria-label', isOn ? 'Matikan laptop' : 'Nyalakan laptop');
-        powerLabel.textContent = isOn ? 'Matikan laptop' : 'Nyalakan laptop';
-        screenUi.setAttribute('aria-hidden', String(!isOn));
-      });
 
       menuToggle.addEventListener('click', () => {
         const isOpen = mobileMenu.classList.toggle('open');
