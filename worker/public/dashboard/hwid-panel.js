@@ -86,8 +86,8 @@ function render(data) {
       <div class="hwid-main"><div class="hwid-device-icon">HW</div><div>
         <b>${escapeHtml(primary)}</b>
         <small>${escapeHtml(username ? `User ID: ${userId || 'Not reported'}` : userId ? `User ID: ${userId}` : 'Username not received')}</small>
-        <small>HWID-${escapeHtml(fingerprint || 'UNKNOWN')} · ${escapeHtml(device.key_name || device.license_id || 'Key')}</small>
-        <small>${escapeHtml(device.service_name || 'Service')} · Terakhir terlihat: ${escapeHtml(device.last_seen || '—')}</small>
+        <small>HWID-${escapeHtml(fingerprint || 'UNKNOWN')} · ${escapeHtml(device.key_name || device.license_id || 'Kunci')}</small>
+        <small>${escapeHtml(device.service_name || 'Layanan')} · Terakhir terlihat: ${escapeHtml(device.last_seen || '—')}</small>
       </div></div>
       <div><span class="hwid-status ${identityClass(device)}">${escapeHtml(identity)}</span></div>
       <div><span class="hwid-status ${escapeHtml(status)}">${escapeHtml(status)}</span></div>

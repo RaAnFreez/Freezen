@@ -147,7 +147,7 @@
       if (!data) return;
       remember(type, data);
       const version = data.version || {};
-      const bg = modal(type === 'scripts' ? 'Editor Script Lua' : 'Editor Distribusi Script', `${version.version || 'Version'} · original + generated obfuscation`);
+      const bg = modal(type === 'scripts' ? 'Editor Script Lua' : 'Editor Distribusi Script', `${version.version || 'Versi'} · sumber asli + hasil obfuscation`);
       const source = bg.querySelector('[data-source]');
       const obfuscated = bg.querySelector('[data-obfuscated]');
       const meta = bg.querySelector('[data-meta]');

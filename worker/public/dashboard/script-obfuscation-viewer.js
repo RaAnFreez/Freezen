@@ -75,7 +75,7 @@
       const data = await response.json().catch(()=>({}));
       const verified = data?.payload?.obfuscation_verified === true;
       badge.className = `frezen-obf-status ${verified?'ok':'warn'}`;
-      badge.textContent = verified ? `Obfuscated · ${data.payload.profile?.mode || 'Advanced Techniques'} v${data.payload.profile?.version || '1.1'} · ${data.payload.profile?.strength || 'VERY_HIGH'} · ${data.payload.profile?.protectionLevel || 100}%` : 'Legacy / unverified payload';
+      badge.textContent = verified ? `Hasil obfuscation · ${data.payload.profile?.mode || 'Teknik lanjutan'} v${data.payload.profile?.version || '1.1'} · ${data.payload.profile?.strength === 'VERY_HIGH' ? 'Sangat tinggi' : data.payload.profile?.strength || 'Sangat tinggi'} · ${data.payload.profile?.protectionLevel || 100}%` : 'Payload lama / belum terverifikasi';
     } catch { badge.className='frezen-obf-status warn'; badge.textContent='Hasil obfuscation tidak dapat diverifikasi'; }
   }
 

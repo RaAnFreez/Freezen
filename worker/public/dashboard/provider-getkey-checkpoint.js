@@ -52,7 +52,7 @@ function appendCheckpointRow(root, checkpoint) {
   const row = document.createElement('label');
   row.className = 'provider-checkpoint-row';
   row.dataset.name = `${checkpoint.name || ''} ${checkpoint.id}`.toLowerCase();
-  row.innerHTML = `<input class="provider-checkpoint" type="checkbox" value="${checkpoint.id}" checked><span><b></b><small>SafeLinkU checkpoint · ${checkpoint.id}</small></span><strong>+</strong>`;
+  row.innerHTML = `<input class="provider-checkpoint" type="checkbox" value="${checkpoint.id}" checked><span><b></b><small>Checkpoint SafeLinkU · ${checkpoint.id}</small></span><strong><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></g></svg></strong>`;
   row.querySelector('b').textContent = checkpoint.name || 'Checkpoint Get Key';
   list.prepend(row);
   updateSequenceCount(root);
