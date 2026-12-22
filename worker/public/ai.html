@@ -48,7 +48,7 @@
       <a class="side-link" href="#generator" data-side-category="nature"><span class="glyph"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4C10 4 4 8 4 15a5 5 0 0 0 5 5c7 0 11-7 11-16Z"/><path d="M4 20c3-5 7-8 12-11"/></g></svg></span>Alam & tanaman</a>
       <a class="side-link" href="#generator" data-side-category="tileset"><span class="glyph"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></g></svg></span>Tileset</a>
       <div class="side-footer">
-        <a href="/">← Beranda Frezen</a>
+        <a href="/">Beranda Frezen</a>
         <a href="/dashboard/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></g></svg> Script</a>
         <div class="owner-note">Private workspace · Akses khusus Owner</div>
       </div>
@@ -59,7 +59,7 @@
         <div class="crumb"><a href="/">Frezen</a> / <strong>Pixel Lab</strong></div>
         <div class="top-right">
           <span class="owner-chip"><span class="owner-dot"></span>WORKSPACE OWNER</span>
-          <a class="top-link" href="/dashboard/">Script ↗</a>
+          <a class="top-link" href="/dashboard/">Script</a>
         </div>
       </header>
 
@@ -123,13 +123,13 @@
             <div class="option crop-stage-option" id="cropStageOption" hidden>
               <label for="cropStage">Tahap pertumbuhan tanaman</label>
               <select id="cropStage">
-                <option value="seed">Seed · bibit (belum tumbuh)</option>
-                <option value="sprout">Sprout · tunas pertama</option>
-                <option value="young">Young · tanaman muda</option>
-                <option value="mature" selected>Mature · tanaman dewasa</option>
-                <option value="flowering">Flowering · berbunga</option>
-                <option value="fruiting">Fruiting · mulai berbuah</option>
-                <option value="harvest">Harvest · siap panen</option>
+                <option value="seed">Bibit · belum tumbuh</option>
+                <option value="sprout">Tunas pertama</option>
+                <option value="young">Tanaman muda</option>
+                <option value="mature" selected>Tanaman dewasa</option>
+                <option value="flowering">Berbunga</option>
+                <option value="fruiting">Mulai berbuah</option>
+                <option value="harvest">Siap panen</option>
               </select>
             </div>
             <div class="reference-option" id="cropReferenceOption" hidden>
@@ -293,7 +293,7 @@
         history: [],
         referenceImage: null,
         referenceFileName: "",
-        referenceLoading: false
+        referenceMemuat: false
       };
       const $ = function (selector) { return document.querySelector(selector); };
       const promptInput = $("#prompt");
@@ -331,7 +331,7 @@
         const consentMissing = (state.selectedProvider === "fal" && !paidUsageConsent.checked)
           || (state.selectedProvider === "puter" && !puterUsageConsent.checked);
         generateButton.disabled = !state.accessReady || !providerReady || quotaBlocked || consentMissing
-          || state.busy || state.referenceLoading || !promptInput.value.trim();
+          || state.busy || state.referenceMemuat || !promptInput.value.trim();
       }
 
       function estimateCurrentFalCost() {
@@ -390,7 +390,7 @@
         if (state.selectedProvider === "puter") puterUsageConsent.checked = false;
         renderProviderUsage();
         updateGenerateButton();
-        document.querySelectorAll("[data-category]").forEach(function (button) {
+        document.querySelectorSemua("[data-category]").forEach(function (button) {
           const active = button.dataset.category === category;
           button.classList.toggle("active", active);
           button.setAttribute("aria-pressed", active ? "true" : "false");
@@ -836,8 +836,8 @@
         $("#cropStageOption").hidden = asset.category !== "crop" || asset.sheetMode === "crop-growth";
         $("#cropReferenceOption").hidden = asset.category !== "crop" || asset.sheetMode === "crop-growth";
         const sheetLabel = asset.sheetMode === "crop-growth"
-          ? " · 7 growth stages"
-          : (asset.sheetMode === "animation" ? " · " + asset.frameCount + " frames" : "");
+          ? " · 7 tahap pertumbuhan"
+          : (asset.sheetMode === "animation" ? " · " + asset.frameCount + " frame" : "");
         $("#resultMeta").textContent = asset.categoryLabel + " · " + asset.styleLabel + sheetLabel + (asset.cropStage ? " · " + cropStageLabel(asset.cropStage) : "");
         $("#resultSize").textContent = (asset.pixelSize * (asset.frameCount || 1)) + " × " + asset.pixelSize + " px";
         $("#resultPrompt").replaceChildren();
@@ -1208,15 +1208,15 @@
         }
       }
 
-      document.querySelectorAll("[data-category]").forEach(function (button) {
+      document.querySelectorSemua("[data-category]").forEach(function (button) {
         button.addEventListener("click", function () { setCategory(button.dataset.category); });
       });
 
-      document.querySelectorAll("[data-side-category]").forEach(function (button) {
+      document.querySelectorSemua("[data-side-category]").forEach(function (button) {
         button.addEventListener("click", function () { setCategory(button.dataset.sideCategory); });
       });
 
-      document.querySelectorAll("[data-prompt]").forEach(function (button) {
+      document.querySelectorSemua("[data-prompt]").forEach(function (button) {
         button.addEventListener("click", function () {
           promptInput.value = button.dataset.prompt || "";
           $("#promptCount").textContent = String(promptInput.value.length);
@@ -1259,7 +1259,7 @@
       $("#referenceImageFile").addEventListener("change", async function (event) {
         const file = event.target.files && event.target.files[0];
         if (!file) return;
-        state.referenceLoading = true;
+        state.referenceMemuat = true;
         updateGenerateButton();
         try {
           state.referenceImage = await loadReferenceImage(file);
@@ -1275,7 +1275,7 @@
           $("#clearReferenceImage").hidden = true;
           showNotice(error.message, "error");
         } finally {
-          state.referenceLoading = false;
+          state.referenceMemuat = false;
           updateGenerateButton();
         }
       });

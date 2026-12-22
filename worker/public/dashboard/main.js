@@ -40,7 +40,7 @@ const sections = navGroups.flatMap((group) => group.items);
 const app = document.querySelector('#app');
 const esc = (v) => String(v ?? '—').replace(/[&<>\"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;' }[c]));
 
-app.innerHTML = `<div class="shell"><aside class="sidebar" id="sidebar" aria-label="Navigasi Script"><div class="brand"><span class="mark">F</span><span>FREZEN</span></div><div class="nav" id="nav"></div><div class="side-bottom"><div class="side-foot"><span class="dot"></span><span>System protected</span></div><div class="side-user"><div id="side-avatar" class="side-avatar">O</div><div class="side-user-copy"><b id="side-user-name">Owner</b><small id="side-user-email">Authenticated account</small></div><span class="side-user-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 6-6 6 6"/></g></svg></span></div></div></aside><div class="overlay" id="overlay"></div><main class="main"><header class="top"><div class="top-left"><button class="menu" id="menu" aria-label="Buka navigasi">${iconSvg('menu')}</button><div><p class="eyebrow">FREZEN / SCRIPT</p><h1 id="title">Keys</h1></div></div><div class="top-right"><span id="user-name" class="eyebrow">Owner</span><div id="avatar" class="avatar">O</div></div></header><section class="content" id="content"></section></main></div>`;
+app.innerHTML = `<div class="shell"><aside class="sidebar" id="sidebar" aria-label="Navigasi Script"><div class="brand"><span class="mark">F</span><span>FREZEN</span></div><div class="nav" id="nav"></div><div class="side-bottom"><div class="side-foot"><span class="dot"></span><span>Sistem terlindungi</span></div><div class="side-user"><div id="side-avatar" class="side-avatar">O</div><div class="side-user-copy"><b id="side-user-name">Owner</b><small id="side-user-email">Akun terautentikasi</small></div><span class="side-user-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 6-6 6 6"/></g></svg></span></div></div></aside><div class="overlay" id="overlay"></div><main class="main"><header class="top"><div class="top-left"><button class="menu" id="menu" aria-label="Buka navigasi">${iconSvg('menu')}</button><div><p class="eyebrow">FREZEN / SCRIPT</p><h1 id="title">Keys</h1></div></div><div class="top-right"><span id="user-name" class="eyebrow">Owner</span><div id="avatar" class="avatar">O</div></div></header><section class="content" id="content"></section></main></div>`;
 
 const nav = document.querySelector('#nav');
 const content = document.querySelector('#content');
@@ -54,7 +54,7 @@ function loading(message = 'Memuat…') { content.innerHTML = `<section class="p
 function renderSection(id) {
   const panelName = { licenses: 'licenses', hwid: 'hwid', scripts: 'scripts', 'script-delivery': 'script-delivery', safelinku: 'safelinku', services: 'services', provider: 'provider' }[id];
   if (panelName && window.FrezenDashboardPanels?.[panelName]) return window.FrezenDashboardPanels[panelName]();
-  loading(`${sections.find((s) => s[0] === id)?.[1] || 'Panel'} is still loading…`);
+  loading(`${sections.find((s) => s[0] === id)?.[1] || 'Panel'} sedang dimuat…`);
 }
 
 async function loadCurrentUser() {
@@ -66,7 +66,7 @@ async function loadCurrentUser() {
     const user = data.user || data.current_user;
     if (user) {
       const display = user.username || user.email || 'Owner';
-      const email = user.email || 'Authenticated account';
+      const email = user.email || 'Akun terautentikasi';
       document.querySelector('#user-name').textContent = display;
       document.querySelector('#avatar').textContent = display.slice(0, 1).toUpperCase();
       document.querySelector('#side-user-name').textContent = display;
