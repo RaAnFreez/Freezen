@@ -271,7 +271,7 @@
       </nav>
       <div class="nav-actions">
         <a class="btn btn-quiet" href="/ai">Pixel Lab</a>
-        <a class="btn btn-primary" href="/login?next=%2Fdashboard%2F">Masuk Workspace <span aria-hidden="true">↗</span></a>
+        <a class="btn btn-primary" href="/login?next=%2Fdashboard%2F">Masuk Workspace <svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
         <button class="menu-toggle" id="menuToggle" aria-label="Buka menu" aria-expanded="false" aria-controls="mobileMenu">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
@@ -279,7 +279,7 @@
     </div>
     <nav class="mobile-menu" id="mobileMenu" aria-label="Navigasi mobile">
       <a href="#platform">Platform</a><a href="#workflow">Cara kerja</a><a href="#security">Keamanan</a><a href="#faq">FAQ</a>
-      <a href="/ai">Buka Frezen Pixel Lab ↗</a><a href="/login?next=%2Fdashboard%2F">Masuk Frezen Script ↗</a>
+      <a href="/ai">Buka Pixel Lab ↗</a><a href="/login?next=%2Fdashboard%2F">Masuk Script ↗</a>
     </nav>
   </header>
 
@@ -290,39 +290,51 @@
         <h1>Build with focus.<br><span class="gradient-text">Control with Frezen.</span></h1>
         <p class="hero-lead">Satu ekosistem untuk mengelola script, lisensi, dan aset game. Bangun workflow yang rapi, kelola akses dari satu tempat, lalu lanjutkan pekerjaan tanpa berpindah-pindah ruang.</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="/login?next=%2Fdashboard%2F">Masuk Frezen Script <span aria-hidden="true">↗</span></a>
-          <a class="btn btn-quiet" href="#platform">Jelajahi platform <span aria-hidden="true">↓</span></a>
+          <a class="btn btn-primary" href="/login?next=%2Fdashboard%2F">Masuk Script <svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+          <a class="btn btn-quiet" href="#platform">Jelajahi platform <svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
         </div>
         <div class="hero-note"><span class="live-dot"></span><span>Private workspace · Akses dikelola oleh Owner</span></div>
       </div>
 
-      <div class="hero-visual" id="heroVisual" aria-label="Objek inti Frezen 3D interaktif">
-        <div class="visual-glow"></div>
-        <div class="orbit"><span class="orbit-dot"></span></div>
-        <div class="orbit orbit-two"></div>
-        <div class="core-wrap" id="coreWrap">
-          <div class="core" aria-hidden="true">
-            <div class="cube-face front"><div class="cube-logo">F</div></div>
-            <div class="cube-face back"><span class="cube-code">FREZEN / V3</span></div>
-            <div class="cube-face right"><span class="cube-code">CONTROL</span></div>
-            <div class="cube-face left"><span class="cube-code">CREATE</span></div>
-            <div class="cube-face top"><span class="cube-code">BUILD</span></div>
-            <div class="cube-face bottom"><span class="cube-code">PROTECT</span></div>
+      <div class="hero-visual room-scene" id="heroVisual" aria-label="Ruang kerja Frezen dengan laptop interaktif">
+  <div class="room-window" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="room-lamp" aria-hidden="true"></div>
+  <div class="room-shelf" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+  <div class="room-plant" aria-hidden="true"><i></i><i></i><i></i><span></span></div>
+  <div class="room-desk" aria-hidden="true"></div>
+  <div class="laptop-wrap">
+    <div class="laptop-screen">
+      <div class="laptop-bezel">
+        <span class="laptop-camera" aria-hidden="true"></span>
+        <div class="screen-off" id="screenOff" aria-hidden="true"><span class="standby-light"></span></div>
+        <div class="screen-ui" id="screenUi" aria-hidden="true">
+          <div class="screen-topbar"><span class="screen-brand-mark">F</span><b>FREZEN</b><span class="screen-status"><i></i> Workspace</span></div>
+          <div class="screen-greeting"><small>RUANG KERJA</small><strong>Selamat datang di Frezen.</strong><span>Pilih workspace untuk melanjutkan.</span></div>
+          <div class="screen-workspaces">
+            <a class="screen-workspace script" href="/login?next=%2Fdashboard%2F">
+              <span class="screen-workspace-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></span>
+              <span><b>Script</b><small>Lisensi dan pengelolaan script</small></span>
+              <svg class="screen-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+            </a>
+            <a class="screen-workspace pixel" href="/ai">
+              <span class="screen-workspace-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></span>
+              <span><b>Pixel Lab</b><small>Pembuatan aset pixel art</small></span>
+              <svg class="screen-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+            </a>
           </div>
+          <div class="screen-footer"><span>FREZEN CONTROL SYSTEM</span><span>V3</span></div>
         </div>
-        <div class="visual-chip top">
-          <span class="chip-icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4.5 7.5v9L12 21l7.5-4.5v-9L12 3Z"/><path d="m8 12 2.5 2.5L16 9"/></svg></span>
-          <span class="chip-copy"><b>Access Control</b><span>Managed workspace</span></span>
-        </div>
-        <div class="visual-chip bottom">
-          <span class="chip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 18V6m0 12h16M8 15l3-4 3 2 5-7"/></svg></span>
-          <span class="chip-copy"><b>One ecosystem</b><span>One connected flow</span></span>
-        </div>
-        <button class="spin-button" id="spinButton" type="button" aria-label="Putar objek Frezen 3D">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.8-4L3 9"/><path d="M3 4v5h5M4 13a8 8 0 0 0 14.8 4L21 15"/><path d="M21 20v-5h-5"/></svg>
-          Tekan untuk putar 3D
-        </button>
       </div>
+    </div>
+    <div class="laptop-base"><span class="laptop-trackpad"></span></div>
+  </div>
+  <div class="room-reflection" aria-hidden="true"></div>
+  <div class="room-caption"><span class="room-caption-dot"></span><span>Workspace Frezen dalam satu perangkat</span></div>
+  <button class="power-button" id="powerButton" type="button" aria-label="Nyalakan laptop" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M6.2 5.8a8 8 0 1 0 11.6 0"/></svg>
+    <span id="powerLabel">Nyalakan laptop</span>
+  </button>
+</div>
     </section>
 
     <section class="container signal-row" aria-label="Komponen ekosistem Frezen">
@@ -341,16 +353,16 @@
       <div class="workspace-grid">
         <a class="workspace-card script reveal" href="/login?next=%2Fdashboard%2F">
           <div class="workspace-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></div>
-          <h3>Frezen Script</h3>
+          <h3>Script</h3>
           <p>Ruang kontrol untuk mengelola produk, script, versi, lisensi, HWID, dan aktivitas sistem melalui dashboard privat.</p>
-          <div class="card-bottom"><span>Masuk ke dashboard</span><span class="arrow-circle">↗</span></div>
+          <div class="card-bottom"><span>Masuk ke dashboard</span><span class="arrow-circle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></div>
         </a>
         <a class="workspace-card pixel reveal" href="/ai">
           <div class="workspace-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="5"/></svg></div>
-          <h3>Frezen Pixel Lab</h3>
+          <h3>Pixel Lab</h3>
           <p>Workspace generasi aset pixel game untuk karakter, creature, props, item, tanaman, tileset, dan elemen visual lainnya.</p>
           <span class="availability">Aktivasi mengikuti konfigurasi Owner</span>
-          <div class="card-bottom"><span>Buka Pixel Lab</span><span class="arrow-circle">↗</span></div>
+          <div class="card-bottom"><span>Buka Pixel Lab</span><span class="arrow-circle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></div>
         </a>
       </div>
     </section>
@@ -386,7 +398,7 @@
         <p>Alur kerja dibuat mudah dipahami agar setiap pekerjaan punya tempat dan proses yang jelas.</p>
       </div>
       <div class="process">
-        <article class="process-card reveal"><span class="process-index">STEP / 01</span><h3>Pilih workspace</h3><p>Buka Frezen Script untuk kontrol sistem atau Pixel Lab untuk kebutuhan aset visual game.</p></article>
+        <article class="process-card reveal"><span class="process-index">STEP / 01</span><h3>Pilih workspace</h3><p>Buka Script untuk kontrol sistem atau Pixel Lab untuk kebutuhan aset visual game.</p></article>
         <article class="process-card reveal"><span class="process-index">STEP / 02</span><h3>Kelola pekerjaan</h3><p>Atur produk, versi script, lisensi, atau susun aset sesuai kebutuhan workspace.</p></article>
         <article class="process-card reveal"><span class="process-index">STEP / 03</span><h3>Pantau dan lanjutkan</h3><p>Gunakan ruang kontrol yang tersedia untuk melanjutkan aktivitas secara lebih terorganisir.</p></article>
       </div>
@@ -395,7 +407,7 @@
     <section class="container section" style="padding-top:0;">
       <div class="cta-panel reveal">
         <div><span class="section-kicker">Your workspace is ready</span><h2>Make your next move<br><span class="gradient-text">with Frezen.</span></h2><p>Pilih workspace yang kamu butuhkan dan lanjutkan pekerjaan dari satu ekosistem.</p></div>
-        <a class="btn btn-primary" href="/login?next=%2Fdashboard%2F">Masuk Frezen <span aria-hidden="true">↗</span></a>
+        <a class="btn btn-primary" href="/login?next=%2Fdashboard%2F">Masuk Frezen <svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
       </div>
     </section>
 
@@ -405,8 +417,8 @@
         <div class="faq-list reveal">
           <details><summary>Apa itu Frezen?</summary><p>Frezen adalah ekosistem workspace untuk pengelolaan script dan lisensi, serta kebutuhan pembuatan aset pixel game melalui Pixel Lab.</p></details>
           <details><summary>Apakah dashboard Frezen bisa didaftarkan secara publik?</summary><p>Tidak. Dashboard Frezen bersifat privat. Akses anggota dikelola melalui mekanisme undangan dan peran yang ditetapkan oleh Owner.</p></details>
-          <details><summary>Apa fungsi Frezen Pixel Lab?</summary><p>Pixel Lab digunakan untuk kebutuhan generasi aset visual game seperti karakter, props, item, tanaman, dan tileset. Ketersediaan akses mengikuti konfigurasi Owner.</p></details>
-          <details><summary>Bagaimana cara masuk ke Frezen Script?</summary><p>Tekan tombol “Masuk Workspace” atau “Masuk Frezen Script”. Kamu akan diarahkan ke halaman login dashboard.</p></details>
+          <details><summary>Apa fungsi Pixel Lab?</summary><p>Pixel Lab digunakan untuk kebutuhan generasi aset visual game seperti karakter, props, item, tanaman, dan tileset. Ketersediaan akses mengikuti konfigurasi Owner.</p></details>
+          <details><summary>Bagaimana cara masuk ke Script?</summary><p>Tekan tombol “Masuk Workspace” atau “Masuk Script”. Kamu akan diarahkan ke halaman login dashboard.</p></details>
         </div>
       </div>
     </section>
@@ -416,19 +428,19 @@
     <div class="container footer-inner">
       <a class="brand" href="/" aria-label="Frezen beranda"><span class="brand-mark">F</span><span>FREZEN</span></a>
       <span>© <span id="year"></span> Frezen Control System V3</span>
-      <div class="footer-links"><a href="/ai">Pixel Lab</a><a href="/login?next=%2Fdashboard%2F">Frezen Script</a><a href="#topbar">Kembali ke atas ↑</a></div>
+      <div class="footer-links"><a href="/ai">Pixel Lab</a><a href="/login?next=%2Fdashboard%2F">Script</a><a href="#topbar">Kembali ke atas</a></div>
     </div>
   </footer>
 
   <script>
     (() => {
       const topbar = document.getElementById('topbar');
-      const coreWrap = document.getElementById('coreWrap');
       const heroVisual = document.getElementById('heroVisual');
-      const spinButton = document.getElementById('spinButton');
+      const powerButton = document.getElementById('powerButton');
+      const screenUi = document.getElementById('screenUi');
+      const powerLabel = document.getElementById('powerLabel');
       const menuToggle = document.getElementById('menuToggle');
       const mobileMenu = document.getElementById('mobileMenu');
-      let spinCount = 0;
 
       document.getElementById('year').textContent = new Date().getFullYear();
 
@@ -436,31 +448,13 @@
       updateTopbar();
       window.addEventListener('scroll', updateTopbar, { passive: true });
 
-      spinButton.addEventListener('click', () => {
-        spinCount += 1;
-        coreWrap.classList.remove('is-spinning');
-        void coreWrap.offsetWidth;
-        coreWrap.classList.add('is-spinning');
-        coreWrap.style.transform = `rotateX(${spinCount % 2 ? 18 : -13}deg) rotateY(${spinCount * 360 + 12}deg) scale(1.04)`;
-        window.setTimeout(() => {
-          coreWrap.classList.remove('is-spinning');
-          coreWrap.style.transform = `rotateX(-7deg) rotateY(${12 + spinCount * 360}deg)`;
-        }, 850);
+      powerButton.addEventListener('click', () => {
+        const isOn = heroVisual.classList.toggle('is-on');
+        powerButton.setAttribute('aria-pressed', String(isOn));
+        powerButton.setAttribute('aria-label', isOn ? 'Matikan laptop' : 'Nyalakan laptop');
+        powerLabel.textContent = isOn ? 'Matikan laptop' : 'Nyalakan laptop';
+        screenUi.setAttribute('aria-hidden', String(!isOn));
       });
-
-      if (window.matchMedia('(pointer: fine)').matches) {
-        heroVisual.addEventListener('pointermove', (event) => {
-          const rect = heroVisual.getBoundingClientRect();
-          const x = (event.clientX - rect.left) / rect.width - .5;
-          const y = (event.clientY - rect.top) / rect.height - .5;
-          if (!coreWrap.classList.contains('is-spinning')) {
-            coreWrap.style.transform = `rotateX(${-y * 15 - 7}deg) rotateY(${x * 20 + 12}deg)`;
-          }
-        });
-        heroVisual.addEventListener('pointerleave', () => {
-          if (!coreWrap.classList.contains('is-spinning')) coreWrap.style.transform = 'rotateX(-7deg) rotateY(12deg)';
-        });
-      }
 
       menuToggle.addEventListener('click', () => {
         const isOpen = mobileMenu.classList.toggle('open');

@@ -1,42 +1,55 @@
 const navGroups = [
   {
-    label: 'KEY SYSTEM',
+    label: 'AKSES & LISENSI',
     items: [
-      ['licenses','Keys','◇','License/key control'],
-      ['services','Services','▦','Service configuration'],
-      ['safelinku','SafeLinkU','↗','SafeLinkU integration'],
-      ['provider','Provider','⌁','Key-link provider configuration'],
+      ['licenses','Lisensi','key','Kunci lisensi dan masa berlaku'],
+      ['services','Layanan','layers','Pengaturan layanan'],
+      ['safelinku','SafeLinkU','link','Integrasi SafeLinkU'],
+      ['provider','Penyedia','sliders','Konfigurasi penyedia kunci'],
     ],
   },
   {
-    label: 'SCRIPTS',
+    label: 'SCRIPT',
     items: [
-      ['scripts','Lua Scripts','{}','Script delivery and authorization'],
-      ['script-delivery','Script Delivery','↗','Independent free/keyless script delivery'],
+      ['scripts','Script','code','Pengelolaan dan distribusi script'],
+      ['script-delivery','Distribusi Script','send','Distribusi script publik'],
     ],
   },
   {
-    label: 'MODERATION',
+    label: 'PERANGKAT',
     items: [
-      ['hwid','HWIDs','⌘','Device binding and control'],
+      ['hwid','Perangkat','devices','Pengikatan dan kontrol perangkat'],
     ],
   },
 ];
+
+const iconPaths = {
+  key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9m-4 0h4v4M14 9l2 2m-5 1 2 2"/>',
+  layers: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1"/><path d="M14 11a5 5 0 0 0-7.1 0l-2 2a5 5 0 0 0 7.1 7.1l1.1-1.1"/>',
+  sliders: '<path d="M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3"/><path d="M2 14h4m4-6h4m4 8h4"/>',
+  code: '<path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>',
+  send: '<path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/>',
+  devices: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  up: '<path d="m6 14 6-6 6 6"/>',
+};
+const iconSvg = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${iconPaths[name] || iconPaths.layers}</g></svg>`;
 
 const sections = navGroups.flatMap((group) => group.items);
 const app = document.querySelector('#app');
 const esc = (v) => String(v ?? '—').replace(/[&<>\"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;' }[c]));
 
-app.innerHTML = `<div class="shell"><aside class="sidebar" id="sidebar" aria-label="Frezen navigation"><div class="brand"><span class="mark">F</span><span>FREZEN</span></div><div class="nav" id="nav"></div><div class="side-bottom"><div class="side-foot"><span class="dot"></span><span>System protected</span></div><div class="side-user"><div id="side-avatar" class="side-avatar">O</div><div class="side-user-copy"><b id="side-user-name">Owner</b><small id="side-user-email">Authenticated account</small></div><span class="side-user-chevron">⌃</span></div></div></aside><div class="overlay" id="overlay"></div><main class="main"><header class="top"><div class="top-left"><button class="menu" id="menu" aria-label="Open navigation">☰</button><div><p class="eyebrow">CONTROL SYSTEM V3</p><h1 id="title">Keys</h1></div></div><div class="top-right"><span id="user-name" class="eyebrow">Owner</span><div id="avatar" class="avatar">O</div></div></header><section class="content" id="content"></section></main></div>`;
+app.innerHTML = `<div class="shell"><aside class="sidebar" id="sidebar" aria-label="Navigasi Script"><div class="brand"><span class="mark">F</span><span>FREZEN</span></div><div class="nav" id="nav"></div><div class="side-bottom"><div class="side-foot"><span class="dot"></span><span>System protected</span></div><div class="side-user"><div id="side-avatar" class="side-avatar">O</div><div class="side-user-copy"><b id="side-user-name">Owner</b><small id="side-user-email">Authenticated account</small></div><span class="side-user-chevron">⌃</span></div></div></aside><div class="overlay" id="overlay"></div><main class="main"><header class="top"><div class="top-left"><button class="menu" id="menu" aria-label="Buka navigasi">${iconSvg('menu')}</button><div><p class="eyebrow">FREZEN / SCRIPT</p><h1 id="title">Keys</h1></div></div><div class="top-right"><span id="user-name" class="eyebrow">Owner</span><div id="avatar" class="avatar">O</div></div></header><section class="content" id="content"></section></main></div>`;
 
 const nav = document.querySelector('#nav');
 const content = document.querySelector('#content');
 const title = document.querySelector('#title');
 const sidebar = document.querySelector('#sidebar');
 const overlay = document.querySelector('#overlay');
-nav.innerHTML = navGroups.map((group) => `<section class="nav-group" aria-label="${esc(group.label)}"><div class="nav-group-label">${esc(group.label)}</div>${group.items.map(([id, label, glyph]) => `<button class="nav-item ${id === 'licenses' ? 'active' : ''}" data-section="${id}" title="${esc(label)}"><i>${glyph}</i><span>${esc(label)}</span></button>`).join('')}</section>`).join('');
+nav.innerHTML = navGroups.map((group) => `<section class="nav-group" aria-label="${esc(group.label)}"><div class="nav-group-label">${esc(group.label)}</div>${group.items.map(([id, label, glyph, description]) => `<button class="nav-item ${id === 'licenses' ? 'active' : ''}" data-section="${id}" title="${esc(description)}" aria-label="${esc(label)}"><i aria-hidden="true">${iconSvg(glyph)}</i><span>${esc(label)}</span></button>`).join('')}</section>`).join('');
 
-function loading(message = 'Loading…') { content.innerHTML = `<section class="panel loading"><div class="spinner"></div><b>${esc(message)}</b><span>Reading authenticated production data.</span></section>`; }
+function loading(message = 'Memuat…') { content.innerHTML = `<section class="panel loading"><div class="spinner"></div><b>${esc(message)}</b><span>Mengambil data workspace…</span></section>`; }
 
 function renderSection(id) {
   const panelName = { licenses: 'licenses', hwid: 'hwid', scripts: 'scripts', 'script-delivery': 'script-delivery', safelinku: 'safelinku', services: 'services', provider: 'provider' }[id];
