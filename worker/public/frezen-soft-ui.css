@@ -307,3 +307,11 @@ body:has(.room-scene) .footer-links a:hover{color:var(--fz-yellow)!important}
 .shell .key-pagination button svg{width:15px;height:15px}
 .shell :is(.provider-icon,.service-icon,.safelinku-brand-icon,.service-card-icon,.service-empty-icon,.provider-empty-icon) svg{width:22px;height:22px}
 @media(max-width:650px){.shell :is(.provider-modal,.service-modal,.safelinku-modal,.lua-modal,.delivery-modal,.key-modal-panel){width:min(100%,560px)!important;max-height:92svh!important;overflow:auto!important}.shell :is(.provider-modal-backdrop,.service-modal-backdrop,.safelinku-modal-backdrop,.lua-modal-backdrop,.delivery-modal-bg){padding:12px!important}}
+
+/* Workspace navigation and accordion motion */
+body:has(.room-scene){transition:opacity .19s ease,filter .19s ease,transform .19s ease}
+body:has(.room-scene).page-exit{opacity:0;filter:blur(2px);transform:scale(.992);pointer-events:none}
+body:has(.room-scene) summary::after{content:"";width:10px;height:2px;border-radius:99px;background:var(--fz-yellow)}
+body:has(.room-scene) details:not([open]) summary::before{content:"";position:absolute;right:23px;top:50%;width:2px;height:10px;border-radius:99px;background:var(--fz-yellow);transform:translateY(-50%)}
+body:has(.room-scene) .screen-workspace:active{transform:scale(.98)}
+@media(prefers-reduced-motion:reduce){body:has(.room-scene),body:has(.room-scene).page-exit{transition:none!important;transform:none!important;filter:none!important;opacity:1!important}}

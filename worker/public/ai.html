@@ -158,8 +158,8 @@
               <div class="option" id="frameCountOption" hidden>
                 <label for="frameCount">Jumlah frame animasi</label>
                 <select id="frameCount">
-                  <option value="4">4 frames</option>
-                  <option value="6" selected>6 frames</option>
+                  <option value="4">4 frame</option>
+                  <option value="6" selected>6 frame</option>
                 </select>
               </div>
               <div class="option" id="cropLeafColorOption" hidden>
@@ -351,7 +351,7 @@
         puterConsentWrap.hidden = !isPuter;
         if (isPuter) {
           providerUsage.textContent = "Puter.js berjalan di browser dengan akun pengguna. Request AI dapat memakai kredit atau menimbulkan biaya sesuai ketentuan akun Puter; cek ketentuan terbaru sebelum menyetujui.";
-          $("#generateNote").textContent = "Puter.js · pemakaian akun pengguna · izin wali dan persetujuan per request.";
+          $("#generateNote").textContent = "Puter.js · akun pengguna · izin wali dan persetujuan untuk setiap permintaan.";
           return;
         }
         if (isFal) {
@@ -363,13 +363,13 @@
               ? "Estimasi biaya fal.ai belum tersedia."
               : "Perkiraan harga terencana: $" + estimate.toFixed(3) + " USD. Harga final dapat berubah; periksa akun provider.";
           }
-          $("#generateNote").textContent = "fal.ai FLUX.3 Klein · estimasi harga · pixel palette.";
+          $("#generateNote").textContent = "fal.ai FLUX.3 Klein · perkiraan biaya · palet pixel.";
           return;
         }
         providerUsage.textContent = state.dailyQuotaExhausted
           ? "Kuota harian Workers AI terdeteksi habis. Coba kembali setelah reset atau pilih provider lain yang sudah diaktifkan."
           : "Jatah gratis Workers AI: 10.000 Neurons/hari. Pemakaian real-time akun tidak tersedia melalui binding ini.";
-        $("#generateNote").textContent = "Workers AI FLUX.2 Klein 9B · jatah harian · pixel palette.";
+        $("#generateNote").textContent = "Workers AI FLUX.2 Klein 9B · kuota harian · palet pixel.";
       }
 
       function setCategory(category) {
