@@ -19,18 +19,18 @@
   }
 
   function shell() {
-    content().innerHTML = `<section class="panel key-control"><div class="key-hero"><div class="key-hero-copy"><p class="eyebrow">SISTEM KUNCI</p><h2>Lisensi</h2><p>Buat dan kelola kunci yang terhubung langsung dengan penyedia dan layanan yang dikonfigurasi.</p></div><div class="key-hero-actions"><button class="key-button primary" id="key-create">Buat Kunci</button></div></div><div id="key-message"></div><div class="key-toolbar"><input id="key-search" placeholder="Search key name, ID, provider or service…"><select id="key-status"><option value="">All statuses</option><option value="unused">Unused</option><option value="active">Active</option><option value="expired">Expired</option><option value="revoked">Revoked</option><option value="banned">Banned</option></select><select id="key-provider-filter"><option value="">Semua penyedia</option></select><select id="key-service-filter"><option value="">Semua layanan</option></select><button class="key-button secondary" id="key-refresh">Refresh</button></div><div id="key-summary"></div><div id="key-list"></div><div id="key-pagination"></div></section>`;
+    content().innerHTML = `<section class="panel key-control"><div class="key-hero"><div class="key-hero-copy"><p class="eyebrow">SISTEM KUNCI</p><h2>Lisensi</h2><p>Buat dan kelola kunci yang terhubung langsung dengan penyedia dan layanan yang dikonfigurasi.</p></div><div class="key-hero-actions"><button class="key-button primary" id="key-create">Buat Kunci</button></div></div><div id="key-message"></div><div class="key-toolbar"><input id="key-search" placeholder="Search key name, ID, provider or service…"><select id="key-status"><option value="">Semua statuses</option><option value="unused">Unused</option><option value="active">Active</option><option value="expired">Expired</option><option value="revoked">Cabutd</option><option value="banned">Banned</option></select><select id="key-provider-filter"><option value="">Semua penyedia</option></select><select id="key-service-filter"><option value="">Semua layanan</option></select><button class="key-button secondary" id="key-refresh">Refresh</button></div><div id="key-summary"></div><div id="key-list"></div><div id="key-pagination"></div></section>`;
     bindShell();
-    loadOptions().then(loadKeys).catch(showError);
+    loadOptions().then(loadKuncis).catch(showError);
   }
 
   function bindShell() {
-    document.querySelector('#key-create').onclick = () => openCreateModal();
-    document.querySelector('#key-refresh').onclick = () => loadKeys();
-    document.querySelector('#key-search').onkeydown = (event) => { if (event.key === 'Enter') { state.q = event.target.value.trim(); state.page = 1; loadKeys(); } };
-    document.querySelector('#key-status').onchange = (event) => { state.status = event.target.value; state.page = 1; loadKeys(); };
-    document.querySelector('#key-provider-filter').onchange = (event) => { state.providerId = event.target.value; state.page = 1; loadKeys(); };
-    document.querySelector('#key-service-filter').onchange = (event) => { state.serviceId = event.target.value; state.page = 1; loadKeys(); };
+    document.querySelector('#key-create').onclick = () => openBuatModal();
+    document.querySelector('#key-refresh').onclick = () => loadKuncis();
+    document.querySelector('#key-search').onkeydown = (event) => { if (event.key === 'Enter') { state.q = event.target.value.trim(); state.page = 1; loadKuncis(); } };
+    document.querySelector('#key-status').onchange = (event) => { state.status = event.target.value; state.page = 1; loadKuncis(); };
+    document.querySelector('#key-provider-filter').onchange = (event) => { state.providerId = event.target.value; state.page = 1; loadKuncis(); };
+    document.querySelector('#key-service-filter').onchange = (event) => { state.serviceId = event.target.value; state.page = 1; loadKuncis(); };
   }
 
   function showMessage(text, kind = 'ok') { const node = document.querySelector('#key-message'); if (node) node.innerHTML = text ? `<div class="key-message ${kind}">${esc(text)}</div>` : ''; }
@@ -46,7 +46,7 @@
     sf.innerHTML = `<option value="">Semua layanan</option>${state.options.services.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}`;
   }
 
-  async function loadKeys() {
+  async function loadKuncis() {
     const list = document.querySelector('#key-list');
     if (!list) return;
     list.innerHTML = `<div class="key-empty"><div class="empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v8m-4-4h8"/></g></svg></div><strong>Memuat kunci…</strong></div>`;
@@ -66,12 +66,12 @@
       if (!keys.length) list.innerHTML = `<div class="key-empty"><div class="empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></g></svg></div><strong>Belum ada kunci.</strong><div>Buat kunci pertama untuk mulai mengelola akses.</div></div>`;
       else {
         list.innerHTML = `<div class="key-grid">${keys.map(renderCard).join('')}</div>`;
-        list.querySelectorAll('[data-copy-id]').forEach((button) => button.onclick = () => navigator.clipboard?.writeText(button.dataset.copyId).then(() => showMessage('Key ID copied.', 'ok')).catch(() => showMessage('Unable to copy key ID.', 'error')));
-        list.querySelectorAll('[data-action]').forEach((button) => button.onclick = () => runAction(button.dataset.action, button.dataset.licenseId));
+        list.querySelectorSemua('[data-copy-id]').forEach((button) => button.onclick = () => navigator.clipboard?.writeText(button.dataset.copyId).then(() => showMessage('Kunci ID copied.', 'ok')).catch(() => showMessage('Unable to copy key ID.', 'error')));
+        list.querySelectorSemua('[data-action]').forEach((button) => button.onclick = () => runAction(button.dataset.action, button.dataset.licenseId));
       }
       document.querySelector('#key-pagination').innerHTML = `<div class="key-pagination"><span>Halaman ${data.pagination?.page || state.page} / ${pages} · ${total} key${total === 1 ? '' : 's'}</span><span><button class="key-button secondary" id="key-prev" ${state.page <= 1 ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></g></svg></button> <button class="key-button secondary" id="key-next" ${state.page >= pages ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></g></svg></button></span></div>`;
-      document.querySelector('#key-prev').onclick = () => { if (state.page > 1) { state.page--; loadKeys(); } };
-      document.querySelector('#key-next').onclick = () => { if (state.page < pages) { state.page++; loadKeys(); } };
+      document.querySelector('#key-prev').onclick = () => { if (state.page > 1) { state.page--; loadKuncis(); } };
+      document.querySelector('#key-next').onclick = () => { if (state.page < pages) { state.page++; loadKuncis(); } };
     } catch (error) {
       list.innerHTML = `<div class="key-empty"><div class="empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v5m0 3h.01"/><circle cx="12" cy="12" r="9"/></g></svg></div><strong>Kunci tidak dapat dimuat</strong><div>${esc(error.message)}</div></div>`;
       document.querySelector('#key-summary').innerHTML = '';
@@ -82,7 +82,7 @@
   function renderCard(key) {
     const status = String(key.status || 'unknown').toLowerCase();
     const statusClass = status === 'active' || status === 'unused' ? 'ok' : status === 'expired' || status === 'revoked' || status === 'banned' ? 'premium' : '';
-    return `<article class="key-card"><div class="key-card-top"><div><div class="key-card-name">${esc(key.key_name || 'Kunci tanpa nama')}</div><div class="key-card-sub">${esc(key.provider_name || 'Penyedia tidak tersedia')} · ${esc(key.service_name || 'Semua layanan')}</div></div>${key.premium ? '<span class="key-chip premium"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></g></svg>Premium</span>' : ''}</div><div class="key-card-meta"><span class="key-chip ${statusClass}">${esc(status.toUpperCase())}</span><span class="key-chip">${key.forever ? 'Forever' : (key.expires_at ? `Expires ${esc(new Date(key.expires_at).toLocaleString())}` : 'No expiry')}</span><span class="key-chip">${esc(key.max_devices)} device${Number(key.max_devices) === 1 ? '' : 's'}</span>${key.folder_name ? `<span class="key-chip">Folder: ${esc(key.folder_name)}</span>` : ''}</div><div class="key-card-id">${esc(key.id)} · license ${esc(key.license_id)}</div><div class="key-card-actions"><button class="key-button secondary" data-copy-id="${esc(key.id)}">Copy ID</button>${status !== 'revoked' ? `<button class="key-button secondary" data-action="revoke" data-license-id="${esc(key.license_id)}">Revoke</button>` : ''}${status !== 'active' && status !== 'banned' ? `<button class="key-button secondary" data-action="activate" data-license-id="${esc(key.license_id)}">Activate</button>` : ''}<button class="key-button secondary" data-action="extend" data-license-id="${esc(key.license_id)}">+30d</button><button class="key-button secondary" data-action="hwid" data-license-id="${esc(key.license_id)}">Reset HWID</button></div></article>`;
+    return `<article class="key-card"><div class="key-card-top"><div><div class="key-card-name">${esc(key.key_name || 'Kunci tanpa nama')}</div><div class="key-card-sub">${esc(key.provider_name || 'Penyedia tidak tersedia')} · ${esc(key.service_name || 'Semua layanan')}</div></div>${key.premium ? '<span class="key-chip premium"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></g></svg>Premium</span>' : ''}</div><div class="key-card-meta"><span class="key-chip ${statusClass}">${esc(status.toUpperCase())}</span><span class="key-chip">${key.forever ? 'Tanpa batas' : (key.expires_at ? `Kedaluwarsa ${esc(new Date(key.expires_at).toLocaleString())}` : 'Tanpa kedaluwarsa')}</span><span class="key-chip">${esc(key.max_devices)} perangkat${Number(key.max_devices) === 1 ? '' : 's'}</span>${key.folder_name ? `<span class="key-chip">Folder: ${esc(key.folder_name)}</span>` : ''}</div><div class="key-card-id">${esc(key.id)} · lisensi ${esc(key.license_id)}</div><div class="key-card-actions"><button class="key-button secondary" data-copy-id="${esc(key.id)}">Salin ID</button>${status !== 'revoked' ? `<button class="key-button secondary" data-action="revoke" data-license-id="${esc(key.license_id)}">Cabut</button>` : ''}${status !== 'active' && status !== 'banned' ? `<button class="key-button secondary" data-action="activate" data-license-id="${esc(key.license_id)}">Aktifkan</button>` : ''}<button class="key-button secondary" data-action="extend" data-license-id="${esc(key.license_id)}">+30d</button><button class="key-button secondary" data-action="hwid" data-license-id="${esc(key.license_id)}">Atur ulang HWID</button></div></article>`;
   }
 
   async function runAction(action, licenseId) {
@@ -91,13 +91,13 @@
     if (action === 'extend') { url = `/api/v1/licenses/${encodeURIComponent(licenseId)}/extend`; body = { duration_days: 30 }; }
     if (action === 'hwid') { url = `/api/v1/licenses/${encodeURIComponent(licenseId)}/hwid/reset`; }
     if (!url || !window.confirm(`Confirm ${action} for this key?`)) return;
-    try { await api(url, { method, body: body ? JSON.stringify(body) : undefined }); showMessage(`Key action ${action} completed.`, 'ok'); await loadKeys(); } catch (error) { showError(error); }
+    try { await api(url, { method, body: body ? JSON.stringify(body) : undefined }); showMessage(`Kunci action ${action} completed.`, 'ok'); await loadKuncis(); } catch (error) { showError(error); }
   }
 
-  function openCreateModal() {
+  function openBuatModal() {
     const modal = document.createElement('div');
     modal.className = 'key-modal';
-    modal.innerHTML = `<div class="key-modal-panel" role="dialog" aria-modal="true"><div class="key-modal-head"><div><p class="eyebrow">SISTEM KUNCI</p><h3>Buat kunci</h3><p>Buat kunci yang terhubung dengan konfigurasi Penyedia dan Layanan.</p></div><button class="key-close" aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18"/></g></svg></button></div><div class="key-tabs"><button class="key-tab active">Umum</button><button class="key-tab">Keamanan</button><button class="key-tab">Lanjutan</button></div><div class="key-modal-body"><form id="create-key-form"><div class="key-field-grid"><div class="key-field"><label>Provider *</label><select name="provider_id" id="create-provider" required>${state.options.providers.map((p) => `<option value="${esc(p.id)}" data-service="${esc(p.service_id || '')}">${esc(p.name)}</option>`).join('')}</select></div><div class="key-field"><label>Service</label><select name="service_id" id="create-service"><option value="">All</option>${state.options.services.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</select></div><div class="key-field"><label>Folder <span style="color:#7f8a9a">(optional)</span></label><select name="folder_id" id="create-folder"><option value="">None</option>${state.options.folders.map((f) => `<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('')}</select><button type="button" class="key-button secondary" id="new-folder-toggle" style="margin-top:7px">＋ New folder name</button><div id="new-folder-box" hidden style="margin-top:8px"><div class="key-inline"><input id="new-folder-name" placeholder="Folder name" maxlength="80"><button class="key-button secondary" type="button" id="new-folder-create">Create</button></div></div></div><div class="key-field"><label>Key name <span style="color:#7f8a9a">(optional)</span></label><input name="key_name" maxlength="100" placeholder="Key name"></div></div><div class="key-validity"><div class="key-validity-head"><strong>Validity</strong><span class="key-chip" id="validity-summary">1h</span></div><div class="key-presets">${['1h','24h','7d','30d','90d'].map((v, i) => `<button type="button" class="key-preset ${i === 0 ? 'active' : ''}" data-preset="${v}">${v}</button>`).join('')}</div><div class="key-time-grid"><div class="key-field"><label>Days</label><input type="number" name="days" id="valid-days" min="0" max="3650" value="0"></div><div class="key-field"><label>Hours</label><input type="number" name="hours" id="valid-hours" min="0" max="87599" value="1"></div><div class="key-field"><label>Minutes</label><input type="number" name="minutes" id="valid-minutes" min="0" max="5255999" value="0"></div></div><div class="key-toggle-row"><div class="key-toggle-copy"><strong>Forever</strong><span>Do not set an expiry time.</span></div><label class="key-switch"><input type="checkbox" name="forever" id="valid-forever"><span></span></label></div><div class="key-toggle-row"><div class="key-toggle-copy"><strong>Premium Key</strong><span>Mark this key as premium for downstream access rules.</span></div><label class="key-switch"><input type="checkbox" name="premium" id="key-premium"><span></span></label></div></div><details class="key-advanced"><summary>Lanjutan Options</summary><div class="key-advanced-body"><div class="key-field"><label>Max devices</label><input type="number" name="max_devices" min="1" max="100" value="1"></div></div></details><div id="create-key-message" class="key-message" hidden></div><div id="created-key-result"></div></form></div><div class="key-modal-foot"><button type="button" class="key-button secondary" id="key-cancel">Cancel</button><button type="submit" form="create-key-form" class="key-button primary" id="key-generate">Create</button></div></div>`;
+    modal.innerHTML = `<div class="key-modal-panel" role="dialog" aria-modal="true"><div class="key-modal-head"><div><p class="eyebrow">SISTEM KUNCI</p><h3>Buat kunci</h3><p>Buat kunci yang terhubung dengan konfigurasi Penyedia dan Layanan.</p></div><button class="key-close" aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18"/></g></svg></button></div><div class="key-tabs"><button class="key-tab active">Umum</button><button class="key-tab">Keamanan</button><button class="key-tab">Lanjutan</button></div><div class="key-modal-body"><form id="create-key-form"><div class="key-field-grid"><div class="key-field"><label>Penyedia *</label><select name="provider_id" id="create-provider" required>${state.options.providers.map((p) => `<option value="${esc(p.id)}" data-service="${esc(p.service_id || '')}">${esc(p.name)}</option>`).join('')}</select></div><div class="key-field"><label>Layanan</label><select name="service_id" id="create-service"><option value="">Semua</option>${state.options.services.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</select></div><div class="key-field"><label>Folder <span style="color:#7f8a9a">(opsional)</span></label><select name="folder_id" id="create-folder"><option value="">None</option>${state.options.folders.map((f) => `<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('')}</select><button type="button" class="key-button secondary" id="new-folder-toggle" style="margin-top:7px">Nama folder baru</button><div id="new-folder-box" hidden style="margin-top:8px"><div class="key-inline"><input id="new-folder-name" placeholder="Nama folder" maxlength="80"><button class="key-button secondary" type="button" id="new-folder-create">Buat</button></div></div></div><div class="key-field"><label>Nama kunci <span style="color:#7f8a9a">(opsional)</span></label><input name="key_name" maxlength="100" placeholder="Nama kunci"></div></div><div class="key-validity"><div class="key-validity-head"><strong>Masa berlaku</strong><span class="key-chip" id="validity-summary">1h</span></div><div class="key-presets">${['1h','24h','7d','30d','90d'].map((v, i) => `<button type="button" class="key-preset ${i === 0 ? 'active' : ''}" data-preset="${v}">${v}</button>`).join('')}</div><div class="key-time-grid"><div class="key-field"><label>Hari</label><input type="number" name="days" id="valid-days" min="0" max="3650" value="0"></div><div class="key-field"><label>Jam</label><input type="number" name="hours" id="valid-hours" min="0" max="87599" value="1"></div><div class="key-field"><label>Menit</label><input type="number" name="minutes" id="valid-minutes" min="0" max="5255999" value="0"></div></div><div class="key-toggle-row"><div class="key-toggle-copy"><strong>Tanpa batas</strong><span>Tidak menetapkan waktu kedaluwarsa.</span></div><label class="key-switch"><input type="checkbox" name="forever" id="valid-forever"><span></span></label></div><div class="key-toggle-row"><div class="key-toggle-copy"><strong>Kunci premium</strong><span>Tandai kunci ini sebagai premium untuk aturan akses berikutnya.</span></div><label class="key-switch"><input type="checkbox" name="premium" id="key-premium"><span></span></label></div></div><details class="key-advanced"><summary>Lanjutan Options</summary><div class="key-advanced-body"><div class="key-field"><label>Maksimum perangkat</label><input type="number" name="max_devices" min="1" max="100" value="1"></div></div></details><div id="create-key-message" class="key-message" hidden></div><div id="created-key-result"></div></form></div><div class="key-modal-foot"><button type="button" class="key-button secondary" id="key-cancel">Batal</button><button type="submit" form="create-key-form" class="key-button primary" id="key-generate">Buat</button></div></div>`;
     document.body.appendChild(modal);
 
     const close = () => modal.remove();
@@ -114,25 +114,25 @@
     const summary = modal.querySelector('#validity-summary');
     const msg = modal.querySelector('#create-key-message');
     const result = modal.querySelector('#created-key-result');
-    const syncValidity = () => { const label = forever.checked ? 'Forever' : `${Number(days.value || 0)}d ${Number(hours.value || 0)}h ${Number(minutes.value || 0)}m`; summary.textContent = label; [days, hours, minutes].forEach((input) => { input.disabled = forever.checked; }); };
-    syncValidity();
+    const syncMasa berlaku = () => { const label = forever.checked ? 'Tanpa batas' : `${Number(days.value || 0)}d ${Number(hours.value || 0)}h ${Number(minutes.value || 0)}m`; summary.textContent = label; [days, hours, minutes].forEach((input) => { input.disabled = forever.checked; }); };
+    syncMasa berlaku();
 
     const filterProviders = () => {
       const sid = service.value;
-      [...provider.options].forEach((option) => { const ownerService = option.dataset.service || ''; option.hidden = Boolean(sid && ownerService && ownerService !== sid); });
+      [...provider.options].forEach((option) => { const ownerLayanan = option.dataset.service || ''; option.hidden = Boolean(sid && ownerLayanan && ownerLayanan !== sid); });
       if (provider.selectedOptions[0]?.hidden) provider.selectedIndex = [...provider.options].findIndex((option) => !option.hidden);
     };
     service.onchange = filterProviders;
     filterProviders();
 
-    modal.querySelectorAll('.key-preset').forEach((button) => button.onclick = () => {
-      modal.querySelectorAll('.key-preset').forEach((item) => item.classList.remove('active'));
+    modal.querySelectorSemua('.key-preset').forEach((button) => button.onclick = () => {
+      modal.querySelectorSemua('.key-preset').forEach((item) => item.classList.remove('active'));
       button.classList.add('active');
       const map = { '1h':[0,1,0], '24h':[1,0,0], '7d':[7,0,0], '30d':[30,0,0], '90d':[90,0,0] }[button.dataset.preset];
-      days.value = map[0]; hours.value = map[1]; minutes.value = map[2]; forever.checked = false; syncValidity();
+      days.value = map[0]; hours.value = map[1]; minutes.value = map[2]; forever.checked = false; syncMasa berlaku();
     });
-    [days, hours, minutes].forEach((input) => input.oninput = () => { modal.querySelectorAll('.key-preset').forEach((item) => item.classList.remove('active')); syncValidity(); });
-    forever.onchange = syncValidity;
+    [days, hours, minutes].forEach((input) => input.oninput = () => { modal.querySelectorSemua('.key-preset').forEach((item) => item.classList.remove('active')); syncMasa berlaku(); });
+    forever.onchange = syncMasa berlaku;
 
     modal.querySelector('#new-folder-toggle').onclick = () => { const box = modal.querySelector('#new-folder-box'); box.hidden = !box.hidden; if (!box.hidden) modal.querySelector('#new-folder-name').focus(); };
     modal.querySelector('#new-folder-create').onclick = async () => {
@@ -150,10 +150,10 @@
       try {
         const data = await api('/api/v1/key-control/keys', { method:'POST', body: JSON.stringify(payload) });
         result.innerHTML = `<div class="key-result"><strong>Kunci berhasil dibuat</strong><div style="margin-top:4px;color:#8d9aab;font-size:12px">Salin sekarang. Frezen tidak menyimpan kunci dalam bentuk teks terbuka.</div><code>${esc(data.license_key)}</code><div class="key-result-actions"><button type="button" class="key-button secondary" id="copy-created-key">Salin kunci</button><button type="button" class="key-button primary" id="done-created-key">Selesai</button></div></div>`;
-        modal.querySelector('#copy-created-key').onclick = () => navigator.clipboard?.writeText(data.license_key).then(() => showMessage('Key copied to clipboard.', 'ok')).catch(() => showMessage('Unable to copy key.', 'error'));
+        modal.querySelector('#copy-created-key').onclick = () => navigator.clipboard?.writeText(data.license_key).then(() => showMessage('Kunci copied to clipboard.', 'ok')).catch(() => showMessage('Unable to copy key.', 'error'));
         modal.querySelector('#done-created-key').onclick = close;
-        showMessage('Key created and linked to the selected Provider and Service.', 'ok');
-        await loadKeys();
+        showMessage('Kunci created and linked to the selected Provider and Layanan.', 'ok');
+        await loadKuncis();
       } catch (error) { msg.hidden = false; msg.className = 'key-message error'; msg.textContent = error.message; } finally { button.disabled = false; }
     };
   }
