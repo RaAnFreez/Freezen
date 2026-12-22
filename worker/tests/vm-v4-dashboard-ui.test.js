@@ -9,8 +9,8 @@ describe('Layered VM v4 protection mode wiring', () => {
     const source = read('public/dashboard/scripts-panel.js');
     expect(source).toContain('value="vm-v4"');
     expect(source).toContain('value="vm-v5"');
-    expect(source).toContain('Frezen Layered VM v4 (compatibility baseline)');
-    expect(source).toContain('Frezen Layered VM v5 (manifest-sealed)');
+    expect(source).toContain('Frezen Layered VM v4 (dasar kompatibilitas)');
+    expect(source).toContain('Frezen Layered VM v5 (manifest tersegel)');
     expect(source).not.toContain('value="vm-v3"');
   });
 

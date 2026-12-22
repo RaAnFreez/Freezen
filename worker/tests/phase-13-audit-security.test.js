@@ -27,17 +27,17 @@ describe("Phase 13 audit and security surfaces", () => {
     expect(hasDashboardAsset(html, "provider-panel.js")).toBe(true);
     expect(hasDashboardAsset(html, "service-panel.js")).toBe(true);
 
-    expect(main).toContain("['licenses','Keys'");
-    expect(main).toContain("['hwid','HWIDs'");
-    expect(main).toContain("['scripts','Lua Scripts'");
+    expect(main).toContain("['licenses','Lisensi'");
+    expect(main).toContain("['hwid','Perangkat'");
+    expect(main).toContain("['scripts','Script'");
     expect(main).toContain("['safelinku','SafeLinkU'");
-    expect(main).toContain("['services','Services'");
-    expect(main).toContain("['provider','Provider'");
-    expect(main).toContain("label: 'KEY SYSTEM'");
-    expect(main).toContain("label: 'SCRIPTS'");
-    expect(main).toContain("label: 'MODERATION'");
+    expect(main).toContain("['services','Layanan'");
+    expect(main).toContain("['provider','Penyedia'");
+    expect(main).toContain("label: 'AKSES & LISENSI'");
+    expect(main).toContain("label: 'SCRIPT'");
+    expect(main).toContain("label: 'PERANGKAT'");
     expect(main).toContain("licenses: 'licenses'");
-    expect(keyPanel).toMatch(/KEY (?:SYSTEM|CONTROL)/);
+    expect(keyPanel).toContain('SISTEM KUNCI');
     expect(keyPanel).toMatch(/window\.FrezenDashboardPanels\.licenses = (?:mount|shell)/);
     expect(keyPanel).not.toContain("document.addEventListener('click'");
 

@@ -8,7 +8,7 @@ describe('Layered VM v5 protection mode wiring', () => {
   it('exposes the manifest-sealed VM v5 in the Scripts dashboard', () => {
     const source = read('public/dashboard/scripts-panel.js');
     expect(source).toContain('value="vm-v5"');
-    expect(source).toContain('Frezen Layered VM v5 (manifest-sealed)');
+    expect(source).toContain('Frezen Layered VM v5 (manifest tersegel)');
     expect(source).toContain('value="vm-v4"');
     expect(source).not.toContain('value="vm-v3"');
   });
