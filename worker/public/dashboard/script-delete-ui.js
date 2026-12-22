@@ -1,11 +1,11 @@
 (() => {
   const getRoot = () => document.querySelector('#lua-grid');
-  const isSourceManagerView = () => document.querySelector('#title')?.textContent?.trim() === 'Lua Scripts';
+  const isSourceManagerView = () => document.querySelector('#title')?.textContent?.trim() === 'Script';
   const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 
   async function deleteScript(id, name) {
     if (!id) return;
-    if (!confirm(`Delete script "${name || id}"? This removes the script and its stored versions.`)) return;
+    if (!confirm(`Hapus Script "${name || id}"? Tindakan ini juga menghapus seluruh versinya.`)) return;
     try {
       const response = await fetch(`/api/v1/scripts/${encodeURIComponent(id)}`, {
         method: 'DELETE',
@@ -22,7 +22,7 @@
       const refresh = document.querySelector('#lua-refresh');
       if (refresh) refresh.click();
     } catch (error) {
-      alert(`Delete failed: ${esc(error.message)}`);
+      alert(`Script tidak dapat dihapus: ${esc(error.message)}`);
     }
   }
 
@@ -54,9 +54,9 @@
       button.className = 'lua-btn';
       button.dataset.act = 'delete-script';
       button.dataset.id = id || '';
-      button.textContent = 'Delete';
+      button.textContent = 'Hapus';
       button.style.color = '#ff8b9e';
-      button.title = 'Delete the source script and its stored versions';
+      button.title = 'Hapus Script sumber dan seluruh versinya';
       button.onclick = () => deleteScript(id, title);
       actions.appendChild(button);
     });

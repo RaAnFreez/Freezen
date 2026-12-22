@@ -38,7 +38,7 @@
     if (!scriptId) return;
     const source = loaderSource(scriptId);
     navigator.clipboard?.writeText(source)
-      .then(() => alert('Frezen compact loader copied. Replace PASTE YOUR KEY HERE with a valid key. Runtime HWID capture remains enabled.'))
+      .then(() => alert('Loader Frezen berhasil disalin. Ganti PASTE YOUR KEY HERE dengan kunci yang valid. Perekaman HWID saat runtime tetap aktif.'))
       .catch(() => alert(source));
   }, true);
 

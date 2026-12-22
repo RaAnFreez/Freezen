@@ -57,12 +57,12 @@
         if (!actions) return;
         const button = document.createElement('button');
         button.className = 'lua-btn frezen-obf-view';
-        button.textContent = 'View obfuscated';
+        button.textContent = 'Lihat hasil obfuscation';
         button.onclick = () => openViewer(scriptId, meta.id, version);
         actions.appendChild(button);
         const badge = document.createElement('div');
         badge.className = 'frezen-obf-status';
-        badge.textContent = 'Checking obfuscation…';
+        badge.textContent = 'Memeriksa hasil obfuscation…';
         card.appendChild(badge);
         verifyVersion(scriptId, meta.id, badge);
       });
@@ -76,7 +76,7 @@
       const verified = data?.payload?.obfuscation_verified === true;
       badge.className = `frezen-obf-status ${verified?'ok':'warn'}`;
       badge.textContent = verified ? `Obfuscated · ${data.payload.profile?.mode || 'Advanced Techniques'} v${data.payload.profile?.version || '1.1'} · ${data.payload.profile?.strength || 'VERY_HIGH'} · ${data.payload.profile?.protectionLevel || 100}%` : 'Legacy / unverified payload';
-    } catch { badge.className='frezen-obf-status warn'; badge.textContent='Unable to verify payload'; }
+    } catch { badge.className='frezen-obf-status warn'; badge.textContent='Hasil obfuscation tidak dapat diverifikasi'; }
   }
 
   async function openViewer(scriptId, versionId, version){
@@ -88,11 +88,11 @@
       const verified = payload.obfuscation_verified === true;
       const wrap=document.createElement('div');
       wrap.className='frezen-obf-viewer-backdrop';
-      wrap.innerHTML=`<section class="frezen-obf-viewer"><div class="frezen-obf-head"><div><h3>Obfuscated payload · ${esc(version)}</h3><p>This is the exact content stored in <code>script_files.content</code> and returned by the delivery path.</p></div><button id="close">×</button></div><div class="frezen-obf-meta"><span class="frezen-obf-pill ${verified?'ok':'warn'}">${verified?'VERIFIED':'LEGACY / UNVERIFIED'}</span><span class="frezen-obf-pill">${esc(payload.profile?.mode || 'Unknown profile')}</span><span class="frezen-obf-pill">${esc(payload.profile?.strength || 'n/a')}</span><span class="frezen-obf-pill">Protection ${esc(payload.profile?.protectionLevel ?? 'n/a')}%</span><span class="frezen-obf-pill">${esc(payload.size_bytes || 0)} bytes</span><span class="frezen-obf-pill">SHA-256 ${esc(payload.sha256 || 'n/a')}</span></div><textarea class="frezen-obf-code" readonly spellcheck="false">${payload.content || ''}</textarea><div class="frezen-obf-foot"><button id="copy">Copy obfuscated</button><button class="primary" id="close2">Close</button></div></section>`;
+      wrap.innerHTML=`<section class="frezen-obf-viewer"><div class="frezen-obf-head"><div><h3>Hasil obfuscation · ${esc(version)}</h3><p>Ini adalah konten yang disimpan pada <code>script_files.content</code> dan dikirim melalui jalur distribusi.</p></div><button id="close" type="button" aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18"/></g></svg></button></div><div class="frezen-obf-meta"><span class="frezen-obf-pill ${verified?'ok':'warn'}">${verified?'TERVERIFIKASI':'VERSI LAMA / BELUM TERVERIFIKASI'}</span><span class="frezen-obf-pill">${esc(payload.profile?.mode || 'Unknown profile')}</span><span class="frezen-obf-pill">${esc(payload.profile?.strength || 'n/a')}</span><span class="frezen-obf-pill">Perlindungan ${esc(payload.profile?.protectionLevel ?? 'n/a')}%</span><span class="frezen-obf-pill">${esc(payload.size_bytes || 0)} bytes</span><span class="frezen-obf-pill">SHA-256 ${esc(payload.sha256 || 'n/a')}</span></div><textarea class="frezen-obf-code" readonly spellcheck="false">${payload.content || ''}</textarea><div class="frezen-obf-foot"><button id="copy">Salin hasil obfuscation</button><button class="primary" id="close2">Tutup</button></div></section>`;
       document.body.appendChild(wrap);
       const close=()=>wrap.remove();wrap.querySelector('#close').onclick=close;wrap.querySelector('#close2').onclick=close;
-      wrap.querySelector('#copy').onclick=async()=>{await navigator.clipboard.writeText(payload.content||'');const button=wrap.querySelector('#copy');button.textContent='Copied';setTimeout(()=>button.textContent='Copy obfuscated',1200);};
-    }catch(error){alert(`Unable to load obfuscated payload: ${error.message}`);}
+      wrap.querySelector('#copy').onclick=async()=>{await navigator.clipboard.writeText(payload.content||'');const button=wrap.querySelector('#copy');button.textContent='Tersalin';setTimeout(()=>button.textContent='Salin hasil obfuscation',1200);};
+    }catch(error){alert(`Hasil obfuscation tidak dapat dimuat: ${error.message}`);}
   }
 
   new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
