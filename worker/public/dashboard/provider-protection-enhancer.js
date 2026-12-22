@@ -114,7 +114,7 @@ function addPicker(source, type) {
       });
       list.appendChild(label);
     });
-    count.textContent = `${selected.size} selected`;
+    count.textContent = `${selected.size} dipilih`;
   };
   search.addEventListener('input', render);
   render();

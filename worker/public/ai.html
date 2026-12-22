@@ -50,7 +50,7 @@
       <div class="side-footer">
         <a href="/">Beranda Frezen</a>
         <a href="/dashboard/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></g></svg> Script</a>
-        <div class="owner-note">Private workspace · Akses khusus Owner</div>
+        <div class="owner-note">Ruang kerja privat · Akses khusus Owner</div>
       </div>
     </aside>
 
@@ -67,7 +67,7 @@
         <div>
           <div class="eyebrow"><span class="eyebrow-mark"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></g></svg></span> WORKSHOP ASET GAME</div>
           <h1>Buat aset pixel art dengan detail yang terarah.</h1>
-          <p>Sprite game dengan stage crop yang tegas, outline satu piksel, dan palet warna yang lebih terkontrol.</p>
+          <p>Sprite game dengan tahapan tanaman yang jelas, garis tepi satu piksel, dan palet warna yang terarah.</p>
         </div>
         <div class="model-tag" id="modelTag">MODEL GAMBAR · MEMERIKSA</div>
       </section>
@@ -269,7 +269,7 @@
 
       <section class="panel library" id="library">
         <div class="library-head"><strong>Aset terbaru</strong><span id="libraryCount">Tersimpan di perangkat · 0 / 12</span></div>
-        <div class="library-grid" id="libraryGrid"><div class="library-empty">Belum ada asset. Hasil yang kamu buat akan tersimpan di sini pada browser ini.</div></div>
+        <div class="library-grid" id="libraryGrid"><div class="library-empty">Belum ada aset. Hasil yang kamu buat akan tersimpan di browser ini.</div></div>
       </section>
     </main>
   </div>
@@ -907,7 +907,7 @@
         if (!state.history.length) {
           const empty = document.createElement("div");
           empty.className = "library-empty";
-          empty.textContent = "Belum ada asset. Hasil yang kamu buat akan tersimpan di sini pada browser ini.";
+          empty.textContent = "Belum ada aset. Hasil yang kamu buat akan tersimpan di browser ini.";
           root.append(empty);
           return;
         }
@@ -968,7 +968,7 @@
           state.configured = false;
           state.accessReady = false;
           state.providers = {};
-          tag.textContent = "MODEL GAMBAR · OFFLINE";
+          tag.textContent = "MODEL GAMBAR · LURING";
           renderProviderUsage();
           showNotice(error.message || "Tidak dapat memeriksa status model.", "error");
         }

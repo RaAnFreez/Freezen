@@ -132,7 +132,7 @@
       <textarea data-source spellcheck="false"></textarea>
       <textarea data-obfuscated spellcheck="false" readonly hidden></textarea>
       <div class="frezen-source-note">Simpan akan membuat ulang hasil obfuscation dari kode sumber dan mempertahankan nomor versi yang sama. Hasil obfuscation hanya dapat dibaca dari editor ini.</div>
-      <footer class="frezen-source-foot"><button type="button" data-close>Cancel</button><button type="button" class="danger" data-delete>Delete Version</button><button type="button" class="primary" data-save>Simpan & obfuscate ulang</button></footer>
+      <footer class="frezen-source-foot"><button type="button" data-close>Tutup</button><button type="button" class="danger" data-delete>Hapus versi</button><button type="button" class="primary" data-save>Simpan & obfuscate ulang</button></footer>
     </section>`;
     document.body.appendChild(bg);
     return bg;
@@ -153,7 +153,7 @@
       const meta = bg.querySelector('[data-meta]');
       source.value = data.source?.content || '';
       obfuscated.value = data.payload?.content || '';
-      meta.innerHTML = `<span class="frezen-source-pill">${esc(version.version || 'unknown version')}</span><span class="frezen-source-pill">${esc(data.source?.size_bytes || 0)} B source</span><span class="frezen-source-pill">${esc(data.payload?.size_bytes || 0)} B output</span><span class="frezen-source-pill ok">${data.payload?.obfuscation_verified ? 'Advanced v1.1 · Sangat tinggi · 100%' : 'Payload lama · simpan untuk membuat ulang'}</span>`;
+      meta.innerHTML = `<span class="frezen-source-pill">${esc(version.version || 'versi tidak diketahui')}</span><span class="frezen-source-pill">${esc(data.source?.size_bytes || 0)} B sumber</span><span class="frezen-source-pill">${esc(data.payload?.size_bytes || 0)} B hasil</span><span class="frezen-source-pill ok">${data.payload?.obfuscation_verified ? 'Advanced v1.1 · Sangat tinggi · 100%' : 'Payload lama · simpan untuk membuat ulang'}</span>`;
       if (!data.source?.available) {
         source.value = '';
         source.placeholder = data.source?.reason === 'SOURCE_CONTENT_IS_OBFUSCATED'
@@ -224,7 +224,7 @@
       if (bg) bg.remove();
       refreshPanel(type);
     } catch (error) {
-      alert(`Delete failed: ${error.message}`);
+      alert(`Gagal menghapus versi: ${error.message}`);
     }
   }
 

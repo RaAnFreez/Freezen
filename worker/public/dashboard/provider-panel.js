@@ -50,7 +50,7 @@ function openProviderModal({ edit = false, provider = null }) {
   wrap.className = 'provider-modal-backdrop';
   wrap.innerHTML = `<section class="provider-modal provider-config-modal" role="dialog" aria-modal="true">
     <div class="provider-modal-head"><div><div class="provider-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1"/><path d="M14 11a5 5 0 0 0-7.1 0l-2 2a5 5 0 0 0 7.1 7.1l1.1-1.1"/></g></svg></div><h3>${edit ? 'Ubah Penyedia' : 'Buat penyedia'}</h3><p>${edit ? 'Ubah pengaturan penyedia sistem kunci' : 'Buat penyedia dengan checkpoint'}</p></div><button class="provider-close" type="button" aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18"/></g></svg></button></div>
-    <div class="provider-tabs" role="tablist" aria-label="Provider settings">
+    <div class="provider-tabs" role="tablist" aria-label="Pengaturan penyedia">
       ${['Umum','Checkpoint','Kunci','Perlindungan','Persyaratan'].map((tab) => `<button type="button" class="provider-tab ${tab === 'Umum' ? 'active' : ''}" data-tab="${tab.toLowerCase()}">${tab}</button>`).join('')}
     </div>
     <form class="provider-form">
