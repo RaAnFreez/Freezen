@@ -48,7 +48,9 @@ describe('Frezen landing room tour assets', () => {
     expect(js).toContain('pos:[.02,1.38,-.42], target:[.47,1.08,-1.48]');
     expect(js).toContain('String(chapters.length).padStart(2, "0")');
     expect(html).toContain('LAPTOP CLOSE-UP');
+    expect(html).toContain('id="laptopPowerAction"');
     expect(html).not.toContain('THE DESK');
+    expect(js).not.toContain('deskPowerAction');
   });
 
   it('waits for real furniture models before starting the floorplan intro', () => {

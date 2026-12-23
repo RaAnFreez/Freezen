@@ -1033,7 +1033,7 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
       material.map = screenTexture;
       material.needsUpdate = true;
     });
-    const action = document.getElementById("deskPowerAction");
+    const action = document.getElementById("laptopPowerAction");
     if (action) action.innerHTML = screenIsOn ? "Laptop aktif · Workspace siap <span aria-hidden='true'>↗</span>" : "Nyalakan laptop <span aria-hidden='true'>↗</span>";
     if (screenIsOn) {
       openDetail("desk");
