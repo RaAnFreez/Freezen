@@ -32,7 +32,7 @@ describe("Frezen realistic scroll-driven room tour", () => {
     expect(html).toContain('id="tourIntro"');
     expect(html).toContain('id="chapter-wardrobe"');
     expect(html).toContain('id="chapter-bed"');
-    expect(html).toContain('id="chapter-desk"');
+    expect(html).not.toContain('id="chapter-desk"');
     expect(html).toContain('id="chapter-laptop"');
     expect(js).toContain("function applyIntro(t)");
     expect(js).toContain("function interpolateKeyframes(progress)");
