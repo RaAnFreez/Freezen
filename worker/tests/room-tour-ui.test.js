@@ -38,6 +38,8 @@ describe('Frezen landing room tour assets', () => {
     expect(js).toContain('function startTourWhenReady()');
     expect(js).toContain('if (!furnitureReady || !uiInitialized || tourStarted) return;');
     expect(js).toContain('startTourWhenReady();');
+    expect(js).toContain('18000');
+    expect(js).toContain('position:[.47,.78,-1.47]');
     expect(html).toContain('id="introStart" type="button" disabled');
     expect(js).toContain('introPhase.textContent = "00 / MENYIAPKAN RUANG";');
   });

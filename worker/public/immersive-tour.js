@@ -624,15 +624,29 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
 
   function loadModel(id, url, spec) {
     return new Promise((resolve) => {
+      let settled = false;
+      const timeoutId = window.setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        assetFailures++;
+        console.warn("[Frezen Tour] Model timed out; using room fallback:", id);
+        resolve(null);
+      }, 18000);
       loader.load(url, (gltf) => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timeoutId);
         const group = createModelRoot({ id, ...spec }, gltf.scene);
         if (id === "laptop") applyLaptopScreen(gltf.scene);
         resolve(group);
       }, (event) => {
         if (event.total > 0) {
-          loaderDetail.textContent = "Memuat " + id + " · " + Math.round(event.loaded / event.total * 100) + "%";
+          loaderDetail.textContent = "Memuat model " + id + " · " + Math.round(event.loaded / event.total * 100) + "%";
         }
       }, (error) => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timeoutId);
         assetFailures++;
         console.warn("[Frezen Tour] Model failed to load:", id, error);
         resolve(null);
@@ -677,7 +691,7 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
       { id:"bed", url:ASSETS.bed, position:[-.78,0,.08], rotation:Math.PI / 2, scale:.88, focusY:.56 },
       { id:"wardrobe", url:ASSETS.wardrobe, position:[1.12,0,-.12], rotation:-Math.PI / 2, scale:.92, focusY:1.0 },
       { id:"desk", url:ASSETS.desk, position:[.47,0,-1.42], rotation:Math.PI, scale:.78, focusY:.62 },
-      { id:"laptop", url:ASSETS.laptop, position:[.47,.62,-1.47], rotation:Math.PI, scale:.6, focusY:.25 },
+      { id:"laptop", url:ASSETS.laptop, position:[.47,.78,-1.47], rotation:Math.PI, scale:.6, focusY:.25 },
       { id:"plant", url:ASSETS.plant, position:[-1.12,0,1.36], rotation:0, scale:.72, focusY:.9 },
       { id:"chair", url:ASSETS.chair, position:[.58,0,-.67], rotation:Math.PI, scale:.78, focusY:.62 }
     ];
@@ -1164,14 +1178,14 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
 
     window.addEventListener("scroll", () => {
       if (header) header.classList.toggle("is-scrolled", window.scrollY > 20);
-      if (!introFinished && introStarted) {
+      if (tourStarted && !introFinished && introStarted) {
         if (performance.now() - introStartTime > 600) finishIntro();
       }
       pendingScroll = true;
     }, { passive:true });
 
     window.addEventListener("wheel", () => {
-      if (!introFinished && performance.now() - introStartTime > 600) finishIntro();
+      if (tourStarted && !introFinished && performance.now() - introStartTime > 600) finishIntro();
     }, { passive:true, once:false });
 
     if (menuToggle && mobileMenu) {
