@@ -28,13 +28,13 @@ describe("Frezen landing page responsive behavior and motion", () => {
     expect(html).toContain("data-reveal");
     expect(js).toContain("IntersectionObserver");
     expect(js).toContain('window.matchMedia("(prefers-reduced-motion: reduce)")');
-    expect(css).toContain("@media (prefers-reduced-motion: reduce)");
+    expect(css).toContain("@media(prefers-reduced-motion:reduce)");
     expect(css).toContain(".has-motion [data-reveal].is-visible");
   });
 
   it("provides responsive touch-sized actions and non-blocking interactions", () => {
-    expect(css).toContain("min-height: 54px");
-    expect(css).toContain("min-height: 49px");
+    expect(css).toContain("min-height:54px");
+    expect(css).toContain("min-height:49px");
     expect(js).toContain("setPreview(\"script\")");
     expect(js).toContain("closeMobileNav(false)");
   });
