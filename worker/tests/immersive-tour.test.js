@@ -10,8 +10,8 @@ describe("Frezen modern 2D landing page", () => {
   const js = read("public/landing.js");
 
   it("loads the dedicated landing assets without a 3D runtime", () => {
-    expect(html).toContain('href="/landing.css?v=frezen-2d-01"');
-    expect(html).toContain('src="/landing.js?v=frezen-2d-01"');
+    expect(html).toContain('href="/landing.css?v=frezen-2d-02"');
+    expect(html).toContain('src="/landing.js?v=frezen-2d-02"');
     expect(html).not.toContain("immersive-tour");
     expect(html).not.toContain("importmap");
     expect(html).not.toContain("<canvas");
