@@ -238,3 +238,8 @@ body.free-orbit .sw-chapter{pointer-events:none}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* Keep tour actions unavailable until all furniture models have resolved. */
+.intro-start:disabled,.tour-replay:disabled{opacity:.45;cursor:wait;filter:saturate(.45);transform:none}
+.intro-start:disabled:hover{background:#d7b978;transform:none}
+.tour-replay:disabled:hover{background:rgba(12,24,31,.56);border-color:rgba(235,238,228,.18)}

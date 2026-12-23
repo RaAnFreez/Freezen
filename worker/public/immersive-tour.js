@@ -81,6 +81,8 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
   let introPositionCurve = null;
   let introTargetCurve = null;
   let furnitureReady = false;
+  let uiInitialized = false;
+  let tourStarted = false;
   let savedOrbitScroll = 0;
   const loader = new GLTFLoader();
   const textureLoader = new THREE.TextureLoader();
@@ -622,15 +624,29 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
 
   function loadModel(id, url, spec) {
     return new Promise((resolve) => {
+      let settled = false;
+      const timeoutId = window.setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        assetFailures++;
+        console.warn("[Frezen Tour] Model timed out; using room fallback:", id);
+        resolve(null);
+      }, 18000);
       loader.load(url, (gltf) => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timeoutId);
         const group = createModelRoot({ id, ...spec }, gltf.scene);
         if (id === "laptop") applyLaptopScreen(gltf.scene);
         resolve(group);
       }, (event) => {
         if (event.total > 0) {
-          loaderDetail.textContent = "Memuat " + id + " · " + Math.round(event.loaded / event.total * 100) + "%";
+          loaderDetail.textContent = "Memuat model " + id + " · " + Math.round(event.loaded / event.total * 100) + "%";
         }
       }, (error) => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timeoutId);
         assetFailures++;
         console.warn("[Frezen Tour] Model failed to load:", id, error);
         resolve(null);
@@ -675,7 +691,7 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
       { id:"bed", url:ASSETS.bed, position:[-.78,0,.08], rotation:Math.PI / 2, scale:.88, focusY:.56 },
       { id:"wardrobe", url:ASSETS.wardrobe, position:[1.12,0,-.12], rotation:-Math.PI / 2, scale:.92, focusY:1.0 },
       { id:"desk", url:ASSETS.desk, position:[.47,0,-1.42], rotation:Math.PI, scale:.78, focusY:.62 },
-      { id:"laptop", url:ASSETS.laptop, position:[.47,.62,-1.47], rotation:Math.PI, scale:.6, focusY:.25 },
+      { id:"laptop", url:ASSETS.laptop, position:[.47,.78,-1.47], rotation:Math.PI, scale:.6, focusY:.25 },
       { id:"plant", url:ASSETS.plant, position:[-1.12,0,1.36], rotation:0, scale:.72, focusY:.9 },
       { id:"chair", url:ASSETS.chair, position:[.58,0,-.67], rotation:Math.PI, scale:.78, focusY:.62 }
     ];
@@ -696,12 +712,13 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
       loaderCount.textContent = assetsLoaded + " / 6";
       if (assetFailures === 0) {
         loaderTitle.textContent = "Ruang 3D siap";
-        loaderDetail.textContent = "Model dan material telah dimuat";
+        loaderDetail.textContent = "Seluruh model furnitur berhasil dimuat";
       } else {
         loaderTitle.textContent = "Ruang siap dengan aset cadangan";
-        loaderDetail.textContent = assetFailures + " model tidak tersedia";
+        loaderDetail.textContent = assetFailures + " model tidak tersedia; bagian ruang tetap dapat dijelajahi";
       }
       renderer.shadowMap.needsUpdate = true;
+      startTourWhenReady();
       maybeFreezeShadowMap();
       window.setTimeout(() => loaderPanel.classList.add("is-ready"), 900);
     });
@@ -1138,19 +1155,37 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
     else renderer.render(scene, camera);
   }
 
+  function startTourWhenReady() {
+    if (!furnitureReady || !uiInitialized || tourStarted) return;
+    tourStarted = true;
+    const startButton = document.getElementById("introStart");
+    const replayButton = document.getElementById("tourReplay");
+    startButton.disabled = false;
+    introSkip.disabled = false;
+    replayButton.disabled = false;
+    loaderCount.textContent = assetsLoaded + " / 6";
+    if (SKIP_INTRO || REDUCED_MOTION) {
+      startIntro();
+      finishIntro();
+    } else {
+      startIntro();
+      if (window.scrollY > Math.max(80, window.innerHeight * .12)) finishIntro();
+    }
+  }
+
   function initUI() {
     document.getElementById("tourYear").textContent = new Date().getFullYear();
 
     window.addEventListener("scroll", () => {
       if (header) header.classList.toggle("is-scrolled", window.scrollY > 20);
-      if (!introFinished && introStarted) {
+      if (tourStarted && !introFinished && introStarted) {
         if (performance.now() - introStartTime > 600) finishIntro();
       }
       pendingScroll = true;
     }, { passive:true });
 
     window.addEventListener("wheel", () => {
-      if (!introFinished && performance.now() - introStartTime > 600) finishIntro();
+      if (tourStarted && !introFinished && performance.now() - introStartTime > 600) finishIntro();
     }, { passive:true, once:false });
 
     if (menuToggle && mobileMenu) {
@@ -1166,10 +1201,12 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
     }
 
     document.getElementById("introStart").addEventListener("click", () => {
+      if (!tourStarted) return;
       if (!introFinished) finishIntro();
       goToChapter(0);
     });
     document.getElementById("tourReplay").addEventListener("click", () => {
+      if (!tourStarted) return;
       window.scrollTo({ top:0, behavior:REDUCED_MOTION ? "auto" : "smooth" });
       startIntro();
     });
@@ -1204,16 +1241,14 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
     });
     renderer.domElement.addEventListener("pointerup", onPointerUp);
 
-    const introParam = SKIP_INTRO || REDUCED_MOTION;
-    if (introParam) {
-      introFinished = false;
-      introTime = 0;
-      startIntro();
-      finishIntro();
-    } else {
-      startIntro();
-    }
+    document.getElementById("introStart").disabled = true;
+    introSkip.disabled = true;
+    document.getElementById("tourReplay").disabled = true;
+    introPhase.textContent = "00 / MENYIAPKAN RUANG";
+    introPercent.textContent = "—";
     updateChapterUI(0);
+    uiInitialized = true;
+    startTourWhenReady();
   }
 
   function init() {
