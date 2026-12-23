@@ -4,49 +4,42 @@ import path from 'node:path';
 
 const read = (file) => fs.readFileSync(path.resolve(process.cwd(), file), 'utf8');
 
-describe('Frezen immersive room landing page', () => {
+describe('Frezen landing room tour assets', () => {
   const html = read('public/index.html');
-  const css = read('public/room-tour.css');
-  const js = read('public/room-tour.js');
+  const css = read('public/immersive-tour.css');
+  const js = read('public/immersive-tour.js');
 
-  it('loads the room tour without replacing existing workspace destinations', () => {
-    expect(html).toContain('/room-tour.css');
-    expect(html).toContain('/room-tour.js');
-    expect(html).toContain('id="roomTour"');
-    expect(html).not.toContain('powerButton.addEventListener');
-    expect(html).not.toContain("getElementById('heroVisual')");
+  it('replaces the previous geometric room with the Three.js scene', () => {
+    expect(html).toContain('id="tourScene"');
+    expect(html).toContain('/immersive-tour.css');
+    expect(html).toContain('/immersive-tour.js');
+    expect(html).not.toContain('id="roomTour"');
+  });
+
+  it('keeps the existing Script and Pixel Lab routes', () => {
     expect(html).toContain('href="/login?next=%2Fdashboard%2F"');
     expect(html).toContain('href="/ai"');
   });
 
-  it('provides the four camera stops and Android step controls', () => {
-    expect(html).toContain('data-room-stop="0"');
-    expect(html).toContain('data-room-stop="1"');
-    expect(html).toContain('data-room-stop="2"');
-    expect(html).toContain('data-room-stop="3"');
-    expect(html).toContain('id="frCameraPrevious"');
-    expect(html).toContain('id="frCameraNext"');
-    expect(js).toContain("window.addEventListener('scroll', updateFromScroll");
-    expect(js).toContain("window.matchMedia('(pointer: coarse)')");
+  it('provides the room chapters, Android controls, and free-orbit return', () => {
+    expect(html).toContain('id="chapter-wardrobe"');
+    expect(html).toContain('id="chapter-bed"');
+    expect(html).toContain('id="chapter-desk"');
+    expect(html).toContain('id="tourPrevious"');
+    expect(html).toContain('id="tourNext"');
+    expect(html).toContain('id="tourFreeOrbit"');
+    expect(html).toContain('id="tourReturn"');
+    expect(css).toContain('.chapter-rail');
+    expect(js).toContain('setFreeOrbit(true)');
+    expect(js).toContain('setFreeOrbit(false)');
   });
 
-  it('exposes wardrobe and bed information plus the interactive 3D laptop', () => {
-    expect(html).toContain('data-room-panel="wardrobe"');
-    expect(html).toContain('data-room-panel="bed"');
-    expect(html).toContain('id="frLaptopPower"');
-    expect(html).toContain('id="frScreenOn"');
-    expect(html).toContain('data-room-action="desk"');
-    expect(js).toContain("openDetail('wardrobe')");
-    expect(js).toContain("openDetail('bed')");
-    expect(js).toContain('setLaptopPower(true)');
-  });
-
-  it('uses a perspective room scene and provides reduced-motion support', () => {
-    expect(css).toContain('perspective:1050px');
-    expect(css).toContain('.fr-room-world');
-    expect(css).toContain('.fr-wardrobe');
-    expect(css).toContain('.fr-bed');
-    expect(css).toContain('.fr-laptop-display');
-    expect(css).toContain('@media(prefers-reduced-motion:reduce)');
+  it('loads actual glTF props and PBR room materials', () => {
+    expect(js).toContain('vintage_day_bed_1k.gltf');
+    expect(js).toContain('drawer_cabinet_1k.gltf');
+    expect(js).toContain('metal_office_desk_1k.gltf');
+    expect(js).toContain('classic_laptop_1k.gltf');
+    expect(js).toContain('wood_floor_diff_1k.jpg');
+    expect(js).toContain('white_plaster_02_diff_1k.jpg');
   });
 });
