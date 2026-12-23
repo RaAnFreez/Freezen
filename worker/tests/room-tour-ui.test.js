@@ -34,6 +34,14 @@ describe('Frezen landing room tour assets', () => {
     expect(js).toContain('setFreeOrbit(false)');
   });
 
+  it('waits for real furniture models before starting the floorplan intro', () => {
+    expect(js).toContain('function startTourWhenReady()');
+    expect(js).toContain('if (!furnitureReady || !uiInitialized || tourStarted) return;');
+    expect(js).toContain('startTourWhenReady();');
+    expect(html).toContain('id="introStart" type="button" disabled');
+    expect(js).toContain('introPhase.textContent = "00 / MENYIAPKAN RUANG";');
+  });
+
   it('loads actual glTF props and PBR room materials', () => {
     expect(js).toContain('vintage_day_bed_1k.gltf');
     expect(js).toContain('drawer_cabinet_1k.gltf');

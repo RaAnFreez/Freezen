@@ -81,6 +81,8 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
   let introPositionCurve = null;
   let introTargetCurve = null;
   let furnitureReady = false;
+  let uiInitialized = false;
+  let tourStarted = false;
   let savedOrbitScroll = 0;
   const loader = new GLTFLoader();
   const textureLoader = new THREE.TextureLoader();
@@ -696,12 +698,13 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
       loaderCount.textContent = assetsLoaded + " / 6";
       if (assetFailures === 0) {
         loaderTitle.textContent = "Ruang 3D siap";
-        loaderDetail.textContent = "Model dan material telah dimuat";
+        loaderDetail.textContent = "Seluruh model furnitur berhasil dimuat";
       } else {
         loaderTitle.textContent = "Ruang siap dengan aset cadangan";
-        loaderDetail.textContent = assetFailures + " model tidak tersedia";
+        loaderDetail.textContent = assetFailures + " model tidak tersedia; bagian ruang tetap dapat dijelajahi";
       }
       renderer.shadowMap.needsUpdate = true;
+      startTourWhenReady();
       maybeFreezeShadowMap();
       window.setTimeout(() => loaderPanel.classList.add("is-ready"), 900);
     });
@@ -1138,6 +1141,24 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
     else renderer.render(scene, camera);
   }
 
+  function startTourWhenReady() {
+    if (!furnitureReady || !uiInitialized || tourStarted) return;
+    tourStarted = true;
+    const startButton = document.getElementById("introStart");
+    const replayButton = document.getElementById("tourReplay");
+    startButton.disabled = false;
+    introSkip.disabled = false;
+    replayButton.disabled = false;
+    loaderCount.textContent = assetsLoaded + " / 6";
+    if (SKIP_INTRO || REDUCED_MOTION) {
+      startIntro();
+      finishIntro();
+    } else {
+      startIntro();
+      if (window.scrollY > Math.max(80, window.innerHeight * .12)) finishIntro();
+    }
+  }
+
   function initUI() {
     document.getElementById("tourYear").textContent = new Date().getFullYear();
 
@@ -1166,10 +1187,12 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
     }
 
     document.getElementById("introStart").addEventListener("click", () => {
+      if (!tourStarted) return;
       if (!introFinished) finishIntro();
       goToChapter(0);
     });
     document.getElementById("tourReplay").addEventListener("click", () => {
+      if (!tourStarted) return;
       window.scrollTo({ top:0, behavior:REDUCED_MOTION ? "auto" : "smooth" });
       startIntro();
     });
@@ -1204,16 +1227,14 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
     });
     renderer.domElement.addEventListener("pointerup", onPointerUp);
 
-    const introParam = SKIP_INTRO || REDUCED_MOTION;
-    if (introParam) {
-      introFinished = false;
-      introTime = 0;
-      startIntro();
-      finishIntro();
-    } else {
-      startIntro();
-    }
+    document.getElementById("introStart").disabled = true;
+    introSkip.disabled = true;
+    document.getElementById("tourReplay").disabled = true;
+    introPhase.textContent = "00 / MENYIAPKAN RUANG";
+    introPercent.textContent = "—";
     updateChapterUI(0);
+    uiInitialized = true;
+    startTourWhenReady();
   }
 
   function init() {
