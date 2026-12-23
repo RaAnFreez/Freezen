@@ -10,8 +10,8 @@ describe("Frezen modern 2D landing page", () => {
   const js = read("public/landing.js");
 
   it("loads the dedicated landing assets without a 3D runtime", () => {
-    expect(html).toContain('href="/landing.css?v=frezen-2d-02"');
-    expect(html).toContain('src="/landing.js?v=frezen-2d-02"');
+    expect(html).toContain('href="/landing.css?v=frezen-editorial-03"');
+    expect(html).toContain('src="/landing.js?v=frezen-editorial-03"');
     expect(html).not.toContain("immersive-tour");
     expect(html).not.toContain("importmap");
     expect(html).not.toContain("<canvas");
@@ -50,6 +50,18 @@ describe("Frezen modern 2D landing page", () => {
     expect(html).toContain('data-preview-panel="pixel" hidden');
     expect(js).toContain("function setPreview(name)");
     expect(js).toContain('tab.setAttribute("aria-pressed", String(selected))');
+  });
+
+  it("uses a layered animated 2D background without WebGL", () => {
+    expect(html).toContain('class="pro-ambient"');
+    expect(html).toContain('class="pro-blob pro-blob-a"');
+    expect(css).toContain("@keyframes pro-drift-a");
+    expect(css).toContain("@keyframes pro-orbit");
+    expect(css).toContain("@keyframes pro-sweep");
+    expect(css).toContain("@media(prefers-reduced-motion:reduce)");
+    expect(css).not.toContain("perspective");
+    expect(css).not.toContain("rotateY");
+    expect(css).not.toContain("translate3d");
   });
 
   it("keeps the public landing page indexable", () => {
