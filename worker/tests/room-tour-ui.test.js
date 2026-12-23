@@ -18,8 +18,8 @@ describe("Frezen landing page responsive behavior and motion", () => {
   });
 
   it("uses responsive layouts and visible keyboard focus", () => {
-    expect(css).toContain("@media (max-width: 820px)");
-    expect(css).toContain("@media (max-width: 600px)");
+    expect(css).toContain("@media(max-width:820px)");
+    expect(css).toContain("@media(max-width:600px)");
     expect(css).toContain(":focus-visible");
     expect(css).toContain(".skip-link:focus");
   });
@@ -37,6 +37,15 @@ describe("Frezen landing page responsive behavior and motion", () => {
     expect(css).toContain("min-height: 49px");
     expect(js).toContain("setPreview(\"script\")");
     expect(js).toContain("closeMobileNav(false)");
+  });
+
+  it("animates background atmosphere without introducing 3D camera code", () => {
+    expect(css).toContain(".pro-ambient");
+    expect(css).toContain("animation:pro-drift-a");
+    expect(css).toContain("animation:pro-orbit");
+    expect(css).toContain("@keyframes pro-sweep");
+    expect(css).toContain("prefers-reduced-motion:reduce");
+    expect(html).not.toContain("<canvas");
   });
 
   it("does not retain obsolete room-tour controls or camera behavior", () => {
