@@ -35,7 +35,7 @@
       <a href="#chapter-entry">Ruangan</a>
       <a href="#chapter-wardrobe">Lemari</a>
       <a href="#chapter-bed">Ruang ide</a>
-      <a href="#chapter-desk">Workspace</a>
+      <a href="#chapter-laptop">Laptop</a>
     </nav>
 
     <div class="tour-header-actions">
@@ -53,7 +53,7 @@
       <a href="#chapter-entry">Ruangan</a>
       <a href="#chapter-wardrobe">Lemari</a>
       <a href="#chapter-bed">Ruang ide</a>
-      <a href="#chapter-desk">Workspace</a>
+      <a href="#chapter-laptop">Laptop</a>
       <a href="/ai">Pixel Lab</a>
       <a href="/login?next=%2Fdashboard%2F">Masuk Script</a>
     </nav>
@@ -97,7 +97,7 @@
       <div class="intro-index" aria-hidden="true">
         <span>01</span>
         <i></i>
-        <span>05</span>
+        <span>04</span>
       </div>
     </section>
 
@@ -106,7 +106,7 @@
         <span class="chapter-kicker"><i>01</i> / ENTRY</span>
         <h2>Masuk ke ruang<br><em>Frezen.</em></h2>
         <p>Kamera bergerak dari pintu masuk dan memperlihatkan tata ruang 3 × 4 meter. Semua sudut mengikuti denah yang menjadi dasar tur ini.</p>
-        <div class="chapter-meta"><span>01 — 05</span><i></i><span>THE ROOM</span></div>
+        <div class="chapter-meta"><span>01 — 04</span><i></i><span>THE ROOM</span></div>
       </div>
     </section>
 
@@ -118,7 +118,7 @@
         <button class="chapter-action" type="button" data-open-panel="wardrobe">
           Jelajahi informasi <span aria-hidden="true">↗</span>
         </button>
-        <div class="chapter-meta"><span>02 — 05</span><i></i><span>STORAGE & CONTROL</span></div>
+        <div class="chapter-meta"><span>02 — 04</span><i></i><span>STORAGE & CONTROL</span></div>
       </div>
     </section>
 
@@ -130,32 +130,23 @@
         <button class="chapter-action" type="button" data-open-panel="bed">
           Buka ruang ide <span aria-hidden="true">↗</span>
         </button>
-        <div class="chapter-meta"><span>03 — 05</span><i></i><span>ROOM TO THINK</span></div>
+        <div class="chapter-meta"><span>03 — 04</span><i></i><span>ROOM TO THINK</span></div>
       </div>
     </section>
 
-    <section class="sw-chapter" id="chapter-desk" data-chapter="3">
-      <div class="chapter-card align-tl">
-        <span class="chapter-kicker"><i>04</i> / THE DESK</span>
-        <h2>Tempat semua<br><em>mulai dibuat.</em></h2>
-        <p>Meja kerja menempatkan laptop sebagai pusat aktivitas. Nyalakan layarnya untuk melihat pilihan workspace Frezen.</p>
-        <button class="chapter-action" id="deskPowerAction" type="button">
+    <section class="sw-chapter" id="chapter-laptop" data-chapter="3">
+      <div class="chapter-card align-br chapter-finale">
+        <span class="chapter-kicker"><i>04</i> / LAPTOP CLOSE-UP</span>
+        <h2>Workspace<br><em>di ujung perjalanan.</em></h2>
+        <p>Kamera berhenti tepat di depan layar laptop. Nyalakan laptop untuk memilih Script atau Pixel Lab.</p>
+        <button class="chapter-action" id="laptopPowerAction" type="button">
           Nyalakan laptop <span aria-hidden="true">↗</span>
         </button>
-        <div class="chapter-meta"><span>04 — 05</span><i></i><span>THE WORKSPACE</span></div>
-      </div>
-    </section>
-
-    <section class="sw-chapter" id="chapter-laptop" data-chapter="4">
-      <div class="chapter-card align-br chapter-finale">
-        <span class="chapter-kicker"><i>05</i> / FREZEN WORKSPACE</span>
-        <h2>One room.<br><em>Two workspaces.</em></h2>
-        <p>Pilih ruang kerja yang ingin kamu buka. Script untuk pengelolaan sistem, atau Pixel Lab untuk kebutuhan aset visual game.</p>
         <div class="finale-actions">
           <a href="/login?next=%2Fdashboard%2F" class="finale-script">Buka Script <span aria-hidden="true">↗</span></a>
           <a href="/ai" class="finale-pixel">Buka Pixel Lab <span aria-hidden="true">↗</span></a>
         </div>
-        <div class="chapter-meta"><span>05 — 05</span><i></i><span>MAKE SOMETHING</span></div>
+        <div class="chapter-meta"><span>04 — 04</span><i></i><span>THE LAPTOP</span></div>
       </div>
     </section>
   </main>
@@ -164,20 +155,18 @@
     <button type="button" data-goto-chapter="0" aria-label="Pintu masuk" aria-current="step"><span>01</span><i></i></button>
     <button type="button" data-goto-chapter="1" aria-label="Lemari"><span>02</span><i></i></button>
     <button type="button" data-goto-chapter="2" aria-label="Kasur"><span>03</span><i></i></button>
-    <button type="button" data-goto-chapter="3" aria-label="Meja kerja"><span>04</span><i></i></button>
-    <button type="button" data-goto-chapter="4" aria-label="Workspace"><span>05</span><i></i></button>
+    <button type="button" data-goto-chapter="3" aria-label="Laptop"><span>04</span><i></i></button>
   </aside>
 
   <div class="scene-hotspots" id="sceneHotspots" aria-label="Interaksi furnitur">
     <button type="button" data-hotspot="wardrobe"><span>02</span> Lemari</button>
     <button type="button" data-hotspot="bed"><span>03</span> Kasur</button>
-    <button type="button" data-hotspot="desk"><span>04</span> Meja kerja</button>
     <button type="button" data-hotspot="laptop"><span>↗</span> Laptop</button>
   </div>
 
   <div class="tour-bottom-controls">
     <div class="tour-progress-pill" id="tourProgressPill">
-      <span class="tour-progress-index" id="tourProgressIndex">01 <i>/</i> 05</span>
+      <span class="tour-progress-index" id="tourProgressIndex">01 <i>/</i> 04</span>
       <span class="tour-progress-label" id="tourProgressLabel">ENTRY</span>
       <span class="tour-progress-track"><i id="tourProgressFill"></i></span>
     </div>

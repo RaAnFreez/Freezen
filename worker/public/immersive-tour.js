@@ -50,7 +50,7 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
   };
 
   const chapters = Array.from(document.querySelectorAll(".sw-chapter"));
-  const chapterNames = ["ENTRY", "STORAGE", "ROOM TO THINK", "THE DESK", "WORKSPACE"];
+  const chapterNames = ["ENTRY", "WARDROBE FRONT", "TURN TO BED", "LAPTOP"];
   const panelNodes = Array.from(document.querySelectorAll("[data-panel-content]"));
   const hotspots = Array.from(document.querySelectorAll("[data-hotspot]"));
   const sceneAnchors = {};
@@ -691,7 +691,7 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
       { id:"bed", url:ASSETS.bed, position:[-.78,0,.08], rotation:Math.PI / 2, scale:.88, focusY:.56 },
       { id:"wardrobe", url:ASSETS.wardrobe, position:[1.12,0,-.12], rotation:-Math.PI / 2, scale:.92, focusY:1.0 },
       { id:"desk", url:ASSETS.desk, position:[.47,0,-1.42], rotation:Math.PI, scale:.78, focusY:.62 },
-      { id:"laptop", url:ASSETS.laptop, position:[.47,.78,-1.47], rotation:Math.PI, scale:.6, focusY:.25 },
+      { id:"laptop", url:ASSETS.laptop, position:[.47,.78,-1.47], rotation:0, scale:.6, focusY:.25 },
       { id:"plant", url:ASSETS.plant, position:[-1.12,0,1.36], rotation:0, scale:.72, focusY:.9 },
       { id:"chair", url:ASSETS.chair, position:[.58,0,-.67], rotation:Math.PI, scale:.78, focusY:.62 }
     ];
@@ -880,11 +880,14 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
   }
 
   const SCROLL_KEYFRAMES = [
+    // Entry: approach the room through the open door.
     { pos:[1.08,1.62,2.88], target:[.05,.95,-.6], fov:46, focus:3.6, aperture:.00008, mood:"afternoon" },
-    { pos:[1.12,1.47,.58], target:[1.02,.98,-.24], fov:38, focus:1.8, aperture:.00011, mood:"golden" },
-    { pos:[-1.12,1.22,.43], target:[-.78,.73,-.47], fov:39, focus:1.65, aperture:.00013, mood:"sunset" },
-    { pos:[.06,1.38,-.72], target:[.48,.92,-1.48], fov:34, focus:1.2, aperture:.00015, mood:"bluehour" },
-    { pos:[.51,1.18,-1.06], target:[.48,1.02,-1.53], fov:29, focus:.8, aperture:.00017, mood:"night" }
+    // Wardrobe: stop outside its inward-facing front, not beside its side panel.
+    { pos:[.20,1.48,-.18], target:[1.10,1.04,-.12], fov:34, focus:1.25, aperture:.00012, mood:"golden", holdToNext:true },
+    // Bed: keep the camera planted at the wardrobe stop and rotate only the look direction.
+    { pos:[.20,1.48,-.18], target:[-.78,.72,.12], fov:36, focus:1.7, aperture:.00013, mood:"afternoon" },
+    // Laptop: approach from the user's side of the desk so the display faces the camera.
+    { pos:[.02,1.38,-.42], target:[.47,1.08,-1.48], fov:27, focus:.9, aperture:.00017, mood:"golden" }
   ];
 
   function hermite(a, b, prev, next, t) {
@@ -924,7 +927,7 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
       return out;
     };
     return {
-      pos:vector("pos"),
+      pos:a.holdToNext ? new THREE.Vector3(...a.pos) : vector("pos"),
       target:vector("target"),
       fov:lerp(a.fov, b.fov, t),
       focus:lerp(a.focus, b.focus, t),
@@ -999,7 +1002,7 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
   function updateChapterUI(index) {
     if (index === activeChapter) return;
     activeChapter = index;
-    progressIndex.innerHTML = String(index + 1).padStart(2, "0") + " <i>/</i> 05";
+    progressIndex.innerHTML = String(index + 1).padStart(2, "0") + " <i>/</i> " + String(chapters.length).padStart(2, "0");
     progressLabel.textContent = chapterNames[index] || "ROOM TOUR";
     progressFill.style.width = (index / (chapters.length - 1) * 100) + "%";
     chapterRail.querySelectorAll("button").forEach((button) => {
@@ -1230,10 +1233,10 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
       });
     });
 
-    const deskAction = document.getElementById("deskPowerAction");
-    if (deskAction) deskAction.addEventListener("click", () => {
+    const laptopAction = document.getElementById("laptopPowerAction");
+    if (laptopAction) laptopAction.addEventListener("click", () => {
       setLaptopPower(true);
-      goToChapter(4);
+      goToChapter(3);
     });
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && !detailPanel.hidden) closeDetail();

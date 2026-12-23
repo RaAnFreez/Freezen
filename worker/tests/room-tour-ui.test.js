@@ -24,7 +24,9 @@ describe('Frezen landing room tour assets', () => {
   it('provides the room chapters, Android controls, and free-orbit return', () => {
     expect(html).toContain('id="chapter-wardrobe"');
     expect(html).toContain('id="chapter-bed"');
-    expect(html).toContain('id="chapter-desk"');
+    expect(html).toContain('id="chapter-laptop"');
+    expect(html).not.toContain('id="chapter-desk"');
+    expect(html).not.toContain('data-goto-chapter="4"');
     expect(html).toContain('id="tourPrevious"');
     expect(html).toContain('id="tourNext"');
     expect(html).toContain('id="tourFreeOrbit"');
@@ -32,6 +34,21 @@ describe('Frezen landing room tour assets', () => {
     expect(css).toContain('.chapter-rail');
     expect(js).toContain('setFreeOrbit(true)');
     expect(js).toContain('setFreeOrbit(false)');
+  });
+
+  it('keeps the wardrobe and bed camera in one position while changing only the look direction', () => {
+    expect(js).toContain('holdToNext:true');
+    expect(js).toContain('pos:a.holdToNext ? new THREE.Vector3(...a.pos) : vector("pos")');
+    expect(js).toContain('target:[1.10,1.04,-.12]');
+    expect(js).toContain('target:[-.78,.72,.12]');
+  });
+
+  it('finishes the camera tour directly at the front of the laptop', () => {
+    expect(js).toContain('rotation:0, scale:.6');
+    expect(js).toContain('pos:[.02,1.38,-.42], target:[.47,1.08,-1.48]');
+    expect(js).toContain('String(chapters.length).padStart(2, "0")');
+    expect(html).toContain('LAPTOP CLOSE-UP');
+    expect(html).not.toContain('THE DESK');
   });
 
   it('waits for real furniture models before starting the floorplan intro', () => {
