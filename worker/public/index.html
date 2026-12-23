@@ -3,242 +3,323 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#111a20">
-  <meta name="robots" content="noindex,nofollow">
-  <meta name="description" content="Masuk ke ruang Frezen melalui tur 3D interaktif.">
-  <title>Frezen — Room Tour</title>
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="preconnect" href="https://dl.polyhaven.org" crossorigin>
+  <meta name="theme-color" content="#101b20">
+  <meta name="description" content="Frezen menyatukan pengelolaan script, lisensi, kontrol akses, dan ruang kreasi dalam satu control system.">
+  <meta name="robots" content="index,follow">
+  <title>Frezen — Satu sistem untuk karya digitalmu</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/immersive-tour.css?v=frezen-room-v2">
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
-      }
-    }
-  </script>
+  <link rel="stylesheet" href="/landing.css?v=frezen-2d-01">
 </head>
-<body class="frezen-tour-page">
-  <header class="tour-header" id="tourHeader">
-    <a class="tour-brand" href="/" aria-label="Frezen beranda">
-      <span class="tour-brand-mark">F</span>
-      <span class="tour-brand-name">FREZEN</span>
-      <span class="tour-brand-divider"></span>
-      <span class="tour-brand-sub">CONTROL SYSTEM V3</span>
-    </a>
+<body class="landing-page">
+  <a class="skip-link" href="#main">Lewati ke konten utama</a>
 
-    <nav class="tour-nav" aria-label="Navigasi tur">
-      <a href="#chapter-entry">Ruangan</a>
-      <a href="#chapter-wardrobe">Lemari</a>
-      <a href="#chapter-bed">Ruang ide</a>
-      <a href="#chapter-laptop">Laptop</a>
-    </nav>
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="Frezen Control System V3, beranda">
+        <span class="brand-mark" aria-hidden="true">F</span>
+        <span class="brand-name">FREZEN</span>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-edition">CONTROL SYSTEM V3</span>
+      </a>
 
-    <div class="tour-header-actions">
-      <button class="tour-replay" id="tourReplay" type="button" aria-label="Putar ulang intro denah">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-        <span>Ulangi intro</span>
-      </button>
-      <a class="tour-login" href="/login?next=%2Fdashboard%2F">Masuk Script <span aria-hidden="true">↗</span></a>
-      <button class="tour-menu-toggle" id="tourMenuToggle" type="button" aria-label="Buka navigasi" aria-expanded="false" aria-controls="tourMobileMenu">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-      </button>
+      <nav class="desktop-nav" aria-label="Navigasi utama">
+        <a href="#platform">Platform</a>
+        <a href="#workflow">Alur kerja</a>
+        <a href="#workspace">Workspace</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="header-login" href="/login?next=%2Fdashboard%2F">Masuk</a>
+        <a class="button button-small button-lime" href="/login?next=%2Fdashboard%2F">
+          Masuk ke Frezen
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5"/></svg>
+        </a>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Buka navigasi" aria-expanded="false" aria-controls="mobileNav">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+
+      <nav class="mobile-nav" id="mobileNav" aria-label="Navigasi seluler" hidden>
+        <a href="#platform">Platform</a>
+        <a href="#workflow">Alur kerja</a>
+        <a href="#workspace">Workspace</a>
+        <a href="/login?next=%2Fdashboard%2F">Masuk ke Frezen</a>
+        <a href="/ai">Pixel Lab</a>
+      </nav>
     </div>
-
-    <nav class="tour-mobile-menu" id="tourMobileMenu" aria-label="Navigasi mobile">
-      <a href="#chapter-entry">Ruangan</a>
-      <a href="#chapter-wardrobe">Lemari</a>
-      <a href="#chapter-bed">Ruang ide</a>
-      <a href="#chapter-laptop">Laptop</a>
-      <a href="/ai">Pixel Lab</a>
-      <a href="/login?next=%2Fdashboard%2F">Masuk Script</a>
-    </nav>
   </header>
 
-  <div class="tour-canvas-wrap" id="tourCanvasWrap">
-    <canvas id="tourScene" aria-label="Ruang Frezen tiga dimensi"></canvas>
-    <div class="tour-canvas-fallback" id="tourCanvasFallback" hidden>
-      <div class="fallback-mark">F</div>
-      <strong>Tur 3D tidak dapat dimuat di perangkat ini.</strong>
-      <span>Gunakan browser terbaru dengan akselerasi grafis aktif.</span>
-    </div>
-    <div class="tour-vignette" aria-hidden="true"></div>
-    <div class="tour-grain" aria-hidden="true"></div>
-  </div>
+  <main id="main">
+    <section class="hero" id="home">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="hero-orb hero-orb-one" aria-hidden="true"></div>
+      <div class="hero-orb hero-orb-two" aria-hidden="true"></div>
 
-  <div class="tour-scene-meta" aria-hidden="true">
-    <span class="scene-live-dot"></span>
-    <span>FREZEN / INTERIOR STUDY</span>
-    <i></i>
-    <span>3.00 × 4.00 M</span>
-  </div>
+      <div class="container hero-layout">
+        <div class="hero-copy">
+          <p class="eyebrow hero-eyebrow"><span class="eyebrow-mark"></span> FREZEN CONTROL SYSTEM V3 <span class="eyebrow-divider">/</span> DIGITAL WORKSPACE</p>
+          <h1>Semua yang kamu bangun,<br><em>dalam kendalimu.</em></h1>
+          <p class="hero-description">Kelola script, lisensi, dan ruang kreasi Frezen melalui satu sistem yang lebih terarah.</p>
 
-  <main class="tour-story" id="tourStory">
-    <section class="tour-intro" id="tourIntro" aria-label="Intro denah ruang Frezen">
-      <div class="intro-copy">
-        <div class="tour-eyebrow"><span></span> A ROOM, BUILT AROUND IDEAS</div>
-        <h1>Ruang kecil.<br><em>Ide tanpa batas.</em></h1>
-        <p>Kenali ruang kerja Frezen melalui satu perjalanan. Mulai dari denah, masuk ke ruangan, lalu temukan workspace di meja kerja.</p>
-        <div class="intro-dimensions">
-          <div><strong>03.00 m</strong><span>LEBAR RUANG</span></div>
-          <i></i>
-          <div><strong>04.00 m</strong><span>PANJANG RUANG</span></div>
+          <div class="hero-actions">
+            <a class="button button-primary" href="/login?next=%2Fdashboard%2F">
+              Masuk ke Frezen
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5"/></svg>
+            </a>
+            <a class="text-link" href="#platform">Jelajahi platform <span aria-hidden="true">↓</span></a>
+          </div>
+
+          <div class="hero-meta">
+            <span class="meta-index">01</span>
+            <span>Script management</span>
+            <i aria-hidden="true"></i>
+            <span>Creative workspace</span>
+          </div>
         </div>
-        <button class="intro-start" id="introStart" type="button" disabled>
-          <span>Masuk ke ruangan</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </button>
-      </div>
 
-      <div class="intro-index" aria-hidden="true">
-        <span>01</span>
-        <i></i>
-        <span>04</span>
-      </div>
-    </section>
+        <div class="hero-visual" data-reveal>
+          <div class="visual-topline">
+            <span>WORKSPACE / PREVIEW</span>
+            <span class="preview-note"><i aria-hidden="true"></i> Ilustrasi antarmuka</span>
+          </div>
 
-    <section class="sw-chapter" id="chapter-entry" data-chapter="0">
-      <div class="chapter-card align-bl">
-        <span class="chapter-kicker"><i>01</i> / ENTRY</span>
-        <h2>Masuk ke ruang<br><em>Frezen.</em></h2>
-        <p>Kamera bergerak dari pintu masuk dan memperlihatkan tata ruang 3 × 4 meter. Semua sudut mengikuti denah yang menjadi dasar tur ini.</p>
-        <div class="chapter-meta"><span>01 — 04</span><i></i><span>THE ROOM</span></div>
-      </div>
-    </section>
+          <div class="app-preview">
+            <div class="preview-window-bar">
+              <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+              <span class="window-address">frezen.my.id / workspace</span>
+              <span class="window-version">V3</span>
+            </div>
 
-    <section class="sw-chapter" id="chapter-wardrobe" data-chapter="1">
-      <div class="chapter-card align-tr">
-        <span class="chapter-kicker"><i>02</i> / STORAGE</span>
-        <h2>Semua kontrol<br><em>di satu tempat.</em></h2>
-        <p>Area lemari menjadi pengingat bahwa script, lisensi, dan pengaturan akses punya ruang pengelolaan masing-masing.</p>
-        <button class="chapter-action" type="button" data-open-panel="wardrobe">
-          Jelajahi informasi <span aria-hidden="true">↗</span>
-        </button>
-        <div class="chapter-meta"><span>02 — 04</span><i></i><span>STORAGE & CONTROL</span></div>
-      </div>
-    </section>
+            <div class="preview-app">
+              <aside class="preview-sidebar" aria-label="Pratinjau menu workspace">
+                <div class="preview-logo">F</div>
+                <span class="sidebar-label">WORKSPACE</span>
+                <button class="preview-tab is-active" type="button" data-preview-tab="script" aria-pressed="true">
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5h6l3 3v10H6zM12 3.5v3h3M8.5 10h4M8.5 13h4"/></svg>
+                  <span>Script</span>
+                </button>
+                <button class="preview-tab" type="button" data-preview-tab="pixel" aria-pressed="false">
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 3.5h5v5h-5zM11.5 3.5h5v5h-5zM3.5 11.5h5v5h-5zM11.5 11.5h5v5h-5z"/></svg>
+                  <span>Pixel Lab</span>
+                </button>
+                <div class="sidebar-bottom"><span class="sidebar-avatar">F</span><span>Frezen</span></div>
+              </aside>
 
-    <section class="sw-chapter" id="chapter-bed" data-chapter="2">
-      <div class="chapter-card align-bl">
-        <span class="chapter-kicker"><i>03</i> / THE BED</span>
-        <h2>Beri ruang<br><em>untuk ide.</em></h2>
-        <p>Berhenti sejenak di area kasur. Bagian ini adalah ruang bebas untuk inspirasi dan eksperimen sebelum kembali bekerja.</p>
-        <button class="chapter-action" type="button" data-open-panel="bed">
-          Buka ruang ide <span aria-hidden="true">↗</span>
-        </button>
-        <div class="chapter-meta"><span>03 — 04</span><i></i><span>ROOM TO THINK</span></div>
-      </div>
-    </section>
+              <div class="preview-main">
+                <div class="preview-heading-row">
+                  <div>
+                    <span class="preview-overline">CONTROL CENTER</span>
+                    <h2 id="previewTitle">Script workspace</h2>
+                    <p id="previewDescription">Source dan versi, tersusun dalam satu tempat.</p>
+                  </div>
+                  <span class="preview-state"><i aria-hidden="true"></i> PREVIEW</span>
+                </div>
 
-    <section class="sw-chapter" id="chapter-laptop" data-chapter="3">
-      <div class="chapter-card align-br chapter-finale">
-        <span class="chapter-kicker"><i>04</i> / LAPTOP CLOSE-UP</span>
-        <h2>Workspace<br><em>di ujung perjalanan.</em></h2>
-        <p>Kamera berhenti tepat di depan layar laptop. Nyalakan laptop untuk memilih Script atau Pixel Lab.</p>
-        <button class="chapter-action" id="laptopPowerAction" type="button">
-          Nyalakan laptop <span aria-hidden="true">↗</span>
-        </button>
-        <div class="finale-actions">
-          <a href="/login?next=%2Fdashboard%2F" class="finale-script">Buka Script <span aria-hidden="true">↗</span></a>
-          <a href="/ai" class="finale-pixel">Buka Pixel Lab <span aria-hidden="true">↗</span></a>
+                <div class="preview-panel" data-preview-panel="script">
+                  <div class="panel-toolbar">
+                    <span>PROJECT / MY SCRIPT</span>
+                    <span class="toolbar-dots" aria-hidden="true">•••</span>
+                  </div>
+                  <div class="file-row file-row-selected">
+                    <span class="file-icon file-icon-lua">LUA</span>
+                    <span class="file-copy"><b>main.lua</b><small>Source file</small></span>
+                    <span class="file-version">v1.0.0</span>
+                  </div>
+                  <div class="file-row">
+                    <span class="file-icon file-icon-code">&lt;/&gt;</span>
+                    <span class="file-copy"><b>loader.lua</b><small>Delivery entry</small></span>
+                    <span class="file-version">—</span>
+                  </div>
+                  <div class="preview-code">
+                    <div class="code-caption"><span>MAIN.LUA</span><span>LUAC</span></div>
+                    <pre><span class="code-line">01</span> <b>local</b> project = <em>"Frezen"</em>
+<span class="code-line">02</span>
+<span class="code-line">03</span> <b>return</b> project</pre>
+                  </div>
+                </div>
+
+                <div class="preview-panel pixel-preview" data-preview-panel="pixel" hidden>
+                  <div class="panel-toolbar">
+                    <span>CREATIVE / PIXEL LAB</span>
+                    <span class="toolbar-dots" aria-hidden="true">•••</span>
+                  </div>
+                  <div class="pixel-canvas">
+                    <svg viewBox="0 0 320 190" role="img" aria-label="Ilustrasi lanskap pixel art dengan bukit, matahari, dan rumah">
+                      <rect width="320" height="190" fill="#dce9ec"/>
+                      <rect x="32" y="24" width="40" height="40" fill="#f0cd64"/>
+                      <rect x="40" y="16" width="24" height="8" fill="#f0cd64"/>
+                      <rect x="24" y="32" width="8" height="24" fill="#f0cd64"/>
+                      <rect x="72" y="32" width="8" height="24" fill="#f0cd64"/>
+                      <path d="M0 116h48v-16h40V84h40v24h40v-16h40v24h48v-16h64v90H0z" fill="#84b7a1"/>
+                      <path d="M0 142h56v-14h48v14h48v-18h40v12h48v-12h48v18h32v48H0z" fill="#477e73"/>
+                      <rect x="198" y="78" width="66" height="58" fill="#f3e7c9"/>
+                      <rect x="190" y="72" width="82" height="12" fill="#b96e53"/>
+                      <rect x="210" y="92" width="14" height="18" fill="#7399bc"/>
+                      <rect x="238" y="92" width="14" height="18" fill="#7399bc"/>
+                      <rect x="222" y="112" width="18" height="24" fill="#8b624b"/>
+                      <rect x="46" y="104" width="12" height="28" fill="#8d6d4b"/>
+                      <rect x="34" y="92" width="36" height="16" fill="#477e73"/>
+                      <rect x="40" y="80" width="24" height="16" fill="#477e73"/>
+                      <rect x="282" y="110" width="10" height="28" fill="#8d6d4b"/>
+                      <rect x="270" y="96" width="34" height="18" fill="#477e73"/>
+                      <path d="M0 170h320v20H0z" fill="#2f6059"/>
+                    </svg>
+                  </div>
+                  <div class="pixel-footer"><span>CANVAS PREVIEW</span><span>PIXEL ART</span></div>
+                </div>
+
+                <div class="preview-footnote"><span>FREZEN / CONTROL SYSTEM</span><span>INTERFACE STUDY</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="visual-caption"><span>TOOLS THAT WORK TOGETHER</span><span>01 — 02</span></div>
         </div>
-        <div class="chapter-meta"><span>04 — 04</span><i></i><span>THE LAPTOP</span></div>
+      </div>
+
+      <div class="hero-bottom">
+        <div class="container hero-bottom-inner">
+          <span>BUILT FOR YOUR WORKFLOW</span>
+          <div class="capability-list">
+            <span>Script</span><i></i><span>License control</span><i></i><span>Security</span><i></i><span>Pixel Lab</span>
+          </div>
+          <a href="#platform" aria-label="Lihat kemampuan Frezen">↓</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="platform-section section-light" id="platform">
+      <div class="container">
+        <div class="section-heading" data-reveal>
+          <div>
+            <p class="section-kicker"><span>01</span> / THE PLATFORM</p>
+            <h2>Kerja teknis dan<br><em>kreativitas, satu alur.</em></h2>
+          </div>
+          <p class="section-intro">Frezen menyatukan alat yang kamu gunakan untuk mengelola, mengontrol, dan mengembangkan project digital.</p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card feature-script" data-reveal>
+            <div class="feature-topline"><span>01 / SCRIPT</span><span class="feature-arrow" aria-hidden="true">↗</span></div>
+            <h3>Kelola script dari source sampai versi.</h3>
+            <p>Susun source, perbarui versi, dan kelola distribusi dari workspace Script.</p>
+            <div class="script-mini-ui" aria-hidden="true">
+              <div class="mini-ui-header"><span>PROJECT FILES</span><span>•••</span></div>
+              <div class="mini-file"><i class="mini-file-mark">L</i><span>main.lua</span><small>Source</small></div>
+              <div class="mini-file"><i class="mini-file-mark mini-file-blue">&lt;/&gt;</i><span>loader.lua</span><small>Loader</small></div>
+              <div class="mini-version"><span>VERSION</span><b>v1.0.0</b><i></i><span>MANAGED</span></div>
+            </div>
+            <a class="feature-link" href="/login?next=%2Fdashboard%2F">Buka Script <span aria-hidden="true">↗</span></a>
+          </article>
+
+          <article class="feature-card feature-license" data-reveal>
+            <div class="feature-topline"><span>02 / CONTROL</span><span class="feature-symbol" aria-hidden="true">⌁</span></div>
+            <div class="key-illustration" aria-hidden="true">
+              <span class="key-ring"></span><span class="key-stem"></span><span class="key-tooth key-tooth-one"></span><span class="key-tooth key-tooth-two"></span>
+              <i class="key-spark key-spark-one"></i><i class="key-spark key-spark-two"></i>
+            </div>
+            <h3>Lisensi dan akses, tetap terkontrol.</h3>
+            <p>Kelola lisensi, perangkat, dan hak akses dengan alur yang terstruktur.</p>
+            <a class="feature-link" href="/login?next=%2Fdashboard%2F">Kelola akses <span aria-hidden="true">↗</span></a>
+          </article>
+
+          <article class="feature-card feature-pixel" data-reveal>
+            <div class="pixel-feature-art" aria-hidden="true">
+              <div class="pixel-art-frame">
+                <span class="pixel-art-sun"></span>
+                <span class="pixel-art-cloud"></span>
+                <span class="pixel-art-hill pixel-art-hill-back"></span>
+                <span class="pixel-art-hill pixel-art-hill-front"></span>
+                <span class="pixel-art-house"></span>
+                <span class="pixel-art-tree pixel-art-tree-left"></span>
+                <span class="pixel-art-tree pixel-art-tree-right"></span>
+              </div>
+              <div class="pixel-art-label">PIXEL / 01</div>
+            </div>
+            <div class="pixel-feature-copy">
+              <div class="feature-topline"><span>03 / CREATIVE SPACE</span><span class="feature-arrow" aria-hidden="true">↗</span></div>
+              <h3>Eksplorasi visual lewat Pixel Lab.</h3>
+              <p>Ruang untuk mencoba ide visual dan mengembangkan aset kreatif dalam ekosistem Frezen.</p>
+              <a class="feature-link" href="/ai">Jelajahi Pixel Lab <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="workflow-section section-dark" id="workflow">
+      <div class="container workflow-layout">
+        <div class="workflow-intro" data-reveal>
+          <p class="section-kicker section-kicker-light"><span>02</span> / THE WORKFLOW</p>
+          <h2>Dari rencana<br>menjadi <em>hasil.</em></h2>
+          <p>Setiap bagian punya tempatnya. Kamu tetap fokus pada project, sementara Frezen membantu menjaga alurnya tetap rapi.</p>
+          <a class="text-link text-link-light" href="/login?next=%2Fdashboard%2F">Masuk ke workspace <span aria-hidden="true">↗</span></a>
+        </div>
+
+        <div class="workflow-steps">
+          <article class="workflow-step" data-reveal>
+            <span class="step-number">01</span>
+            <div class="step-body"><h3>Susun</h3><p>Mulai dari source dan versi script yang ingin kamu kelola.</p></div>
+            <span class="step-mark" aria-hidden="true">↗</span>
+          </article>
+          <article class="workflow-step" data-reveal>
+            <span class="step-number">02</span>
+            <div class="step-body"><h3>Kontrol</h3><p>Atur lisensi, perangkat, dan akses sesuai kebutuhan project.</p></div>
+            <span class="step-mark" aria-hidden="true">↗</span>
+          </article>
+          <article class="workflow-step" data-reveal>
+            <span class="step-number">03</span>
+            <div class="step-body"><h3>Kembangkan</h3><p>Lanjutkan eksplorasi ide visual melalui Pixel Lab.</p></div>
+            <span class="step-mark" aria-hidden="true">↗</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="workspace-section section-light" id="workspace">
+      <div class="container workspace-panel" data-reveal>
+        <div class="workspace-copy">
+          <p class="section-kicker"><span>03</span> / YOUR NEXT STEP</p>
+          <h2>Ruang kerja yang<br><em>siap berkembang.</em></h2>
+          <p>Mulai dari mengelola script atau masuk ke ruang kreatif. Pilih workspace yang sesuai dengan langkahmu berikutnya.</p>
+          <div class="workspace-actions">
+            <a class="button button-primary" href="/login?next=%2Fdashboard%2F">Masuk ke Script <span aria-hidden="true">↗</span></a>
+            <a class="button button-outline" href="/ai">Buka Pixel Lab <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <div class="workspace-art" aria-hidden="true">
+          <div class="art-orbit art-orbit-one"></div>
+          <div class="art-orbit art-orbit-two"></div>
+          <div class="art-center-mark">F</div>
+          <span class="art-chip art-chip-script">SCRIPT <i>01</i></span>
+          <span class="art-chip art-chip-license">LICENSE <i>02</i></span>
+          <span class="art-chip art-chip-pixel">PIXEL LAB <i>03</i></span>
+          <span class="art-small-label">CONTROL / CREATE / REPEAT</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="final-cta">
+      <div class="container final-cta-inner" data-reveal>
+        <div><p class="section-kicker"><span>FREZEN</span> / CONTROL SYSTEM V3</p><h2>Mulai dari satu<br><em>workspace.</em></h2></div>
+        <a class="button button-dark" href="/login?next=%2Fdashboard%2F">Masuk ke Frezen <span aria-hidden="true">↗</span></a>
       </div>
     </section>
   </main>
 
-  <aside class="chapter-rail" id="chapterRail" aria-label="Posisi tur">
-    <button type="button" data-goto-chapter="0" aria-label="Pintu masuk" aria-current="step"><span>01</span><i></i></button>
-    <button type="button" data-goto-chapter="1" aria-label="Lemari"><span>02</span><i></i></button>
-    <button type="button" data-goto-chapter="2" aria-label="Kasur"><span>03</span><i></i></button>
-    <button type="button" data-goto-chapter="3" aria-label="Laptop"><span>04</span><i></i></button>
-  </aside>
-
-  <div class="scene-hotspots" id="sceneHotspots" aria-label="Interaksi furnitur">
-    <button type="button" data-hotspot="wardrobe"><span>02</span> Lemari</button>
-    <button type="button" data-hotspot="bed"><span>03</span> Kasur</button>
-    <button type="button" data-hotspot="laptop"><span>↗</span> Laptop</button>
-  </div>
-
-  <div class="tour-bottom-controls">
-    <div class="tour-progress-pill" id="tourProgressPill">
-      <span class="tour-progress-index" id="tourProgressIndex">01 <i>/</i> 04</span>
-      <span class="tour-progress-label" id="tourProgressLabel">ENTRY</span>
-      <span class="tour-progress-track"><i id="tourProgressFill"></i></span>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="brand footer-brand" href="/" aria-label="Frezen, beranda">
+        <span class="brand-mark" aria-hidden="true">F</span><span class="brand-name">FREZEN</span>
+      </a>
+      <span>CONTROL SYSTEM V3</span>
+      <div class="footer-links"><a href="/login?next=%2Fdashboard%2F">Script</a><a href="/ai">Pixel Lab</a></div>
+      <span class="footer-copy">© <span id="currentYear"></span> Frezen</span>
     </div>
-    <div class="tour-camera-controls" id="tourCameraControls">
-      <button type="button" id="tourPrevious" aria-label="Bab sebelumnya" disabled>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-      </button>
-      <button type="button" id="tourNext" aria-label="Bab berikutnya">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-      </button>
-    </div>
-    <div class="tour-mode-controls">
-      <button type="button" id="tourFreeOrbit" aria-pressed="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9M12 3v4m0-4 4 1M21 12h-4"/></svg>
-        <span>Free Orbit</span>
-      </button>
-      <button type="button" id="tourReturn" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
-        <span>Kembali ke tur</span>
-      </button>
-    </div>
-  </div>
-
-  <div class="intro-progress" id="introProgress" aria-live="polite">
-    <div class="intro-progress-copy"><span id="introPhase">01 / ARCHIVAL PLAN</span><b id="introPercent">00%</b></div>
-    <div class="intro-progress-track"><i id="introProgressFill"></i></div>
-    <button type="button" id="introSkip">Lewati intro</button>
-  </div>
-
-  <div class="asset-loader" id="assetLoader" role="status" aria-live="polite">
-    <span class="asset-loader-mark"></span>
-    <span><b id="assetLoaderTitle">Menyiapkan ruang 3D</b><small id="assetLoaderDetail">Memuat model dan material</small></span>
-    <span class="asset-loader-count" id="assetLoaderCount">0 / 6</span>
-  </div>
-
-  <aside class="tour-detail-panel" id="tourDetailPanel" hidden aria-modal="true" role="dialog" aria-labelledby="detailPanelTitle">
-    <button class="detail-panel-close" id="detailPanelClose" type="button" aria-label="Tutup panel">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
-    </button>
-    <div class="detail-panel-content" data-panel-content="wardrobe" hidden>
-      <span class="detail-panel-kicker">02 / FREZEN CONTROL</span>
-      <h2 id="detailPanelTitle">Satu tempat untuk semua kontrol.</h2>
-      <p>Ruang kerja privat untuk mengelola komponen utama Frezen dengan alur yang terstruktur.</p>
-      <div class="detail-panel-list">
-        <div><b>01</b><span><strong>Script</strong><small>Source, versi, distribusi, dan proteksi.</small></span></div>
-        <div><b>02</b><span><strong>Lisensi</strong><small>Kelola akses, masa aktif, dan pengguna.</small></span></div>
-        <div><b>03</b><span><strong>Security</strong><small>Kontrol akses dan aktivitas sistem.</small></span></div>
-      </div>
-    </div>
-    <div class="detail-panel-content" data-panel-content="bed" hidden>
-      <span class="detail-panel-kicker">03 / ROOM TO THINK</span>
-      <h2>Ruang untuk menyusun ide.</h2>
-      <p>Tidak semua hal harus dimulai dari layar. Berhenti sejenak, susun gagasan, lalu kembali dengan arah yang lebih jelas.</p>
-      <blockquote>“Ruang yang baik memberi tempat untuk berpikir, mencoba, dan berkembang.”</blockquote>
-      <div class="idea-tags"><span>Eksplorasi</span><span>Eksperimen</span><span>Kreasi</span></div>
-    </div>
-    <div class="detail-panel-content" data-panel-content="desk" hidden>
-      <span class="detail-panel-kicker">04 / THE WORKSPACE</span>
-      <h2>Workspace Frezen.</h2>
-      <p>Laptop di meja menjadi titik masuk menuju dua ruang kerja Frezen.</p>
-      <div class="detail-panel-actions">
-        <a href="/login?next=%2Fdashboard%2F">Masuk Script <span>↗</span></a>
-        <a href="/ai">Buka Pixel Lab <span>↗</span></a>
-      </div>
-    </div>
-  </aside>
-
-  <footer class="tour-footer">
-    <span>© <span id="tourYear"></span> FREZEN CONTROL SYSTEM V3</span>
-    <span>3D MODELS & MATERIALS FROM POLY HAVEN · CC0</span>
   </footer>
 
-  <script type="module" src="/immersive-tour.js?v=frezen-room-v2"></script>
+  <script src="/landing.js?v=frezen-2d-01" defer></script>
 </body>
 </html>
