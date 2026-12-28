@@ -15,7 +15,7 @@
     .auth-story{position:relative;overflow:hidden;min-height:590px;padding:48px;display:flex;flex-direction:column;justify-content:space-between}
     .auth-story:before{content:"";position:absolute;inset:auto -100px -150px auto;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(111,169,255,.17),transparent 68%);pointer-events:none}
     .auth-brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.18em}
-    .auth-brand-mark{width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(242,200,91,.48);border-radius:13px;background:linear-gradient(145deg,#27334a,#142336);color:var(--fz-yellow);font-size:20px}
+    .auth-brand-logo{display:block;width:min(190px,60vw);max-height:58px;height:auto;object-fit:contain;object-position:left center}
     .auth-copy{position:relative;z-index:1;max-width:470px}
     .auth-kicker{color:var(--fz-yellow);font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
     .auth-copy h1{margin:16px 0;font-size:clamp(36px,5vw,58px);line-height:1.02;letter-spacing:-.055em}
@@ -41,12 +41,14 @@
     @media(max-width:760px){.auth-page{padding:14px}.auth-layout{grid-template-columns:1fr;max-width:480px}.auth-story{min-height:270px;padding:25px}.auth-copy h1{font-size:36px}.auth-copy p{font-size:13px;margin-bottom:18px}.auth-points{display:none}.auth-card{padding:28px 23px}.auth-story,.auth-card{border-radius:22px}}
     @media(prefers-reduced-motion:reduce){.auth-submit{transition:none}}
   </style>
+  <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand/frezen-mark.png?v=brand-01">
+  <link rel="apple-touch-icon" href="/assets/brand/frezen-mark.png?v=brand-01">
 </head>
 <body>
   <main class="auth-page">
     <div class="auth-layout">
       <section class="auth-story" aria-label="Script">
-        <a class="auth-brand" href="/" aria-label="Beranda Frezen"><span class="auth-brand-mark">F</span><span>FREZEN</span></a>
+        <a class="auth-brand" href="/" aria-label="Beranda Frezen"><img class="auth-brand-logo" src="/assets/brand/frezen-logo-horizontal.png?v=brand-01" alt="Frezen" width="278" height="84"></a>
         <div class="auth-copy">
           <span class="auth-kicker">Ruang kontrol privat</span>
           <h1>Semua pengelolaan Script, dalam satu tempat.</h1>

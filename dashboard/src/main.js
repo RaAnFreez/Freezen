@@ -14,7 +14,7 @@ const app = document.querySelector("#app");
 app.innerHTML = `
   <div class="app-shell">
     <aside class="sidebar" id="sidebar" aria-label="Main navigation">
-      <div class="brand"><span class="brand-mark">F</span><span>FREZEN</span></div>
+      <div class="brand"><img class="brand-logo" src="/assets/brand/frezen-logo-horizontal.png?v=brand-01" alt="Frezen" width="278" height="84"></div>
       <nav>${items.map(([id, label], index) => `<button class="nav-item ${index === 0 ? "active" : ""}" data-section="${id}"><span>${icon(id)}</span><span>${label}</span></button>`).join("")}</nav>
       <div class="sidebar-footer"><span class="status-dot"></span> System protected</div>
     </aside>
