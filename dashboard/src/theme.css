@@ -128,3 +128,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   .welcome{padding:22px}
   .welcome h2{font-size:24px}
 }
+
+
+.brand{height:62px;padding:0 11px 12px;letter-spacing:0}.brand-logo{display:block;width:158px;max-width:100%;max-height:48px;height:auto;object-fit:contain;object-position:left center}
